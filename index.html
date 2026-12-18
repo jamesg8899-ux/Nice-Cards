@@ -12331,7 +12331,7 @@ Object.assign(LP, {
 });
 function renderMaternity(){
   detail.setAttribute("style","--deep:var(--c6)");
-  const cards = ["labour","preg-early","ectopic","preg-bleed","pre-eclampsia","hyperemesis","postnatal","ohss"].filter(id => CARDS.find(c => c.id === id));
+  const cards = ["labour","preg-abdo","preg-early","ectopic","preg-bleed","pre-eclampsia","hyperemesis","postnatal","ohss"].filter(id => CARDS.find(c => c.id === id));
   detail.innerHTML = `<a class="back" href="#">← Home</a>
     <div class="hero"><p class="kicker">Learn</p><h2>Maternity and obstetrics</h2><p class="pf-small" style="margin-top:8px">Pregnancy physiology, early pregnancy, antenatal emergencies, birth before arrival, birth emergencies, PPH, newborn life support, postnatal problems, maternal arrest and maternity drugs. JRCALC and RCUK based.</p></div>
     <div class="gk-cats">${MAT_KEYS.map(k => { const P = LP[k]; const n = P.sections.reduce((a,s)=>a+s[1].length,0); return `<a class="gk-cat" href="#${k}"><b>${P.title}</b><span>${P.intro}</span><small>${n} topics</small></a>`; }).join("")}</div>
@@ -12748,6 +12748,68 @@ addCard({"id": "anaemia", "cat": "ill", "name": "Anaemia", "tags": "anaemia anem
 addCard({"id": "pleural-effusion", "cat": "chr", "name": "Pleural effusion", "tags": "pleural effusion fluid on the lung breathless lung cancer mesothelioma empyema heart failure pleural tap aspiration chest drain", "refs": [["BTS", "Pleural Disease Guideline 2023"], ["NICE CKS", "Pleural effusion"]], "flags": ["<strong>Breathless at rest or hypoxic</strong>: large effusion needing drainage.", "Fever with an effusion after pneumonia: empyema (infected effusion), needs a drain.", "Trachea deviated away, hypotension: massive effusion or haemothorax (trauma, anticoagulants).", "Known cancer with sudden worsening: malignant effusion, PE, or SVC obstruction."], "scene": ["Reduced expansion, stony dull percussion, reduced breath sounds on one side (both in heart failure).", "Oxygen to target; sit upright; lie on the affected side if more comfortable.", "Look for heart failure (oedema, raised JVP), cancer, infection, PE, liver or kidney disease.", "Many patients have a known effusion with a pleural team plan (indwelling pleural catheter)."], "hosp": ["Chest X-ray, ultrasound, diagnostic and therapeutic pleural aspiration; chest drain for empyema."], "handover": ["Onset and severity", "Known cancer, heart failure or pleural catheter", "Observations"]}, "breath", {"advice": {"e": ["Struggling to breathe, chest pain, or lips turning blue"], "u": ["Breathlessness getting worse, or fever", "Indwelling catheter leaking, blocked or red and sore around it"], "g": [], "x": ["After draining, breathlessness usually improves quickly; fluid often comes back if the cause continues"], "r": ["Respiratory or pleural clinic as arranged"], "note": "Pleural effusion is fluid around the lung. It's often managed by a specialist pleural team."}, "self": ["Sit upright and rest when breathless", "Follow the catheter drainage plan"], "treat": ["Drainage (aspiration or chest drain).", "Treat the cause (diuretics in heart failure; antibiotics for infection).", "Indwelling pleural catheter or pleurodesis for recurrent malignant effusions."], "diff": [["Heart failure", "Both sides, oedema", "heart-failure"], ["Pneumonia", "Fever, consolidation", "cough"], ["Pneumothorax", "Hyper-resonant", "pneumothorax"], ["PE", "Sudden, risk factors", "pe"]]});
 Object.assign(HB2, {"finger-injury": {"a": [], "i": [], "n": ["Bloods aren't usually needed for finger injuries."]}, "hand-wrist": {"a": [], "i": [], "n": ["Bloods aren't usually needed; consider bone profile and vitamin D later for fragility fractures."]}, "shoulder": {"a": [], "i": [], "n": ["Bloods aren't usually needed."]}, "pulled-elbow": {"a": [], "i": [], "n": ["Bloods aren't needed."]}, "knee": {"a": [], "i": [], "n": ["Bloods aren't needed unless hot joint without injury."]}, "ribs": {"a": [], "i": [], "n": ["Bloods usually only for older or multiple fractures."]}, "foot-toe": {"a": [], "i": [], "n": ["Bloods aren't needed."]}, "foreign-body": {"a": [], "i": [], "n": ["Bloods aren't needed."]}, "facial": {"a": [], "i": [], "n": ["Bloods aren't needed."]}, "whiplash": {"a": [], "i": [], "n": ["Bloods aren't needed."]}, "sunburn": {"a": [], "i": [], "n": ["Bloods aren't usually needed; U&E if dehydrated or heat illness."]}, "conjunctivitis": {"a": [], "i": [], "n": ["Bloods aren't needed."]}, "otitis-externa": {"a": [], "i": [], "n": ["Bloods usually not needed; glucose and CRP if necrotising otitis externa suspected."]}, "mouth": {"a": [], "i": [], "n": ["Bloods only if recurrent ulcers (FBC, ferritin, B12, folate, coeliac screen)."]}, "hay-fever": {"a": [], "i": [], "n": ["Bloods aren't needed."]}, "impetigo": {"a": [], "i": [], "n": ["Bloods aren't needed."]}, "eczema": {"a": [], "i": [], "n": ["Bloods aren't needed."]}, "scabies-lice": {"a": [], "i": [], "n": ["Bloods aren't needed."]}, "skin-abscess": {"a": [], "i": [], "n": ["Bloods only if systemically unwell (FBC, CRP, glucose, cultures)."]}, "vaginal-thrush": {"a": [], "i": [], "n": ["Bloods aren't usually needed; HbA1c if recurrent thrush."]}, "period-pain": {"a": [], "i": [], "n": ["Bloods aren't needed unless heavy bleeding (FBC)."]}, "dyspepsia": {"a": [], "i": [], "n": ["Bloods aren't usually needed; FBC if over 55 or red flags."]}, "haemorrhoids": {"a": [], "i": [], "n": ["Bloods only if significant bleeding (FBC)."]}, "chest-wall": {"a": [], "i": [], "n": ["Bloods only if ACS or PE is possible (troponin, D-dimer if Wells low)."]}, "crying-baby": {"a": [], "i": [], "n": ["Bloods aren't needed in a well baby; full septic screen if febrile under 3 months."]}, "older-decline": {"a": [["FBC", "Infection, anaemia", "WCC, Hb, MCV (small: iron deficiency or bleeding; large: B12, folate, alcohol, hypothyroidism), platelets"], ["U&E", "Dehydration, AKI, electrolytes", "Sodium (under 130 can cause fatigue, confusion, falls), potassium, urea and creatinine (AKI)"], ["CRP", "Inflammation", "Raised in infection, PMR, cancer"], ["Bone profile", "Calcium, albumin", "High calcium (cancer, hyperparathyroidism); low albumin (malnutrition, illness)"], ["LFT", "Liver, cholestasis, alcohol", "Raised ALP (bone or liver metastases, biliary)"], ["Glucose", "Diabetes, hypoglycaemia", "High (infection, undiagnosed diabetes) or low (sulfonylurea, insulin)"]], "i": [["TFT", "Fatigue, weight change, AF", "TSH high (hypothyroid) or low (hyperthyroid)"], ["Ferritin, B12, folate", "Anaemia or poor diet", "Iron deficiency (GI bleeding), B12 deficiency (neurological symptoms)"], ["Troponin", "ECG changes, breathlessness", "Silent MI"], ["Blood cultures, lactate", "Sepsis suspected", "Bacteraemia, hypoperfusion"], ["Digoxin or lithium levels", "On these drugs", "Toxicity (nausea, poor appetite, confusion)"], ["Myeloma screen", "High calcium, anaemia, bone pain, kidney injury", "Paraprotein"]], "n": ["Many acute frailty units do a standard 'frailty screen' set of bloods on arrival."]}, "anaemia": {"a": [["FBC", "Haemoglobin and red cell size", "Hb (men under 130, women under 120 g/L); MCV small (iron deficiency, thalassaemia), normal (bleeding, chronic disease, kidney), large (B12, folate, alcohol, hypothyroidism, liver disease)"], ["Ferritin and iron studies", "Iron stores", "Ferritin under 30 µg/L: iron deficiency (ferritin rises with inflammation, so can be falsely normal)"], ["B12 and folate", "Macrocytic anaemia or neurology", "Low levels"], ["Reticulocytes", "Bone marrow response", "High in bleeding or haemolysis; low in marrow failure or deficiency"], ["U&E", "Kidney disease", "CKD causes anaemia (less erythropoietin)"]], "i": [["Coeliac serology (tTG)", "Iron deficiency", "Coeliac disease"], ["Haemolysis screen (LDH, bilirubin, haptoglobin, DAT)", "Jaundice or high reticulocytes", "Red cell destruction"], ["Blood film", "Unusual results", "Abnormal cells (leukaemia, haemolysis)"], ["Group and save", "Bleeding or transfusion likely", "Blood ready to transfuse"]], "n": []}, "pleural-effusion": {"a": [["FBC, CRP", "Infection", "Raised in parapneumonic effusion or empyema"], ["U&E, LFT, albumin", "Kidney, liver disease, low protein", "Causes of transudate"]], "i": [["BNP", "Heart failure", "Raised in heart failure"], ["Pleural fluid analysis", "At aspiration", "Protein and LDH (Light's criteria for exudate), pH under 7.2 (empyema), glucose, cytology (cancer), culture"]], "n": []}});
 Object.assign(INV, {"finger-injury": {"I": [["Imaging", "Finger X-ray (AP and true lateral)", "Fracture, dislocation, avulsion fragments (bony mallet, volar plate)"], ["Bedside", "Tendon and nerve testing", "Flexor and extensor tendon function, digital nerve sensation"], ["Bedside", "Wound exploration", "Tendon or joint involvement"]], "W": ["Most go home with a splint or strapping and a fracture or hand clinic appointment", "Hand surgery same day or within days for tendon, nerve, amputation, open or unstable fractures"], "X": [], "E": [], "U": [], "R": [], "G": []}, "hand-wrist": {"I": [["Imaging", "Wrist X-ray (PA and lateral) plus scaphoid views", "Distal radius, scaphoid and carpal fractures"], ["Imaging", "MRI wrist (or CT)", "Occult scaphoid fracture if X-ray normal but clinically suspected (NG38: MRI first-line)"], ["Imaging", "Hand X-ray", "Metacarpal fractures and angulation"], ["Scores", "DEXA scan (later)", "Osteoporosis after fragility fracture"]], "W": ["Most discharged with splint or cast and fracture clinic follow-up", "Orthopaedic or hand surgery for unstable, open or intra-articular fractures"], "X": [], "E": [], "U": [], "R": [], "G": []}, "shoulder": {"I": [["Imaging", "Shoulder X-ray (AP and axial or Y view)", "Dislocation direction, associated fractures (greater tuberosity, Hill-Sachs, Bankart)"], ["Imaging", "Post-reduction X-ray", "Confirms reduction"], ["Imaging", "Ultrasound or MRI (later)", "Rotator cuff tear, labral tear"], ["Bedside", "Axillary nerve test", "Sensation over the deltoid before and after reduction"]], "W": ["Usually home after reduction with a sling, fracture clinic and physiotherapy", "Orthopaedics same day for fracture-dislocations or failed reduction"], "X": [], "E": [], "U": [], "R": [], "G": []}, "pulled-elbow": {"I": [["Imaging", "Elbow X-ray", "Only if fall, swelling, bruising or failed reduction (to exclude fracture)"], ["Bedside", "Observation after reduction", "Return of normal use"]], "W": ["Home once using the arm normally", "Collar and cuff and fracture clinic review if not reduced and X-ray normal"], "X": [], "E": [], "U": [], "R": [], "G": []}, "knee": {"I": [["Imaging", "Knee X-ray", "Fracture (tibial plateau, patella, avulsion)"], ["Imaging", "MRI", "ACL, meniscal and other ligament tears"], ["Bedside", "Aspiration", "Haemarthrosis, or crystals or infection if no injury"]], "W": ["Home with crutches and physiotherapy or fracture clinic", "Urgent orthopaedics for knee dislocation, locked knee, fractures needing fixation"], "X": [], "E": [], "U": [], "R": [], "G": []}, "ribs": {"I": [["Imaging", "Chest X-ray", "Pneumothorax, haemothorax, contusion"], ["Imaging", "CT chest", "Number of fractures, organ injury"], ["Scores", "STUMBL score", "Risk of complications in blunt chest wall trauma"]], "W": ["Young, few fractures: home with analgesia", "Older or multiple fractures: admission, analgesia, physiotherapy"], "X": [], "E": [], "U": [], "R": [], "G": []}, "foot-toe": {"I": [["Imaging", "Foot X-ray", "Metatarsal, toe, Lisfranc fractures"], ["Imaging", "Weight-bearing X-ray or CT", "Lisfranc injury"]], "W": ["Home with strapping, boot or stiff shoe", "Fracture clinic for Jones, Lisfranc or displaced fractures"], "X": [], "E": [], "U": [], "R": [], "G": []}, "foreign-body": {"I": [["Imaging", "X-ray", "Metal or glass foreign bodies"], ["Imaging", "Ultrasound", "Wood and plastic in soft tissue"], ["Bedside", "Otoscopy", "Ear foreign body and canal damage"]], "W": ["Home after removal", "ENT clinic for difficult removals"], "X": [], "E": [], "U": [], "R": [], "G": []}, "facial": {"I": [["Imaging", "CT facial bones", "Fractures"], ["Bedside", "Nasal examination", "Septal haematoma"], ["Bedside", "Eye examination", "Movement restriction, visual acuity"]], "W": ["ENT clinic 5–7 days for nasal fractures", "Maxillofacial surgery for facial fractures"], "X": [], "E": [], "U": [], "R": [], "G": []}, "whiplash": {"I": [["Imaging", "CT cervical spine", "If high risk on Canadian C-spine rule, or rotation test fails (NG41)"], ["Imaging", "MRI", "Neurological signs (cord or ligament injury)"]], "W": ["Home with advice; physiotherapy if not improving"], "X": [], "E": [], "U": [], "R": [], "G": []}, "sunburn": {"I": [["Bedside", "Burn assessment", "Extent of blistering (partial thickness)"], ["Bedside", "Temperature and observations", "Heat illness"]], "W": ["Home in almost all cases", "Burns service if extensive blistering"], "X": [], "E": [], "U": [], "R": [], "G": []}, "conjunctivitis": {"I": [["Bedside", "Visual acuity", "Reduced vision suggests a serious cause"], ["Bedside", "Fluorescein staining", "Corneal ulcer or abrasion"], ["Tests", "Eye swab", "Newborns, severe or recurrent cases (including chlamydia and gonorrhoea)"]], "W": ["Home with advice; eye casualty for red flags"], "X": [], "E": [], "U": [], "R": [], "G": []}, "otitis-externa": {"I": [["Bedside", "Otoscopy", "Canal swelling, debris"], ["Tests", "Ear swab", "If not responding or recurrent"], ["Imaging", "CT or MRI", "Necrotising otitis externa"]], "W": ["Home with drops", "ENT for microsuction or wick"], "X": [], "E": [], "U": [], "R": [], "G": []}, "mouth": {"I": [["Tests", "FBC, ferritin, B12, folate", "Recurrent ulcers"], ["Tests", "Biopsy", "Ulcer over 3 weeks"]], "W": ["Home with treatment"], "X": [], "E": [], "U": [], "R": [], "G": []}, "hay-fever": {"I": [["Tests", "Skin prick or specific IgE (allergy clinic)", "Confirms the allergen if diagnosis unclear or immunotherapy considered"]], "W": ["Managed at home or by GP"], "X": [], "E": [], "U": [], "R": [], "G": []}, "impetigo": {"I": [["Tests", "Skin swab", "If recurrent, widespread, or not responding"]], "W": ["Managed at home, by pharmacist or GP"], "X": [], "E": [], "U": [], "R": [], "G": []}, "eczema": {"I": [["Tests", "Skin swab", "Bacterial or viral (HSV PCR)"]], "W": ["Managed at home or by GP"], "X": [], "E": [], "U": [], "R": [], "G": []}, "scabies-lice": {"I": [["Bedside", "Skin examination (dermatoscopy)", "Burrows, mites"], ["Tests", "Skin scraping", "Confirms mites if diagnosis uncertain"]], "W": ["Home"], "X": [], "E": [], "U": [], "R": [], "G": []}, "skin-abscess": {"I": [["Bedside", "Ultrasound", "Confirms a drainable collection"], ["Tests", "Pus swab", "Organism and sensitivities (including MRSA, PVL)"], ["Tests", "Glucose or HbA1c", "Diabetes in recurrent boils"]], "W": ["Most drained in ED, surgical ambulatory unit or day theatre and go home"], "X": [], "E": [], "U": [], "R": [], "G": []}, "vaginal-thrush": {"I": [["Tests", "High vaginal swab", "Recurrent or treatment failure"], ["Tests", "STI screen", "Risk factors"]], "W": ["Managed at home, GP or sexual health clinic"], "X": [], "E": [], "U": [], "R": [], "G": []}, "period-pain": {"I": [["Tests", "Pregnancy test", "Exclude ectopic pregnancy"], ["Imaging", "Pelvic ultrasound", "Fibroids, cysts, endometriosis"]], "W": ["Home; GP follow-up"], "X": [], "E": [], "U": [], "R": [], "G": []}, "dyspepsia": {"I": [["Tests", "H. pylori breath or stool test", "Infection (stop PPI 2 weeks before)"], ["Imaging", "Endoscopy", "Red flags or over 55"]], "W": ["Managed by GP or pharmacist"], "X": [], "E": [], "U": [], "R": [], "G": []}, "haemorrhoids": {"I": [["Bedside", "Examination and proctoscopy", "Piles, fissure"], ["Imaging", "Colonoscopy", "Red flags, over 50"], ["Tests", "FIT test (stool)", "Bowel cancer screening for symptomatic patients"]], "W": ["Home; GP or colorectal clinic"], "X": [], "E": [], "U": [], "R": [], "G": []}, "chest-wall": {"I": [["Bedside", "12-lead ECG", "Exclude ischaemia, pericarditis, arrhythmia"], ["Tests", "High-sensitivity troponin", "If any suspicion of ACS"], ["Imaging", "Chest X-ray", "Pneumothorax, infection, bone lesions"]], "W": ["Home with GP follow-up if cardiac and PE causes excluded"], "X": [], "E": [], "U": [], "R": [], "G": []}, "crying-baby": {"I": [["Bedside", "Full examination undressed", "Hair tourniquet, hernia, torsion, injuries"], ["Bedside", "Weight and growth chart", "Faltering growth suggests a feeding or medical problem"], ["Tests", "Urine sample", "Urine infection in an unwell or febrile baby"]], "W": ["Home with advice in almost all cases", "Paediatric admission for red flags"], "X": [], "E": [], "U": [], "R": [], "G": []}, "older-decline": {"I": [["Bedside", "12-lead ECG", "Silent MI, AF, heart block, hyperkalaemia, digoxin effect"], ["Bedside", "4AT and cognitive assessment", "Delirium, dementia"], ["Bedside", "Lying and standing BP", "Postural hypotension (falls, dizziness)"], ["Bedside", "Bladder scan", "Retention"], ["Imaging", "Chest X-ray", "Pneumonia, heart failure, effusion, lung cancer"], ["Imaging", "CT abdomen or head", "If abdominal signs, falls on anticoagulants, or focal neurology"], ["Scores", "Clinical Frailty Scale, NEWS2, MUST", "Frailty, deterioration risk, malnutrition"]], "W": ["Treatment of the cause; comprehensive geriatric assessment by the frailty team; medication review; therapy and social care assessment", "Many are managed in same-day frailty units or virtual wards without admission"], "X": [], "E": [], "U": [], "R": [], "G": []}, "anaemia": {"I": [["Imaging", "Upper GI endoscopy and colonoscopy", "Source of iron deficiency in men and postmenopausal women (often cancer or ulcer)"], ["Tests", "FIT (faecal immunochemical test)", "Bowel cancer risk in iron deficiency"], ["Bedside", "Urine dipstick", "Blood loss through the urinary tract"]], "W": ["Most managed by GP with oral iron and investigation of the cause", "Urgent 2-week-wait referral for unexplained iron deficiency anaemia in men or postmenopausal women", "Transfusion in hospital or day unit if severe or symptomatic"], "X": [], "E": [], "U": [], "R": [], "G": []}, "pleural-effusion": {"I": [["Imaging", "Chest X-ray", "Blunted costophrenic angle; size of effusion"], ["Imaging", "Thoracic ultrasound", "Confirms fluid, guides aspiration, shows septations"], ["Imaging", "CT chest with contrast", "Cancer, empyema, pleural thickening"], ["Tests", "Pleural biopsy", "Cancer or TB"]], "W": ["Diagnostic tap; drainage of large or infected effusions; pleural clinic follow-up", "Indwelling pleural catheter for recurrent malignant effusions"], "X": [], "E": [], "U": [], "R": [], "G": []}});
+})();
+
+/* ---------- Abdominal pain in pregnancy ---------- */
+(function(){
+addCard({ id:"preg-abdo", cat:"em", name:"Abdominal pain in pregnancy",
+ tags:"abdominal pain pregnancy pregnant abdo pain tummy pain abruption preterm labour uterine rupture hellp round ligament braxton hicks appendicitis pyelonephritis chorioamnionitis reduced fetal movements",
+ refs:[["JRCALC","Maternity guidelines (AACE)","https://aace.org.uk/clinical-practice-guidelines/"],["NG126","Ectopic pregnancy and miscarriage, 2019 (updated 2023)"],["NG133","Hypertension in pregnancy, 2019 (updated 2023)"],["NG25","Preterm labour and birth, 2015 (updated 2022)"],["RCOG","Green-top 63 (APH)"]],
+ flags:[
+  "<strong>Early pregnancy (or might be pregnant)</strong> with pain: ectopic until proven otherwise. Shoulder tip pain, collapse, pain on opening the bowels or diarrhoea are warning signs.",
+  "<strong>Over 20 weeks, constant pain with a hard, tender uterus</strong>: placental abruption. Bleeding can be hidden, so shock can be out of proportion to what you see.",
+  "<strong>Epigastric or right upper quadrant pain after 20 weeks</strong>: pre-eclampsia or HELLP until proven otherwise, even if she calls it heartburn. Check BP, headache, visual disturbance.",
+  "<strong>Previous caesarean</strong> with sudden severe pain, collapse, or contractions that suddenly stop: uterine rupture.",
+  "Regular tightenings before 37 weeks: preterm labour (before 24 weeks: late miscarriage). Reduced or absent fetal movements with pain.",
+  "Fever, tachycardia, offensive discharge: sepsis (chorioamnionitis, pyelonephritis). Pregnant women compensate well, then crash. Use the Maternity flags, not NEWS2."
+ ],
+ scene:[
+  "<strong>History:</strong> gestation (dates and scans), parity, previous caesareans, pain onset, site, constant or coming and going, bleeding, fluid loss, fetal movements, urinary symptoms, vomiting, fever, BP problems. Ask for her maternity notes.",
+  "Over 20 weeks: <strong>left lateral position</strong> or manual displacement of the uterus to the left. Never flat on her back.",
+  "Full obs including BP and temperature; maternity early warning score. Dip the urine if you can (protein, infection).",
+  "Gently feel the abdomen: is the uterus soft or hard and tender? Time any tightenings. No vaginal examination.",
+  "Analgesia per JRCALC (paracetamol, Entonox, morphine if severe). <strong>Avoid NSAIDs</strong> in pregnancy.",
+  "IV access if unwell; fluids per JRCALC for shock.",
+  "Destination: under 20 weeks usually the early pregnancy unit, gynae or ED; 20 weeks or more usually the obstetric unit (maternity assessment or labour ward), even for non-obstetric causes. Pre-alert and follow your local pathway.",
+  "Common and less serious: round ligament pain (sharp groin pain on moving, second trimester), Braxton Hicks (irregular, painless or mild tightenings), constipation. Diagnose these only after the serious causes are excluded."
+ ],
+ hosp:[
+  "Bloods: FBC, CRP, U&E, LFTs, group and save; hCG in early pregnancy; Kleihauer test if Rhesus negative with abruption or trauma.",
+  "Pre-eclampsia: BP, urine protein-to-creatinine ratio, platelets, liver enzymes, creatinine; placental growth factor (PlGF) test (NG133).",
+  "Imaging: transvaginal ultrasound early; obstetric ultrasound and CTG later. MRI or CT if needed for appendicitis: the benefit outweighs the risk.",
+  "Preterm labour: steroids to mature the baby's lungs and magnesium sulfate for brain protection if birth is likely early (NG25)."
+ ],
+ handover:["Gestation and parity; previous caesarean","Pain: onset, site, constant or intermittent","Bleeding, fluid loss, fetal movements","BP, temperature, urine dip, maternity flags","Drugs given and times"]
+}, "preg", {
+ advice:{ note:"Abdominal pain in pregnancy needs assessment. Use this only if she declines conveyance after a capacity assessment; contact her maternity unit or early pregnancy unit.",
+  e:["Severe or constant tummy pain, or your tummy goes hard","Bleeding, or fluid leaking from the vagina","Your baby's movements slow down, change or stop","Headache, blurred vision, or pain under your ribs","You feel faint, dizzy or collapse","Pain in the tip of your shoulder (early pregnancy)"],
+  u:["Call your maternity unit or midwife today","Pain or burning when you pee, or a fever"],
+  g:["Keep your maternity notes with you","Don't take ibuprofen or other anti-inflammatories while pregnant"],
+  x:["Mild stretching pains on the sides of the bump are common in the middle of pregnancy"], r:["Maternity unit or midwife follow-up as arranged"] },
+ treat:["Treat the cause: ectopic and miscarriage (NG126), abruption (delivery if severe or the baby is distressed), pre-eclampsia (antihypertensives, magnesium sulfate, timed birth; NG133).","Preterm labour: antenatal steroids, magnesium sulfate for neuroprotection, sometimes tocolysis to allow steroids or transfer (NG25).","Appendicitis or gallstones: surgery is safe in pregnancy and delay is more dangerous.","Pyelonephritis: IV antibiotics. Anti-D if Rhesus negative after a sensitising event."],
+ diff:[["Ectopic pregnancy","Early pregnancy, one-sided pain, shoulder tip pain, collapse","ectopic"],["Miscarriage","Bleeding and cramping under 24 weeks","preg-early"],["Placental abruption","Constant pain, hard tender uterus, after 20 weeks","preg-bleed"],["Labour (term or preterm)","Regular tightenings, show, waters","labour"],["Pre-eclampsia or HELLP","Epigastric pain, headache, raised BP","pre-eclampsia"],["Appendicitis","Pain may be higher than usual as the womb pushes the appendix up","appendicitis"],["UTI or pyelonephritis","Urinary symptoms, loin pain, fever","uti"],["Gallstones","Right upper quadrant pain after fatty food","biliary"]]
+});
+const g = GROUPS.find(x => x[0] === "preg"); if (g) { const i = g[3].indexOf("preg-abdo"); if (i > 0) { g[3].splice(i, 1); g[3].splice(1, 0, "preg-abdo"); g[3].forEach((id, k) => { if (GROUP_OF[id]) GROUP_OF[id].i = k; }); } }
+if (typeof HTX !== "undefined") HTX["preg-abdo"] = { t:[
+ ["Ectopic or miscarriage","Per NG126: surgery, methotrexate or expectant management for ectopic; expectant, medical or surgical management for miscarriage","Depends on stability, scan findings and hCG"],
+ ["Abruption","Resuscitate, CTG, delivery if severe or the baby is compromised; major obstetric haemorrhage protocol if needed","Mother and baby both at risk from blood loss and placental separation"],
+ ["Pre-eclampsia or HELLP","Antihypertensives (labetalol first line), magnesium sulfate if severe, timed birth","Prevents eclampsia, stroke and liver complications"],
+ ["Preterm labour","Antenatal corticosteroids; magnesium sulfate under 30 weeks; tocolysis in selected cases","Steroids mature the lungs; magnesium protects the baby's brain"],
+ ["Surgical causes","Appendicectomy or cholecystectomy as needed","Delay causes perforation, which is far more dangerous to the pregnancy"],
+ ["Anti-D","If Rhesus negative after bleeding, trauma or surgery","Prevents sensitisation"]], s:"" };
+if (typeof HB2 !== "undefined") HB2["preg-abdo"] = {
+ a:[["FBC","Blood loss, infection, platelets (HELLP)","Hb, WCC, platelets"],["LFTs and creatinine","Pre-eclampsia and HELLP","ALT, bilirubin, creatinine"],["CRP","Infection",""],["Group and save with Rhesus status","Anti-D and transfusion",""],["Urine dip and MSU","UTI; protein in pre-eclampsia",""]],
+ i:[["hCG","Early pregnancy, location unknown",""],["Kleihauer","Rhesus negative after abruption or trauma","Size of fetal bleed"],["Urine protein-to-creatinine ratio","Suspected pre-eclampsia",""],["PlGF test","Suspected pre-eclampsia (NG133)",""],["Coagulation","Abruption, HELLP, heavy bleeding",""]], n:[] };
+if (typeof INV !== "undefined") INV["preg-abdo"] = {
+ I:[["Bedside","BP, urine dip, CTG after viability","Pre-eclampsia, infection, fetal wellbeing"],["Imaging","Transvaginal ultrasound early; obstetric ultrasound later; MRI if appendicitis suspected","Location of pregnancy, placenta, fetal wellbeing, surgical causes"]],
+ W:["Treatment depends on the cause: early pregnancy unit, obstetric unit or surgery"], X:[], E:["Severe or constant pain, bleeding, reduced movements, headache or visual problems"], U:["Urinary symptoms or fever"], R:[], G:[] };
+PATHO.push({ id:"preg-abdo-p", sys:"Obstetric", name:"Abdominal pain in pregnancy", cards:["preg-abdo"],
+ sum:"Pregnancy changes where organs sit, how pain presents and how the body compensates, so serious causes can look mild.",
+ what:["The growing womb pushes the bowel and appendix upwards and outwards, so appendicitis pain may be higher and less typical.","Abruption: the placenta separates from the womb wall; blood collects behind it (hidden) or tracks out (visible). The womb goes into spasm, so it feels hard.","Pre-eclampsia damages the lining of blood vessels; liver swelling stretches its capsule, causing epigastric or right upper quadrant pain.","Blood volume rises by about 40–50% in pregnancy, so a woman can lose a lot of blood before her BP drops."],
+ signs:[["Hard, tender uterus","Spasm and blood in the muscle of the womb (abruption)."],["Epigastric pain","Stretching of the liver capsule (pre-eclampsia, HELLP)."],["Shoulder tip pain","Blood under the diaphragm (ruptured ectopic)."],["Regular tightenings","Labour, which may be preterm."],["Tachycardia before hypotension","Compensation from the larger blood volume."]],
+ scene:["Lie her on her left side after 20 weeks: the womb compresses the vena cava when she's flat.","Look for the cause by gestation: early (ectopic, miscarriage), later (abruption, labour, pre-eclampsia), any time (appendicitis, UTI, gallstones)."],
+ risk:["Previous caesarean (rupture)","High BP, first pregnancy, multiple pregnancy (pre-eclampsia)","Smoking, cocaine, trauma, high BP (abruption)","Previous ectopic, PID, IVF (ectopic)"],
+ comp:["Haemorrhagic shock","Eclampsia, stroke, liver rupture","Preterm birth","Loss of the baby"] });
 })();
 
 /* ---------- Breathlessness hub ---------- */
@@ -14534,6 +14596,577 @@ renderLP = (function(prev){ return function(key, focus){
   return r;
 }; })(renderLP);
 
+/* ---------- Tick-box checkers for scores and decision rules ---------- */
+// g: {t:text,k:key,p:points} checkbox | {r:group,k:key,o:[[text,points]]} radio | {h:subheading}
+// out(T, has, val, answered) -> [level, message]; level: none | ok | amber | red
+const _tC = (t, k, p) => ({ t, k, p: p || 0 });
+const _tR = (r, k, o) => ({ r, k, o });
+const _tH = h => ({ h });
+const TKC = {
+"ottawa-ankle": { g: [_tH("Where is the pain?"), _tC("Pain in the malleolar zone (ankle)", "pz"), _tC("Pain in the midfoot zone", "mz"), _tH("Findings"),
+  _tC("Bone tenderness: back edge or tip of the lateral malleolus (lower 6 cm)", "a1"), _tC("Bone tenderness: back edge or tip of the medial malleolus (lower 6 cm)", "a2"),
+  _tC("Bone tenderness at the base of the 5th metatarsal", "f1"), _tC("Bone tenderness at the navicular", "f2"), _tC("Can't take 4 steps, both straight after the injury and now", "w")],
+  out: (T, has) => { const ank = has("pz") && (has("a1") || has("a2") || has("w")), ft = has("mz") && (has("f1") || has("f2") || has("w"));
+    if (!has("pz") && !has("mz")) return ["none", "Tick where the pain is first, then the findings."];
+    if (ank && ft) return ["red", "Ankle AND foot X-ray indicated."];
+    if (ank) return ["red", "Ankle X-ray indicated."]; if (ft) return ["red", "Foot X-ray indicated."];
+    return ["ok", "No X-ray needed by the Ottawa rules. Safety-net: return if unable to walk, or not improving in 5–7 days."]; } },
+"ottawa-knee": { g: [_tC("Age 55 or over", "a"), _tC("Isolated tenderness of the kneecap (no other bone tenderness)", "b"), _tC("Tenderness at the head of the fibula", "c"), _tC("Can't bend the knee to 90°", "d"), _tC("Can't take 4 steps, both straight after the injury and now", "e")],
+  out: T => T ? ["red", "Knee X-ray indicated."] : ["ok", "None ticked: no X-ray needed by the Ottawa knee rule."] },
+"canadian": { g: [_tH("1. Any high-risk factor?"), _tC("Age 65 or over", "h1"), _tC("Dangerous mechanism (fall from 1 m or 5 stairs, axial load, high-speed or rollover RTC, ejection, bike collision)", "h2"), _tC("Tingling or numbness in arms or legs", "h3"),
+  _tH("2. Any low-risk factor that allows assessment?"), _tC("Simple rear-end shunt", "l1"), _tC("Sitting up in ED / able to sit", "l2"), _tC("Walking at any time since", "l3"), _tC("Delayed onset of neck pain", "l4"), _tC("No midline neck tenderness", "l5"),
+  _tH("3. Range of movement"), _tC("Can actively rotate the neck 45° left AND right", "rot")],
+  out: (T, has) => { if (["h1","h2","h3"].some(has)) return ["red", "High risk: imaging indicated. Immobilise per JRCALC."];
+    if (!["l1","l2","l3","l4","l5"].some(has)) return ["amber", "No low-risk factor ticked: can't safely assess range of movement, so imaging indicated."];
+    return has("rot") ? ["ok", "Low risk and can rotate 45° both ways: no imaging needed."] : ["red", "Unable to rotate 45° both ways: imaging indicated."]; } },
+"nexus": { g: [_tH("Tick any that ARE present"), _tC("Midline neck tenderness", "a"), _tC("Focal neurological deficit", "b"), _tC("Reduced alertness", "c"), _tC("Intoxication", "d"), _tC("Painful distracting injury", "e")],
+  out: T => T ? ["red", "Fails NEXUS: can't clinically clear the neck."] : ["ok", "None present: meets NEXUS low-risk criteria (only if all 5 were actually assessed)."] },
+"perc": { g: [_tH("Tick any that ARE present"), _tC("Age 50 or over", "a"), _tC("HR 100 or more", "b"), _tC("SpO₂ under 95% on air", "c"), _tC("One-sided leg swelling", "d"), _tC("Haemoptysis", "e"), _tC("Surgery or trauma in the last 4 weeks", "f"), _tC("Previous DVT or PE", "g"), _tC("Hormone use (pill, HRT)", "h")],
+  out: T => T ? ["amber", "PERC positive: PE can't be ruled out by PERC."] : ["ok", "PERC negative. Only rules out PE if your clinical suspicion was already low."] },
+"wells-pe": { pts: true, g: [_tC("Clinical signs of DVT (leg swelling, pain on palpating deep veins)", "a", 3), _tC("PE is the most likely diagnosis", "b", 3), _tC("HR over 100", "c", 1.5), _tC("Immobilised 3+ days or surgery in the last 4 weeks", "d", 1.5), _tC("Previous DVT or PE", "e", 1.5), _tC("Haemoptysis", "f", 1), _tC("Cancer (treated in 6 months or palliative)", "g", 1)],
+  out: T => T > 4 ? ["red", `Score ${T}: PE likely.`] : ["ok", `Score ${T}: PE unlikely (hospital would do a D-dimer).`] },
+"wells-dvt": { pts: true, g: [_tC("Active cancer", "a", 1), _tC("Paralysis, paresis or recent plaster cast of the leg", "b", 1), _tC("Bedridden 3+ days or major surgery in 12 weeks", "c", 1), _tC("Tenderness along the deep veins", "d", 1), _tC("Whole leg swollen", "e", 1), _tC("Calf 3 cm bigger than the other side", "f", 1), _tC("Pitting oedema in the symptomatic leg", "g", 1), _tC("Collateral superficial (non-varicose) veins", "h", 1), _tC("Previous DVT", "i", 1), _tC("Another diagnosis at least as likely", "j", -2)],
+  out: T => T >= 2 ? ["red", `Score ${T}: DVT likely.`] : ["ok", `Score ${T}: DVT unlikely.`] },
+"curb65": { pts: true, g: [_tC("New confusion", "c", 1), _tC("Urea over 7 mmol/L (hospital only)", "u", 1), _tC("Resp rate 30 or more", "r", 1), _tC("Systolic under 90 or diastolic 60 or less", "b", 1), _tC("Age 65 or over", "a", 1)],
+  out: (T, has) => has("u") ? (T >= 3 ? ["red", `CURB-65 ${T}: high risk, consider critical care.`] : T === 2 ? ["amber", `CURB-65 ${T}: moderate risk, hospital.`] : ["ok", `CURB-65 ${T}: low risk.`])
+    : (T >= 3 ? ["red", `CRB-65 ${T}: high risk, urgent hospital admission.`] : T >= 1 ? ["amber", `CRB-65 ${T}: intermediate risk, consider hospital.`] : ["ok", "CRB-65 0: low risk, may be treated at home."]) },
+"feverpain": { pts: true, g: [_tC("Fever in the last 24 hours", "f", 1), _tC("Purulence (pus on tonsils)", "p", 1), _tC("Attended rapidly (within 3 days of onset)", "a", 1), _tC("Inflamed tonsils", "i", 1), _tC("No cough or coryza", "n", 1)],
+  out: T => T >= 4 ? ["amber", `FeverPAIN ${T}: consider immediate antibiotics or a backup prescription.`] : T >= 2 ? ["amber", `FeverPAIN ${T}: no antibiotics or a backup prescription.`] : ["ok", `FeverPAIN ${T}: antibiotics not needed.`] },
+"heart": { pts: true, g: [_tR("History", "h", [["Slightly suspicious", 0], ["Moderately", 1], ["Highly suspicious", 2]]), _tR("ECG", "e", [["Normal", 0], ["Non-specific changes", 1], ["Significant ST deviation", 2]]), _tR("Age", "a", [["Under 45", 0], ["45–64", 1], ["65+", 2]]), _tR("Risk factors", "r", [["None", 0], ["1–2", 1], ["3+ or known atherosclerosis", 2]]), _tR("Troponin", "t", [["Normal", 0], ["1–3× limit", 1], ["Over 3×", 2]])],
+  out: (T, has, val, n) => n < 5 ? ["none", `Answer all 5 (${n} done). Troponin is a hospital test.`] : T >= 7 ? ["red", `HEART ${T}: high risk.`] : T >= 4 ? ["amber", `HEART ${T}: moderate risk.`] : ["ok", `HEART ${T}: low risk.`] },
+"4at": { pts: true, g: [_tR("Alertness", "a", [["Normal or mildly sleepy (<10 s)", 0], ["Clearly abnormal", 4]]), _tR("AMT4: age, DOB, place, year", "m", [["No mistakes", 0], ["1 mistake", 1], ["2+ or untestable", 2]]), _tR("Months of the year backwards", "t", [["7+ correct", 0], ["Starts, under 7, or refuses", 1], ["Untestable", 2]]), _tR("Acute change or fluctuating course", "c", [["No", 0], ["Yes", 4]])],
+  out: (T, h, v, n) => n < 4 ? ["none", `Answer all 4 (${n} done).`] : T >= 4 ? ["red", `4AT ${T}: possible delirium. Look for causes (PINCH ME).`] : T >= 1 ? ["amber", `4AT ${T}: possible cognitive impairment.`] : ["ok", "4AT 0: delirium or severe cognitive impairment unlikely."] },
+"amts": { pts: true, g: [_tH("Tick each answered correctly"), _tC("Age", "1", 1), _tC("Time (nearest hour)", "2", 1), _tC("Recalls address at the end (42 West Street)", "3", 1), _tC("Year", "4", 1), _tC("Name of this place", "5", 1), _tC("Recognises two people", "6", 1), _tC("Date of birth", "7", 1), _tC("Year World War 2 ended", "8", 1), _tC("Current monarch", "9", 1), _tC("Counts 20 to 1", "10", 1)],
+  out: T => T <= 7 ? ["amber", `AMTS ${T}/10: suggests cognitive impairment (delirium or dementia: ask what's normal).`] : ["ok", `AMTS ${T}/10: normal.`] },
+"rosier": { pts: true, g: [_tC("Loss of consciousness or syncope", "a", -1), _tC("Seizure", "b", -1), _tH("New and sudden"), _tC("Facial weakness", "c", 1), _tC("Arm weakness", "d", 1), _tC("Leg weakness", "e", 1), _tC("Speech disturbance", "f", 1), _tC("Visual field defect", "g", 1)],
+  out: (T, has) => { const any = ["a","b","c","d","e","f","g"].some(has); return !any ? ["none", "Check glucose first, then tick what applies."] : T > 0 ? ["red", `ROSIER ${T}: stroke likely.`] : ["amber", `ROSIER ${T}: stroke less likely, but not excluded.`]; } },
+"befast": { g: [_tC("Balance: sudden loss of balance or coordination", "b"), _tC("Eyes: sudden visual loss or double vision", "e"), _tC("Face drooping", "f"), _tC("Arm weakness", "a"), _tC("Speech difficulty", "s")],
+  out: T => T ? ["red", "Positive: suspected stroke. Note time last known well, check glucose, pre-alert."] : ["ok", "None ticked: BE-FAST negative (doesn't rule out stroke)."] },
+"gcs": { pts: true, g: [_tR("Eyes", "e", [["Spontaneous", 4], ["To voice", 3], ["To pressure", 2], ["None", 1]]), _tR("Verbal", "v", [["Orientated", 5], ["Confused", 4], ["Words", 3], ["Sounds", 2], ["None", 1]]), _tR("Motor", "m", [["Obeys", 6], ["Localises", 5], ["Normal flexion", 4], ["Abnormal flexion", 3], ["Extension", 2], ["None", 1]])],
+  out: (T, h, v, n) => n < 3 ? ["none", `Pick eyes, verbal and motor (${n} done).`] : [T <= 8 ? "red" : T < 15 ? "amber" : "ok", `GCS ${T} (E${v("e")} V${v("v")} M${v("m")})${T <= 8 ? ": airway at risk." : ""}`] },
+"news2": { pts: true, g: [_tR("Resp rate", "rr", [["≤8", 3], ["9–11", 1], ["12–20", 0], ["21–24", 2], ["≥25", 3]]), _tR("SpO₂ (scale 1)", "s", [["≤91", 3], ["92–93", 2], ["94–95", 1], ["≥96", 0]]), _tR("Air or oxygen", "o", [["Air", 0], ["Oxygen", 2]]), _tR("Systolic BP", "bp", [["≤90", 3], ["91–100", 2], ["101–110", 1], ["111–219", 0], ["≥220", 3]]), _tR("Pulse", "hr", [["≤40", 3], ["41–50", 1], ["51–90", 0], ["91–110", 1], ["111–130", 2], ["≥131", 3]]), _tR("Consciousness", "c", [["Alert", 0], ["New confusion, V, P or U", 3]]), _tR("Temperature", "t", [["≤35.0", 3], ["35.1–36.0", 1], ["36.1–38.0", 0], ["38.1–39.0", 1], ["≥39.1", 2]])],
+  out: (T, h, v, n) => { if (n < 7) return ["none", `Enter all 7 (${n} done). Not for pregnancy or under 16. Hypercapnic patients on a 88–92% target need scale 2 (not included).`];
+    const three = ["rr","s","bp","hr","c","t"].some(k => v(k) === 3);
+    return T >= 7 ? ["red", `NEWS2 ${T}: high, emergency response.`] : T >= 5 ? ["red", `NEWS2 ${T}: medium, urgent response. Sepsis threshold if infection suspected.`] : three ? ["amber", `NEWS2 ${T}, with a 3 in one parameter: urgent review.`] : ["ok", `NEWS2 ${T}: low.`]; } },
+"westley": { pts: true, g: [_tR("Stridor", "s", [["None", 0], ["When agitated", 1], ["At rest", 2]]), _tR("Recession", "r", [["None", 0], ["Mild", 1], ["Moderate", 2], ["Severe", 3]]), _tR("Air entry", "a", [["Normal", 0], ["Reduced", 1], ["Markedly reduced", 2]]), _tR("Cyanosis", "c", [["None", 0], ["When agitated", 4], ["At rest", 5]]), _tR("Consciousness", "l", [["Normal", 0], ["Disorientated", 5]])],
+  out: (T, h, v, n) => n < 5 ? ["none", `Answer all 5 (${n} done).`] : T >= 12 ? ["red", `Westley ${T}: impending respiratory failure.`] : T >= 8 ? ["red", `Westley ${T}: severe croup.`] : T >= 3 ? ["amber", `Westley ${T}: moderate croup.`] : ["ok", `Westley ${T}: mild croup.`] },
+"apgar": { pts: true, g: [_tR("Appearance", "a", [["Blue or pale", 0], ["Body pink", 1], ["All pink", 2]]), _tR("Pulse", "p", [["Absent", 0], ["Under 100", 1], ["100+", 2]]), _tR("Grimace", "g", [["None", 0], ["Grimace", 1], ["Cry", 2]]), _tR("Activity", "t", [["Floppy", 0], ["Some flexion", 1], ["Active", 2]]), _tR("Respiration", "r", [["Absent", 0], ["Weak", 1], ["Strong cry", 2]])],
+  out: (T, h, v, n) => n < 5 ? ["none", `Answer all 5 (${n} done). Don't delay resuscitation to score.`] : T <= 3 ? ["red", `APGAR ${T}: severely depressed, resuscitate.`] : T <= 6 ? ["amber", `APGAR ${T}: moderately depressed.`] : ["ok", `APGAR ${T}: reassuring.`] },
+"cha2ds2": { pts: true, g: [_tC("Heart failure", "c", 1), _tC("Hypertension", "h", 1), _tR("Age", "a", [["Under 65", 0], ["65–74", 1], ["75+", 2]]), _tC("Diabetes", "d", 1), _tC("Previous stroke, TIA or clot", "s", 2), _tC("Vascular disease (MI, PAD, aortic plaque)", "v", 1), _tC("Female", "f", 1)],
+  out: (T, has) => { const nf = T - (has("f") ? 1 : 0); return nf >= 2 ? ["red", `CHA₂DS₂-VASc ${T}: anticoagulation usually offered (NICE NG196), weighing bleeding risk.`] : nf === 1 ? ["amber", `CHA₂DS₂-VASc ${T}: consider anticoagulation.`] : ["ok", `CHA₂DS₂-VASc ${T}: low stroke risk.`]; } },
+"ct-head": { g: [_tH("CT within 1 hour if any"), _tC("GCS under 13 at first assessment", "a"), _tC("GCS under 15 at 2 hours after the injury", "b"), _tC("Suspected open or depressed skull fracture", "c"), _tC("Signs of base of skull fracture (panda eyes, Battle's sign, CSF leak, haemotympanum)", "d"), _tC("Post-traumatic seizure", "e"), _tC("Focal neurological deficit", "f"), _tC("More than 1 episode of vomiting", "g"),
+  _tH("CT within 8 hours"), _tC("Taking an anticoagulant", "ac"), _tC("Loss of consciousness or amnesia since the injury", "loc"), _tH("…with any of these"), _tC("Age 65 or over", "r1"), _tC("Bleeding or clotting disorder", "r2"), _tC("Dangerous mechanism", "r3"), _tC("More than 30 minutes of amnesia before the injury", "r4")],
+  out: (T, has) => ["a","b","c","d","e","f","g"].some(has) ? ["red", "CT head within 1 hour."] : (has("ac") || (has("loc") && ["r1","r2","r3","r4"].some(has))) ? ["amber", "CT head within 8 hours."] : ["ok", "No CT indicated by these criteria. Use clinical judgement and safety-net."] },
+"ottawa-sah": { g: [_tH("Alert, 16+, new severe non-traumatic headache peaking within 1 hour"), _tC("Age 40 or over", "a"), _tC("Neck pain or stiffness", "b"), _tC("Witnessed loss of consciousness", "c"), _tC("Onset during exertion", "d"), _tC("Thunderclap (instant peak)", "e"), _tC("Limited neck flexion on examination", "f")],
+  out: T => T ? ["red", "Rule positive: needs investigation for SAH."] : ["ok", "None ticked: SAH rule negative (rule only applies to the group above)."] },
+"cauda": { g: [_tC("Bilateral sciatica (both legs)", "a"), _tC("Saddle numbness", "b"), _tC("New bladder problems (retention, incontinence, can't feel urine passing)", "c"), _tC("Bowel incontinence or loss of anal sensation", "d"), _tC("Sexual dysfunction", "e"), _tC("Progressive leg weakness", "f")],
+  out: T => T ? ["red", "Suspected cauda equina: emergency MRI, convey."] : ["ok", "No red flags ticked. Safety-net clearly."] },
+"snoop": { g: [_tC("Systemic: fever, weight loss, cancer, immunosuppression", "s"), _tC("Neurological signs or confusion", "n"), _tC("Onset sudden (thunderclap)", "o1"), _tC("Older: new headache over 50", "o2"), _tC("Pattern change, positional, triggered by cough or straining, papilloedema, pregnancy", "p")],
+  out: T => T ? ["red", "Red flag present: needs urgent assessment."] : ["ok", "No SNOOP red flags ticked."] },
+"tloc": { g: [_tC("ECG abnormality", "a"), _tC("Heart failure", "b"), _tC("Blackout during exertion", "c"), _tC("Family history of sudden cardiac death under 40", "d"), _tC("New or unexplained breathlessness", "e"), _tC("Heart murmur", "f"), _tC("Over 65 with no warning symptoms", "g")],
+  out: T => T ? ["red", "Red flag present: urgent assessment (within 24 hours, NICE CG109)."] : ["ok", "No red flags ticked. Still needs a 12-lead ECG."] },
+"sixps": { g: [_tC("Pain", "a"), _tC("Pallor", "b"), _tC("Pulseless", "c"), _tC("Perishingly cold", "f"), _tC("Paraesthesia", "d"), _tC("Paralysis", "e")],
+  out: (T, has) => has("d") || has("e") ? ["red", "Threatened limb: emergency vascular surgery."] : T ? ["amber", "Suspected limb ischaemia: urgent vascular assessment."] : ["none", "Tick what applies."] },
+"sepsis": { g: [_tC("Suspected infection", "inf"), _tH("High-risk signs"), _tC("New confusion or altered mental state", "a"), _tC("Resp rate 25 or more, or new oxygen need", "b"), _tC("HR over 130", "c"), _tC("Systolic BP 90 or less (or drop of 40)", "d"), _tC("No urine for 18 hours", "e"), _tC("Mottled or ashen skin, cyanosis", "f"), _tC("Non-blanching rash", "g")],
+  out: (T, has) => !has("inf") ? ["none", "Start with: could this be an infection?"] : ["a","b","c","d","e","f","g"].some(has) ? ["red", "High risk of sepsis: pre-alert, follow JRCALC sepsis guidance."] : ["amber", "Infection without high-risk signs: score NEWS2 and reassess."] },
+"traffic": { g: [_tH("Red"), _tC("Pale, mottled, ashen or blue", "r1"), _tC("No response to social cues / looks ill / won't wake or stay awake", "r2"), _tC("Weak, high-pitched or continuous cry", "r3"), _tC("Grunting, RR over 60, or moderate or severe recession", "r4"), _tC("Reduced skin turgor", "r5"), _tC("Under 3 months with temperature 38 °C or more", "r6"), _tC("Non-blanching rash, bulging fontanelle, neck stiffness, focal signs or seizure", "r7"),
+  _tH("Amber"), _tC("Pallor reported by parent", "a1"), _tC("Not responding normally, reduced activity, no smile", "a2"), _tC("Nasal flaring, SpO₂ 95% or less, crackles, or RR raised for age", "a3"), _tC("Tachycardia or CRT 3 seconds or more", "a4"), _tC("Dry mucous membranes, poor feeding, reduced urine", "a5"), _tC("3–6 months with temperature 39 °C or more", "a6"), _tC("Fever for 5 days or more, or rigors", "a7"), _tC("Swelling of a limb or joint, or not using a limb", "a8")],
+  out: (T, has) => ["r1","r2","r3","r4","r5","r6","r7"].some(has) ? ["red", "RED: urgent hospital assessment."] : T ? ["amber", "AMBER: needs a clinician's face-to-face assessment, or a very clear safety-net."] : ["ok", "No red or amber features ticked: green. Safety-net."] },
+"asthma-sev": { g: [_tH("Life-threatening"), _tC("PEF under 33%", "l1"), _tC("SpO₂ under 92%", "l2"), _tC("Silent chest, cyanosis or poor effort", "l3"), _tC("Exhaustion, altered consciousness", "l4"), _tC("Arrhythmia or hypotension", "l5"),
+  _tH("Acute severe"), _tC("PEF 33–50%", "s1"), _tC("RR 25 or more", "s2"), _tC("HR 110 or more", "s3"), _tC("Can't complete sentences", "s4"), _tH("Moderate"), _tC("PEF over 50–75%, no severe features", "m1")],
+  out: (T, has) => ["l1","l2","l3","l4","l5"].some(has) ? ["red", "LIFE-THREATENING asthma (adult criteria)."] : ["s1","s2","s3","s4"].some(has) ? ["red", "ACUTE SEVERE asthma (adult criteria)."] : has("m1") ? ["amber", "Moderate exacerbation."] : ["none", "Tick what applies (adult criteria; children differ)."] },
+"abc-anaph": { g: [_tC("Sudden onset and rapid progression", "o"), _tC("Likely trigger (food, sting, drug)", "tr"), _tH("Any A, B or C problem?"), _tC("Airway: swelling, hoarse voice, stridor", "a"), _tC("Breathing: breathless, wheeze, SpO₂ under 94%", "b"), _tC("Circulation: pale, clammy, hypotension, collapse", "c"), _tH("Usually also"), _tC("Skin or mucosal changes (hives, flushing, swelling)", "s")],
+  out: (T, has) => (has("o") && ["a","b","c"].some(has)) ? ["red", "Anaphylaxis likely: IM adrenaline per JRCALC now."] : (has("s") && !["a","b","c"].some(has)) ? ["amber", "Skin features only, no A, B or C problem: not anaphylaxis yet. Watch closely."] : ["none", "Tick what applies."] },
+"mca": { g: [_tH("Stage 1"), _tC("There is an impairment of, or disturbance in, the mind or brain", "s1"), _tH("Stage 2: for this decision, they can't…"), _tC("…understand the information", "u"), _tC("…retain it long enough to decide", "r"), _tC("…use or weigh it up", "w"), _tC("…communicate their decision", "c")],
+  out: (T, has) => !has("s1") ? ["ok", "No impairment ticked: they have capacity for this decision (an unwise decision isn't incapacity)."] : ["u","r","w","c"].some(has) ? ["red", "Lacks capacity for THIS decision now: act in their best interests, least restrictive option, document."] : ["ok", "Impairment present but passes all four: has capacity for this decision."] }
+};
+function tkcHtml(id){
+  const s = TKC[id]; if (!s) return "";
+  const u = "tk" + Math.random().toString(36).slice(2, 8);
+  const body = s.g.map(x => {
+    if (x.h) return `<div class="tkc-h">${x.h}</div>`;
+    if (x.o) return `<fieldset class="tkc-grp"><legend>${x.r}</legend><div class="tkc-opts">${x.o.map(([t, p]) => `<label class="tkc-opt"><input type="radio" name="${u}-${x.k}" data-k="${x.k}" data-p="${p}"><span>${t}${s.pts ? ` <i>${p}</i>` : ""}</span></label>`).join("")}</div></fieldset>`;
+    return `<label class="tkc-row"><input type="checkbox" data-k="${x.k}" data-p="${x.p}"><span class="tkc-box" aria-hidden="true"></span><span class="tkc-txt">${x.t}</span>${s.pts && x.p ? `<span class="tkc-pts">${x.p > 0 ? "+" : ""}${x.p}</span>` : ""}</label>`;
+  }).join("");
+  const [lv, msg] = tkcEval(id, {});
+  return `<div class="tkc" data-tk="${id}"><div class="tkc-title">Check your patient</div>${body}<div class="tkc-out tkc-${lv}" role="status" aria-live="polite">${msg}</div><button type="button" class="tkc-reset">Clear</button></div>`;
+}
+function tkcEval(id, st){
+  const s = TKC[id]; let T = 0, n = 0;
+  s.g.forEach(x => { if (x.o) { if (st[x.k] !== undefined) { T += st[x.k]; n++; } } else if (x.k && st[x.k] !== undefined) T += s.pts ? x.p : 1; });
+  T = Math.round(T * 10) / 10;
+  return s.out(T, k => st[k] !== undefined, k => st[k] === undefined ? null : st[k], n);
+}
+function tkcRun(box){
+  const st = {};
+  box.querySelectorAll("input:checked").forEach(i => { st[i.dataset.k] = +i.dataset.p; });
+  const [lv, msg] = tkcEval(box.dataset.tk, st);
+  const o = box.querySelector(".tkc-out"); o.className = "tkc-out tkc-" + lv; o.textContent = msg;
+}
+document.addEventListener("change", e => { const b = e.target.closest && e.target.closest(".tkc"); if (b) tkcRun(b); });
+document.addEventListener("click", e => { const r = e.target.closest && e.target.closest(".tkc-reset"); if (!r) return; const b = r.closest(".tkc"); b.querySelectorAll("input").forEach(i => i.checked = false); tkcRun(b); });
+document.head.insertAdjacentHTML("beforeend", `<style>
+.tkc{margin:10px 0 4px;padding:12px;border-radius:12px;background:#1C1C1E}
+.tkc-title{font:700 .78rem var(--sans);text-transform:uppercase;letter-spacing:.05em;color:#0A84FF;margin-bottom:6px}
+.tkc-h{font:600 .8rem var(--sans);color:#8E8E93;margin:12px 0 4px}
+.tkc-row{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 2px;border-bottom:1px solid #2C2C2E;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tkc-row input,.tkc-opt input{position:absolute;opacity:0;pointer-events:none}
+.tkc-box{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid #636366;display:grid;place-items:center;transition:background .12s,border-color .12s}
+.tkc-row input:checked + .tkc-box{background:#30D158;border-color:#30D158}
+.tkc-row input:checked + .tkc-box::after{content:"";width:6px;height:11px;border:solid #000;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.tkc-row input:focus-visible + .tkc-box{outline:2px solid #0A84FF;outline-offset:2px}
+.tkc-txt{flex:1;min-width:0;color:#fff;line-height:1.35}
+.tkc-pts{flex:none;font:700 .8rem var(--sans);color:#8E8E93;min-width:30px;text-align:right}
+.tkc-grp{border:0;margin:0;padding:8px 0 6px;border-bottom:1px solid #2C2C2E;min-width:0}
+.tkc-grp legend{font:600 .9rem var(--sans);color:#fff;padding:0 0 6px}
+.tkc-opts{display:flex;flex-wrap:wrap;gap:6px}
+.tkc-opt span{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border-radius:18px;background:#2C2C2E;color:#E5E5EA;font-size:.88rem;cursor:pointer;border:1.5px solid transparent}
+.tkc-opt span i{font-style:normal;font-weight:700;color:#8E8E93}
+.tkc-opt input:checked + span{background:#0A84FF;color:#fff}
+.tkc-opt input:checked + span i{color:#CFE6FF}
+.tkc-opt input:focus-visible + span{border-color:#fff}
+.tkc-out{margin-top:12px;padding:12px 14px;border-radius:10px;font-weight:600;line-height:1.4}
+.tkc-none{background:#2C2C2E;color:#AEAEB2;font-weight:500}
+.tkc-ok{background:#0E3B22;color:#7BF1A8}
+.tkc-amber{background:#4A3300;color:#FFD27A}
+.tkc-red{background:#4A1215;color:#FF8A84}
+.tkc-reset{margin-top:8px;background:none;border:0;color:#0A84FF;font:600 .9rem var(--sans);padding:8px 0;cursor:pointer}
+.tk-ref{margin-top:10px}.tk .tk-ref>summary{padding:8px 0;min-height:0;display:block}.tk .tk-ref>summary::after{display:none}.tk-ref>summary{cursor:pointer;color:#AEAEB2;font-weight:600;padding:6px 0;list-style:none}.tk-ref>summary::-webkit-details-marker{display:none}.tk-ref>summary::before{content:"▸ ";}.tk-ref[open]>summary::before{content:"▾ "}
+.tk-calc-badge{display:inline-block;margin-left:6px;font:700 .62rem var(--sans);text-transform:uppercase;letter-spacing:.04em;color:#30D158;border:1px solid #30D158;border-radius:5px;padding:1px 4px;vertical-align:2px}
+</style>`);
+
+/* ---------- Useful tools, scores and mnemonics on each card ---------- */
+// id: [name, kind, what it's for, rows [label, text], note, [route, link text]]
+const TK = {
+"pinchme":["PINCH ME","Mnemonic","Common, fixable causes of delirium",[["P","Pain"],["I","Infection (urine, chest, skin, sepsis)"],["N","Nutrition (poor eating)"],["C","Constipation (and urinary retention)"],["H","Hydration (dehydration) and hypoxia"],["M","Medication: new, stopped or changed (opioids, sedatives, anticholinergics, steroids); alcohol withdrawal"],["E","Environment: new place, no glasses or hearing aids, poor sleep"]],"Often more than one cause. Check glucose and look for anything life-threatening first.",["delirium-guide","Delirium in older people"]],
+"4at":["4AT","Screen","Rapid delirium screen (under 2 minutes, no training needed)",[["Alertness","Normal or mildly sleepy under 10 s after waking: 0. Clearly abnormal: 4"],["AMT4","Age, date of birth, place, current year. No mistakes: 0. One: 1. Two or more, or untestable: 2"],["Attention","Months of the year backwards. 7 or more correct: 0. Starts but under 7, or refuses: 1. Untestable: 2"],["Acute change","Acute change or fluctuating course in the last 2 weeks: 4"],["Score","4 or more: possible delirium. 1 to 3: possible cognitive impairment. 0: delirium unlikely"]],"Score it even if the patient has dementia: delirium on top of dementia is common.",null],
+"amts":["AMTS (Abbreviated Mental Test)","Screen","Quick check of cognition",[["Questions","Age; time (nearest hour); address to recall at the end (42 West Street); year; name of this place; recognise two people; date of birth; year World War 2 ended; current monarch; count 20 to 1"],["Score","1 point each. 7 or less out of 10 suggests cognitive impairment"]],"It can't tell delirium from dementia: you need the history of how they usually are.",null],
+"cfs":["Clinical Frailty Scale (Rockwood)","Score","How frail someone is, 1 to 9",[["1–3","Very fit, fit, managing well"],["4","Living with very mild frailty: slowed up, symptoms limit activities"],["5","Mild frailty: needs help with higher tasks (finances, transport, heavy housework)"],["6","Moderate frailty: needs help outside and with housework, help with bathing"],["7","Severe frailty: completely dependent for personal care"],["8","Very severe frailty: completely dependent, approaching end of life"],["9","Terminally ill: life expectancy under 6 months"]],"Score how they were 2 weeks before this illness. Not validated under 65 or for stable single disabilities such as learning disability.",null],
+"news2":["NEWS2","Score","Early warning score for adults (not in pregnancy or under 16)",[["Parameters","Resp rate, SpO₂ (scale 2 if hypercapnic), air or oxygen, systolic BP, pulse, consciousness (ACVPU: new confusion scores 3), temperature"],["0–4","Low"],["3 in one parameter","Low to medium: urgent review"],["5–6","Medium: urgent response; key threshold for sepsis"],["7 or more","High: emergency response"]],"A low score doesn't rule out serious illness, especially in older people or on beta-blockers.",null],
+"sepsis":["Sepsis screen","Screen","Spot sepsis early (NICE NG51, UK Sepsis Trust)",[["Think","Could this be an infection?"],["Adults","NEWS2 5 or more with suspected infection: think sepsis. 7 or more: high risk"],["High-risk signs","New confusion, RR 25 or more, HR over 130, systolic BP 90 or less, no urine for 18 hours, mottled or ashen skin, non-blanching rash"],["Children","Use the NICE traffic light system and age-specific obs"]],"Pre-alert and follow JRCALC sepsis guidance.",null],
+"befast":["BE-FAST","Mnemonic","Recognise stroke (adds posterior circulation signs to FAST)",[["B","Balance: sudden loss of balance or coordination"],["E","Eyes: sudden visual loss or double vision"],["F","Face drooping"],["A","Arm weakness"],["S","Speech difficulty"],["T","Time: note the onset (last known well) and pre-alert"]],"FAST misses many posterior strokes (dizziness, ataxia, vision). Always check glucose.",null],
+"rosier":["ROSIER","Score","Stroke recognition (used in ED)",[["Minus 1 each","Loss of consciousness or syncope; seizure"],["Plus 1 each (new, sudden)","Facial weakness, arm weakness, leg weakness, speech disturbance, visual field defect"],["Score","More than 0: stroke likely. 0 or less: less likely, but don't exclude"]],"Check glucose first: hypoglycaemia mimics stroke.",null],
+"gcs":["GCS and ACVPU","Score","Level of consciousness",[["Eyes (4)","4 spontaneous, 3 to voice, 2 to pressure, 1 none"],["Verbal (5)","5 orientated, 4 confused, 3 words, 2 sounds, 1 none"],["Motor (6)","6 obeys, 5 localises, 4 normal flexion, 3 abnormal flexion, 2 extension, 1 none"],["ACVPU","Alert, new Confusion, Voice, Pain, Unresponsive"]],"Record the components (E3 V4 M6), not just the total. GCS 8 or less: airway at risk.",null],
+"heart":["HEART score","Score","Risk in chest pain (used in hospital)",[["H","History: slightly (0), moderately (1), highly suspicious (2)"],["E","ECG: normal (0), non-specific changes (1), significant ST deviation (2)"],["A","Age: under 45 (0), 45–64 (1), 65 or over (2)"],["R","Risk factors: none (0), 1–2 (1), 3 or more or known atherosclerosis (2)"],["T","Troponin: normal (0), 1–3 times limit (1), over 3 times (2)"],["Score","0–3 low, 4–6 moderate, 7–10 high"]],"Your history and ECG feed straight into this, so document them well.",null],
+"stemi":["STEMI criteria","Rule","When to go to primary PCI",[["ST elevation","In 2 or more contiguous leads: 1 mm or more in limb leads, 2 mm or more in chest leads (thresholds vary slightly by age and sex)"],["Also","New LBBB with symptoms; posterior MI (ST depression V1–V3 with tall R waves); follow your local PPCI criteria"],["Time","Symptom onset within 12 hours"]],"Check thresholds and pathway against JRCALC and local PPCI policy.",null],
+"socrates":["SOCRATES","Mnemonic","Pain history",[["S","Site"],["O","Onset (sudden or gradual, what were they doing?)"],["C","Character (sharp, dull, tearing, crushing)"],["R","Radiation"],["A","Associated symptoms"],["T","Time course"],["E","Exacerbating and relieving factors"],["S","Severity (0–10)"]],null,null],
+"sample":["SAMPLE","Mnemonic","Focused history",[["S","Signs and symptoms"],["A","Allergies"],["M","Medications"],["P","Past medical history"],["L","Last oral intake"],["E","Events leading up to it"]],null,null],
+"wells-pe":["Wells score (PE)","Score","Is PE likely? (NICE NG158)",[["3 each","Clinical signs of DVT; PE is the most likely diagnosis"],["1.5 each","HR over 100; immobilised 3 days or surgery in last 4 weeks; previous DVT or PE"],["1 each","Haemoptysis; cancer (treated in last 6 months or palliative)"],["Score","Over 4: PE likely. 4 or less: PE unlikely (D-dimer next)"]],null,["wells","Open the Wells calculator"]],
+"wells-dvt":["Wells score (DVT)","Score","Is DVT likely? (NICE NG158)",[["1 each","Active cancer; paralysis or recent plaster; bedridden 3 days or surgery in 12 weeks; tenderness along deep veins; whole leg swollen; calf 3 cm bigger; pitting oedema in that leg; collateral superficial veins; previous DVT"],["Minus 2","Another diagnosis at least as likely"],["Score","2 or more: DVT likely. 1 or less: unlikely"]],null,["wells","Open the Wells calculator"]],
+"perc":["PERC rule","Rule","Rule out PE in low-risk patients",[["All must be absent","Age 50 or over; HR 100 or more; SpO₂ under 95%; one-sided leg swelling; haemoptysis; surgery or trauma in last 4 weeks; previous DVT or PE; hormone use"],["Use","Only when your clinical suspicion is already low"]],null,null],
+"curb65":["CRB-65 / CURB-65","Score","Severity of pneumonia",[["C","New confusion"],["U","Urea over 7 (hospital only, so CRB-65 out of hospital)"],["R","Resp rate 30 or more"],["B","BP: systolic under 90 or diastolic 60 or less"],["65","Age 65 or over"],["CRB-65","0: low risk. 1–2: intermediate, consider hospital. 3–4: high risk, urgent admission"]],null,null],
+"asthma-sev":["Asthma severity (BTS/SIGN)","Rule","How bad is this attack? (adults)",[["Moderate","PEF over 50–75% best or predicted; no severe features"],["Acute severe","PEF 33–50%; RR 25 or more; HR 110 or more; can't finish sentences"],["Life-threatening","PEF under 33%; SpO₂ under 92%; silent chest; cyanosis; poor effort; exhaustion; altered consciousness; arrhythmia; hypotension"]],"Any one life-threatening feature is enough. Children have different thresholds: see the card.",null],
+"copd-sats":["COPD target sats","Rule","Avoid too much oxygen",[["Target","88–92% if at risk of hypercapnia (COPD, obesity hypoventilation, neuromuscular disease), unless their alert card says otherwise"],["How","Venturi 24–28% or nasal cannula; nebulisers driven by air with supplemental oxygen as per JRCALC"]],null,null],
+"nyha":["NYHA class","Score","Breathlessness in heart failure",[["I","No limitation"],["II","Breathless on ordinary activity"],["III","Breathless on less than ordinary activity"],["IV","Breathless at rest"]],"Ask what they can usually do: a change in class is a sign of decompensation.",null],
+"tloc":["Syncope red flags (NICE CG109)","Rule","Which blackouts need urgent assessment",[["Red flags","ECG abnormality; heart failure; blackout on exertion; family history of sudden cardiac death under 40; new breathlessness; heart murmur; over 65 with no warning"],["ECG","12-lead every time: look for long QT, Brugada, WPW, heart block, HCM"]],null,null],
+"cha2ds2":["CHA₂DS₂-VASc","Score","Stroke risk in AF (hospital or GP decides anticoagulation)",[["1 each","Heart failure; hypertension; diabetes; vascular disease; age 65–74; female"],["2 each","Age 75 or over; previous stroke, TIA or clot"]],"New AF? Note the onset time: it decides whether cardioversion is safe.",["cardioversion","Cardioversion page"]],
+"sixps":["The 6 Ps","Mnemonic","Acute limb ischaemia",[["Pain","Often the first sign"],["Pallor",""],["Pulseless",""],["Paraesthesia","Late, worrying"],["Paralysis","Late: limb at risk"],["Perishingly cold",""]],"Paraesthesia or paralysis means the limb may be lost within hours.",null],
+"compartment":["Compartment syndrome","Rule","Swelling inside a closed muscle compartment",[["Early","Pain out of proportion to the injury; pain on passive stretch of the muscles"],["Late","Paraesthesia, pallor, pulselessness (pulses can be present until very late)"]],"Remove tight dressings or splints and elevate to heart level only.",null],
+"snoop":["SNOOP","Mnemonic","Headache red flags",[["S","Systemic: fever, weight loss, cancer, immunosuppression"],["N","Neurological signs or confusion"],["O","Onset sudden (thunderclap: peak within 1 minute)"],["O","Older: new headache over 50"],["P","Pattern change; positional; precipitated by cough or straining; papilloedema; pregnancy"]],null,null],
+"ottawa-sah":["Ottawa SAH rule","Rule","Alert patients with a new severe headache peaking within an hour",[["Investigate if any","Age 40 or over; neck pain or stiffness; witnessed loss of consciousness; onset during exertion; thunderclap (instant peak); limited neck flexion"]],"Sensitive, not specific: a positive rule means investigate, not that it's a bleed.",null],
+"hints":["HINTS and Dix-Hallpike","Exam","Is the vertigo central (stroke) or peripheral?",[["HINTS","For continuous vertigo with nystagmus: Head impulse, Nystagmus type, Test of skew. Normal head impulse, direction-changing or vertical nystagmus, or skew suggests stroke"],["Dix-Hallpike","For brief positional vertigo: positive in BPPV"]],"Only reliable in trained hands. If in doubt, treat as possible posterior stroke.",null],
+"forehead":["Forehead test","Exam","Bell's palsy or stroke?",[["Bell's palsy","Whole side of the face is weak, including the forehead (can't raise the eyebrow)"],["Stroke","Forehead is usually spared (upper motor neurone)"]],"Any other neuro signs: treat as stroke.",null],
+"cauda":["Cauda equina red flags","Rule","Back pain that needs an emergency MRI",[["Red flags","Bilateral sciatica; saddle numbness; new bladder problems (retention, incontinence, can't feel urine passing); bowel incontinence; sexual dysfunction; progressive leg weakness"]],"Ask directly: patients rarely volunteer these.",null],
+"abc-anaph":["Anaphylaxis criteria (RCUK 2021)","Rule","When to give adrenaline",[["Sudden onset","Rapid progression of symptoms"],["A","Airway: swelling, hoarse voice, stridor"],["B","Breathing: breathless, wheeze, SpO₂ under 94%"],["C","Circulation: pale, clammy, hypotension, collapse"],["Skin","Usually skin or mucosal changes, but absent in up to 20%"]],"Any A, B or C problem with a likely trigger: IM adrenaline per JRCALC.",null],
+"eron":["Eron classification","Score","Severity of cellulitis",[["I","No systemic toxicity or significant comorbidity"],["II","Systemically unwell, or well with a comorbidity that may delay healing"],["III","Significant systemic upset (confusion, tachycardia, hypotension) or limb-threatening"],["IV","Sepsis or necrotising fasciitis"]],"III and IV need hospital. Pain out of proportion to the redness: think necrotising fasciitis.",null],
+"abdo":["Abdominal regions","Exam","What sits where",[["Use","Map the pain to the region to narrow down the cause"]],null,["abdo-map","Open the abdominal map"]],
+"gbs":["Glasgow-Blatchford score","Score","Upper GI bleed: who can go home (hospital)",[["Uses","Urea, haemoglobin, systolic BP, HR 100 or more, melaena, syncope, liver disease, heart failure"],["Score 0","Very low risk: may be managed as an outpatient"]],"Your HR, BP, syncope and melaena history all feed into this.",null],
+"dehyd-child":["Dehydration in children (NICE)","Rule","How dry is this child?",[["Dehydration","Unwell or deteriorating, less responsive, sunken eyes, dry mouth, tachycardia, tachypnoea, reduced skin turgor, passing less urine"],["Shock","Pale or mottled, cold extremities, decreased consciousness, weak pulses, prolonged CRT, hypotension"]],null,null],
+"uti65":["UTI in over 65s","Rule","Don't rely on urine dipsticks",[["Why","Bacteria in the urine is common without infection in older people, so a positive dip doesn't confirm UTI"],["Look for","New dysuria, frequency, urgency, fever, rigors, new confusion with other signs; check for catheter"]],"Calling everything a UTI misses other causes of delirium.",null],
+"kdigo":["AKI stages (KDIGO)","Score","How severe is the kidney injury? (hospital)",[["Stage 1","Creatinine 1.5–1.9 times baseline, or urine under 0.5 ml/kg/h for 6–12 h"],["Stage 2","2–2.9 times baseline, or under 0.5 ml/kg/h for 12 h or more"],["Stage 3","3 times or more, or needs dialysis, or under 0.3 ml/kg/h for 24 h"]],"Prehospital: note urine output, fluid intake and nephrotoxic drugs.",null],
+"mat-flags":["Maternity flags","Tool","Obs triggers in pregnancy and after birth",[["Use","Pregnant and postnatal women: use maternity obs and flags, not NEWS2"]],null,["mat-tool","Open Maternity flags"]],
+"mat-dest":["Maternity destination","Tool","Where to take her",[["Use","Decides between obstetric unit, ED and other pathways by gestation and problem"]],null,["mat-dest","Open Maternity destination"]],
+"preecl":["Pre-eclampsia BP thresholds (NICE NG133)","Rule","After 20 weeks",[["Hypertension","140/90 or more"],["Severe","160/110 or more"],["Plus","Headache, visual disturbance, epigastric pain, vomiting, swelling, clonus, reduced urine"]],null,null],
+"apgar":["APGAR","Score","Newborn at 1, 5 and 10 minutes",[["A","Appearance (colour): blue/pale 0, body pink 1, all pink 2"],["P","Pulse: absent 0, under 100 1, 100 or more 2"],["G","Grimace (response): none 0, grimace 1, cry 2"],["A","Activity (tone): floppy 0, some flexion 1, active 2"],["R","Respiration: absent 0, weak 1, strong cry 2"]],"Don't delay newborn resuscitation to score it.",null],
+"cabcde":["<C>ABCDE","Mnemonic","Primary survey in trauma",[["<C>","Catastrophic haemorrhage: pressure, tourniquet, haemostatic dressing"],["A","Airway with spinal protection as needed"],["B","Breathing: chest injuries, tension pneumothorax"],["C","Circulation: shock, pelvis, long bones"],["D","Disability: GCS, pupils, glucose"],["E","Exposure and environment: keep warm"]],null,["trauma","Trauma section"]],
+"mt-tool":["Major Trauma Tool","Tool","Does this patient need a major trauma centre?",[["Use","Step through physiology, injuries and mechanism"]],null,["mt-adult","Open the Major Trauma Tool"]],
+"atmist":["ATMIST","Mnemonic","Trauma pre-alert and handover",[["A","Age (and sex)"],["T","Time of incident"],["M","Mechanism"],["I","Injuries found or suspected"],["S","Signs: obs and GCS"],["T","Treatment given"]],null,["handover-tool","Open the handover tool"]],
+"ct-head":["NICE head injury: CT criteria (NG232)","Rule","Who needs a CT head",[["CT within 1 hour","GCS under 13 at first assessment, or under 15 at 2 hours; suspected open or depressed fracture; signs of base of skull fracture; post-traumatic seizure; focal neuro deficit; more than 1 vomit"],["CT within 8 hours","On anticoagulants; or loss of consciousness or amnesia with age 65 or over, a bleeding disorder, a dangerous mechanism, or over 30 minutes of amnesia before the injury"]],"These shape where you take them and how fast.",null],
+"canadian":["Canadian C-spine rule","Rule","Who needs neck imaging (NICE NG232)",[["High risk (image)","Age 65 or over; dangerous mechanism; tingling in arms or legs"],["Low risk (allows assessment)","Simple rear-end shunt; sitting in ED; walking at any time; delayed neck pain; no midline tenderness"],["Then","Can actively rotate the neck 45° left and right? If yes, no imaging"]],"Follow JRCALC for prehospital spinal assessment and immobilisation.",null],
+"nexus":["NEXUS","Rule","Low-risk neck injury criteria",[["All 5 needed to clear","No midline tenderness; no focal neuro deficit; normal alertness; no intoxication; no painful distracting injury"]],null,null],
+"silver":["Silver trauma","Rule","Older people with low-energy injuries",[["Think","65 or over, or frail, with a fall from standing or under 2 m"],["Why","Serious injuries (head, spine, ribs, pelvis) from small falls; anticoagulants raise bleeding risk; normal obs can hide shock (beta-blockers)"],["Also","Why did they fall? Collapse, infection, medication, long lie"]],null,["mt-adult","Open the Major Trauma Tool"]],
+"ottawa-ankle":["Ottawa ankle and foot rules","Rule","Who needs an X-ray",[["Ankle X-ray","Pain in the malleolar zone and: bone tenderness at the back edge or tip of either malleolus (lower 6 cm), or can't take 4 steps both straight after and when assessed"],["Foot X-ray","Midfoot pain and: tenderness at the base of the 5th metatarsal or the navicular, or can't take 4 steps"]],"Useful for leaving at home with advice versus needing X-ray.",null],
+"ottawa-knee":["Ottawa knee rule","Rule","Who needs a knee X-ray",[["Any one","Age 55 or over; isolated kneecap tenderness; tenderness at the head of the fibula; can't bend to 90°; can't take 4 steps"]],null,null],
+"burns-tbsa":["Burn size","Rule","Estimate total body surface area",[["Palm","Patient's palm and fingers is about 1%"],["Rule of nines (adults)","Head 9, each arm 9, front 18, back 18, each leg 18, perineum 1"],["Children","Use Lund and Browder: head is bigger, legs smaller"],["Don't count","Simple redness (erythema)"]],null,["tr-burns","Burns page"]],
+"swiss":["Swiss staging of hypothermia","Score","Severity when you can't measure core temperature",[["I","Conscious, shivering (about 35–32 °C)"],["II","Impaired consciousness, not shivering (about 32–28 °C)"],["III","Unconscious (about 28–24 °C)"],["IV","No signs of life (under 24 °C)"]],"Handle gently: rough movement can trigger VF.",null],
+"acuity":["Visual acuity","Exam","Record vision in every eye problem",[["How","Each eye separately, with glasses; Snellen chart or app; count fingers or hand movements if poor"]],"Sudden painless vision loss: stroke or retinal artery occlusion.",null],
+"feverpain":["FeverPAIN and Centor","Score","Sore throat: is it bacterial? (NICE NG84)",[["FeverPAIN","Fever in last 24 h; Purulence; Attended within 3 days; Inflamed tonsils; No cough or coryza. 0–1 no antibiotics; 2–3 maybe delayed; 4–5 consider antibiotics"],["Centor","Exudate; tender front neck nodes; fever over 38; no cough. 3–4: consider antibiotics"]],"Drooling, stridor, can't swallow saliva, trismus: not a simple sore throat.",null],
+"hypo":["Hypoglycaemia","Rule","Glucose thresholds",[["Hypo","Under 4.0 mmol/L (\"4 is the floor\")"],["Treat","Per JRCALC: oral glucose if able to swallow safely; glucagon or IV glucose if not"],["After","Recheck at 10–15 minutes; long-acting carbohydrate; why did it happen?"]],"Sulfonylurea or long-acting insulin hypos often recur: low threshold to convey.",null],
+"dka":["DKA and HHS criteria","Rule","Diabetic emergencies",[["DKA","Ketones 3 mmol/L or more (or ++ on dip), glucose over 11 or known diabetes, pH under 7.3 or bicarbonate under 15"],["HHS","Glucose usually 30 or more, osmolality 320 or more, very dehydrated, little ketosis"],["Prehospital","Check capillary ketones if you carry them; fluids per JRCALC"]],"DKA can occur with normal glucose on SGLT2 inhibitors (the 'flozins').",null],
+"ng225":["Self-harm assessment (NICE NG225)","Rule","How to assess, not predict",[["Don't","Use risk scales or tools to predict suicide or decide on treatment or discharge"],["Do","Ask directly about suicidal thoughts and plans; explore needs, supports and safety; involve mental health services"]],null,null],
+"mca":["Mental Capacity Act 2005","Rule","Can they make this decision?",[["Assume","Capacity unless proven otherwise"],["Stage 1","Is there an impairment of the mind or brain?"],["Stage 2","Can they Understand, Retain, Weigh up the information, and Communicate a decision?"],["If not","Act in their best interests, the least restrictive option; document"]],"Capacity is decision-specific and time-specific.",["capacity","Capacity card"]],
+"mha":["Mental Health Act basics","Rule","Who can detain whom",[["Section 136","Police can take someone in a public place to a place of safety"],["Section 135","Warrant to enter a home"],["Ambulance","No power to detain under the MHA; use the MCA if they lack capacity for the decision"]],null,null],
+"wernicke":["Wernicke's encephalopathy","Rule","Treatable brain injury in alcohol misuse",[["Signs","Confusion, ataxia, abnormal eye movements (often only one or two present)"],["Treat","IV thiamine (Pabrinex) in hospital, before glucose where possible"]],"Consider in any confused or malnourished drinker.",null],
+"ciwa":["CIWA-Ar","Score","Alcohol withdrawal severity (hospital)",[["Scores","Nausea, tremor, sweating, anxiety, agitation, tactile, auditory and visual disturbance, headache, orientation"],["Prehospital","Note time of last drink, previous fits or DTs"]],"Withdrawal fits usually 6–48 hours after the last drink.",null],
+"dash":["DASH risk checklist","Tool","Domestic abuse risk",[["Use","Questions about the abuse, escalation, threats, strangulation, pregnancy, children, weapons"],["High risk","Usually 14 or more yeses, or professional judgement: refer to MARAC"],["Strangulation","Any non-fatal strangulation is a serious risk marker"]],"Ask when the person is alone and safe to talk. Follow your safeguarding procedures.",null],
+"respect":["ReSPECT and advance decisions","Tool","What does this person want?",[["Look for","ReSPECT form, DNACPR, advance decision to refuse treatment, lasting power of attorney for health"],["Also","End-of-life care plan, just-in-case medicines, palliative care team number"]],null,null],
+"abbey":["Pain in dementia","Score","When they can't tell you",[["Abbey Pain Scale","Vocalisation, facial expression, body language change, behaviour change, physiological change, physical change"],["Children under 3","FLACC: Face, Legs, Activity, Cry, Consolability"]],"Pain causes delirium and agitation: treat it.",null],
+"pu-cat":["Pressure ulcer categories","Score","Grading pressure damage",[["1","Non-blanching redness on intact skin"],["2","Partial-thickness skin loss, shallow open ulcer or blister"],["3","Full-thickness skin loss, fat may be visible"],["4","Full-thickness tissue loss, bone, tendon or muscle exposed"]],"Grade 3 and 4 need safeguarding consideration. Note long lies.",null],
+"passport":["Hospital passport","Tool","Communication and reasonable adjustments",[["Look for","Hospital or health passport, communication aids, care plan"],["Ask","Carers what is normal for this person: distress may be pain"]],null,null],
+"pat":["Paediatric assessment triangle","Rule","Is this child sick? Decide from the doorway",[["Appearance","TICLS: Tone, Interactiveness, Consolability, Look or gaze, Speech or cry"],["Work of breathing","Noises, recession, nasal flaring, head bobbing, position"],["Circulation to skin","Pallor, mottling, cyanosis"]],"Any side abnormal: sick until proven otherwise.",null],
+"traffic":["NICE traffic light system (NG143)","Rule","Feverish children under 5",[["Red","Pale, mottled, ashen or blue; no response to social cues; looks ill; won't wake or stay awake; weak, high-pitched or continuous cry; grunting; RR over 60; moderate or severe recession; reduced skin turgor; under 3 months with 38 °C or more; non-blanching rash; bulging fontanelle; neck stiffness; focal signs or fits"],["Amber","Pallor reported; not responding normally; reduced activity; nasal flaring; SpO₂ 95% or less; crackles; tachycardia; CRT 3 s or more; poor feeding; reduced urine; 3–6 months with 39 °C or more; fever 5 days; rigors; swelling of a limb or joint"],["Green","Normal colour, responds normally, content, normal skin and eyes, moist mucous membranes"]],"Any red: urgent hospital. Amber: needs a clinician's assessment, or safety-net carefully.",null],
+"westley":["Westley croup score","Score","How severe is croup?",[["Stridor","None 0; when agitated 1; at rest 2"],["Recession","None 0; mild 1; moderate 2; severe 3"],["Air entry","Normal 0; reduced 1; markedly reduced 2"],["Cyanosis","None 0; when agitated 4; at rest 5"],["Consciousness","Normal 0; disorientated 5"],["Score","2 or less mild; 3–7 moderate; 8–11 severe; 12 or more impending respiratory failure"]],"Keep the child calm, with the parent. Don't examine the throat.",null],
+"choking":["Choking algorithm","Rule","Adult and child foreign body airway obstruction",[["Effective cough","Encourage coughing, watch closely"],["Ineffective cough, conscious","Up to 5 back blows, then up to 5 abdominal thrusts (chest thrusts in infants under 1); repeat"],["Unconscious","Start CPR"]],"Anyone who had abdominal thrusts needs checking for injury.",null],
+"tox":["TOXBASE and overdose","Tool","Poisons information",[["TOXBASE","UK national poisons database: toxicity and treatment for each substance"],["Note","Substance, amount, time, staggered or not, co-ingestants, ECG"]],null,["tox","Drug overdoses hub"]]
+};
+// which tools appear on which card
+const TK_MAP = {
+ "breathlessness":["news2","wells-pe","curb65"], "asthma":["asthma-sev","news2"], "copd":["copd-sats","curb65","news2"], "cough":["curb65","news2"],
+ "croup":["westley","pat"], "bronchiolitis":["pat","traffic"], "choking":["choking"], "pe":["wells-pe","perc","news2"], "pneumothorax":["news2"], "pleural-effusion":["news2"],
+ "chest-pain":["socrates","stemi","heart"], "angina":["socrates","heart"], "chest-wall":["socrates","heart"], "palpitations":["tloc","cha2ds2"], "collapse":["tloc","gcs"],
+ "heart-failure":["nyha","news2"], "dvt":["wells-dvt"], "aaa":["socrates"], "limb-ischaemia":["sixps"], "aortic-dissection":["socrates"], "pericarditis":["socrates"], "bradycardia":["tloc"],
+ "stroke":["befast","rosier","gcs"], "seizure":["gcs"], "headache":["snoop","ottawa-sah"], "sah":["ottawa-sah","gcs"], "dizziness":["hints","befast"], "numbness":["befast"],
+ "delirium":["pinchme","4at","amts","cfs"], "dementia":["4at","abbey","passport"], "drowsy":["gcs","pinchme"], "bells":["forehead"], "cauda":["cauda"], "encephalitis":["gcs"], "febrile-convulsion":["traffic","pat"],
+ "sepsis":["sepsis","news2","traffic"], "meningitis":["sepsis","traffic","gcs"], "febrile-child":["traffic","pat","sepsis"], "rash-child":["traffic","pat"], "anaphylaxis":["abc-anaph"], "cellulitis":["eron"],
+ "abdominal-pain":["socrates","abdo"], "gi-bleed":["gbs"], "appendicitis":["socrates","abdo"], "biliary":["socrates","abdo"], "mesenteric":["socrates"], "bowel-obstruction":["abdo"],
+ "gastroenteritis":["dehyd-child","pat"], "intussusception":["pat"], "crying-baby":["pat","traffic"], "renal-colic":["socrates"], "uti":["uti65","sepsis"], "cauti":["uti65","sepsis"], "aki":["kdigo"],
+ "labour":["mat-dest","mat-flags","apgar"], "preg-abdo":["socrates","mat-flags","mat-dest","preecl"], "preg-bleed":["mat-flags","mat-dest"], "pre-eclampsia":["preecl","mat-flags","mat-dest"], "postnatal":["mat-flags","mat-dest"],
+ "major-trauma":["cabcde","mt-tool","atmist","gcs"], "head-injury":["gcs","ct-head","atmist"], "spinal":["canadian","nexus"], "fall":["silver","tloc","cfs"], "hip-fracture":["silver","4at","abbey"],
+ "fracture":["compartment"], "sprain":["ottawa-ankle","ottawa-knee"], "knee":["ottawa-knee"], "foot-toe":["ottawa-ankle"], "burns":["burns-tbsa"], "back-pain":["cauda"], "whiplash":["canadian"], "ribs":["silver"],
+ "hypothermia":["swiss"], "eye":["acuity"], "sore-throat":["feverpain"], "hypo":["hypo"], "diabetes":["dka","hypo"],
+ "self-harm":["ng225","mca"], "overdose":["tox","gcs","ng225"], "capacity":["mca"], "alcohol":["wernicke","ciwa"], "domestic-abuse":["dash"], "psychosis":["mca","mha"],
+ "frailty":["cfs","respect"], "end-of-life":["respect"], "older-decline":["pinchme","4at","cfs","news2"], "pressure-ulcers":["pu-cat"], "ld-autism":["passport","abbey"]
+};
+function tkHtml(id, open){
+  const t = TK[id]; if (!t) return "";
+  const [n, kind, what, rows, note, link] = t;
+  const calc = typeof TKC !== "undefined" && TKC[id];
+  const ref = `${rows.map(([a, b]) => `<div class="tk-row"><b>${a}</b><span>${b}</span></div>`).join("")}${note ? `<p class="tk-note">${note}</p>` : ""}`;
+  return `<details class="tk"${open ? " open" : ""}><summary><span class="tk-kind tk-${kind.toLowerCase()}">${kind}</span><span class="tk-t"><b>${n}${calc ? `<span class="tk-calc-badge">Tick</span>` : ""}</b><small>${what}</small></span></summary><div class="tk-body">${calc ? tkcHtml(id) + `<details class="tk-ref"><summary>How it works</summary>${ref}</details>` : ref}${link ? `<a class="tk-open" href="#${link[0]}">${link[1]} ›</a>` : ""}</div></details>`;
+}
+renderCard = (function(prev){ return function(c){
+  prev(c);
+  try {
+    const ids = (TK_MAP[c.id] || []).filter(id => TK[id]); if (!ids.length) return;
+    const sc = detail.querySelector("#s-scene"); if (!sc || detail.querySelector("#s-tools")) return;
+    sc.insertAdjacentHTML("afterend", `<section class="block" id="s-tools"><h3>Useful tools and scores<small class="tk-prev">${ids.map(id => TK[id][0].replace(/ \(.*\)$/, "")).join(" · ")}</small></h3><div class="tk-list">${ids.map(id => tkHtml(id)).join("")}</div><p class="tk-foot"><a href="#toolkit">All tools and scores A–Z ›</a></p></section>`);
+  } catch (e) { console.error(e); }
+}; })(renderCard);
+function renderToolkit(){
+  detail.removeAttribute("style");
+  const used = {}; Object.entries(TK_MAP).forEach(([cid, ids]) => ids.forEach(id => { (used[id] = used[id] || []).push(cid); }));
+  const ids = Object.keys(TK).sort((a, b) => TK[a][0].replace(/[^A-Za-z0-9]/g, "").localeCompare(TK[b][0].replace(/[^A-Za-z0-9]/g, "")));
+  detail.innerHTML = `<a class="back" href="#tools-tab">Tools</a><div class="ios-top" style="margin-top:8px"><h1>Tools and scores</h1></div><p class="tk-intro">Mnemonics, scores and decision rules, A–Z. Each card also shows the ones that fit it, under On scene.</p><input class="tk-filter" id="tk-filter" type="search" placeholder="Filter, e.g. delirium, PE, croup" aria-label="Filter tools"><div class="tk-list tk-all">${ids.map(id => `<div class="tk-item" data-s="${(TK[id][0] + " " + TK[id][2] + " " + TK[id][1] + " " + (used[id] || []).map(c => (CARDS.find(x => x.id === c) || {}).name || "").join(" ")).toLowerCase().replace(/"/g, "")}">${tkHtml(id)}${used[id] ? `<p class="tk-on">On: ${used[id].map(c => CARDS.find(x => x.id === c)).filter(Boolean).map(c => `<a href="#${c.id}">${c.name}</a>`).join(", ")}</p>` : ""}</div>`).join("")}</div>`;
+  const f = detail.querySelector("#tk-filter");
+  f.addEventListener("input", () => { const q = f.value.trim().toLowerCase(); detail.querySelectorAll(".tk-item").forEach(el => { el.hidden = q && !el.dataset.s.includes(q); }); });
+}
+show = (function(prev){ return function(id){
+  if (id === "toolkit"){ renderToolkit(); home.hidden = true; detail.hidden = false; window.scrollTo(0,0); return; }
+  prev(id);
+}; })(show);
+document.head.insertAdjacentHTML("beforeend", `<style>
+.tk-prev{display:block;margin-top:3px;font:500 .82rem/1.3 var(--sans);color:#8E8E93;letter-spacing:0;text-transform:none}
+.tk-list{display:grid;gap:8px;margin-top:4px}
+.tk{border-radius:12px;background:#2C2C2E;overflow:hidden}
+.tk summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;min-height:44px}
+.tk summary::-webkit-details-marker{display:none}
+.tk summary::after{content:"";margin-left:auto;flex:none;width:8px;height:8px;border-right:2px solid #8E8E93;border-bottom:2px solid #8E8E93;transform:rotate(45deg);transition:transform .15s}
+.tk[open] summary::after{transform:rotate(-135deg)}
+.tk-kind{flex:none;font:700 .68rem/1 var(--sans);text-transform:uppercase;letter-spacing:.04em;padding:5px 7px;border-radius:6px;background:#3A3A3C;color:#fff;min-width:66px;text-align:center}
+.tk-mnemonic{background:#5E2B7A;color:#F2D9FF}.tk-score{background:#0B3D6E;color:#CFE6FF}.tk-rule{background:#6B3A00;color:#FFE1BF}.tk-screen{background:#0E5132;color:#C9F7DD}.tk-tool{background:#004E57;color:#C4F3F8}.tk-exam{background:#4A3A00;color:#FFF0B3}
+.tk-t{min-width:0}.tk-t b{display:block;font-weight:700;color:#fff}.tk-t small{display:block;color:#AEAEB2;font-size:.82rem;line-height:1.3;margin-top:2px}
+.tk-body{padding:4px 14px 14px;border-top:1px solid #3A3A3C}
+.tk-row{display:grid;grid-template-columns:minmax(52px,auto) 1fr;gap:4px 12px;padding:8px 0;border-bottom:1px solid #38383A}
+.tk-row:last-of-type{border-bottom:0}
+.tk-row b{color:var(--pc,#30D158);font-weight:800;min-width:0;overflow-wrap:anywhere}
+.tk-row span{color:#E5E5EA;line-height:1.4;min-width:0}
+.tk-note{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#1C1C1E;color:#D1D1D6;font-size:.88rem;line-height:1.4}
+.tk-open{display:inline-block;margin-top:10px;font-weight:700;color:#0A84FF;text-decoration:none}
+.tk-foot{margin:12px 0 0}.tk-foot a{color:#0A84FF;font-weight:600;text-decoration:none}
+.tk-intro{color:#AEAEB2;margin:6px 0 12px}
+.tk-filter{width:100%;box-sizing:border-box;height:44px;border-radius:12px;border:0;background:#1C1C1E;color:#fff;padding:0 14px;font:inherit;margin-bottom:12px}
+.tk-on{margin:6px 4px 4px;color:#8E8E93;font-size:.82rem;line-height:1.4}.tk-on a{color:#AEAEB2}
+.tk-all{gap:10px}
+@media (min-width:768px){ .tk-all{grid-template-columns:1fr 1fr;align-items:start} }
+</style>`);
+
+/* ---------- Job lookup: type the job, get the protocols ---------- */
+/* Each concept: [label, regex, [[cardId, weight]...], dontMiss[[cardId, why]...], learn[[route, title]...]] */
+const JOB_CONCEPTS = [
+ ["Chest pain", /\bchest\s*(pain|tight\w*|discomfort|pressure|heav\w*)|\bcp\b|central chest|tight chest|\bacs\b|\bstemi\b|\bnstemi\b|heart attack|\bmi\b/, [["chest-pain",6],["angina",2],["aortic-dissection",2],["pe",2],["pericarditis",1],["chest-wall",1]], [["chest-pain","ACS: 12-lead ECG within 10 minutes"],["aortic-dissection","Tearing pain to the back, unequal arm BPs"],["pe","Pleuritic pain, tachycardia, risk factors"],["pneumothorax","Sudden pain and breathlessness, unequal air entry"]], [["oe-cvs","Cardiovascular examination"]]],
+ ["Breathlessness", /\bdib\b|\bsob(oe)?\b|short(ness)?\s*of\s*breath|breathless\w*|difficult\w*\s*(in\s*)?breath\w*|can'?t\s*breathe|struggling\s*to\s*breathe|resp\w*\s*distress|\bresp\b|\bdyspno?e?a\b|breathing\s*(problem|difficult)/, [["breathlessness",6],["heart-failure",2],["copd",2],["asthma",2],["cough",2],["pe",2],["pneumothorax",1],["anaphylaxis",1],["pleural-effusion",1],["anaemia",1]], [["pe","Clear chest with hypoxia or tachycardia"],["heart-failure","Crackles, orthopnoea, oedema"],["anaphylaxis","Wheeze or stridor with rash or swelling"],["pneumothorax","Unequal air entry, sudden onset"]], [["sob","Breathlessness: approach and pathophysiology"],["oe-resp","Respiratory examination"]]],
+ ["Wheeze", /\bwheez\w*/, [["asthma",4],["copd",4],["anaphylaxis",1],["heart-failure",1],["bronchiolitis",1]], [], []],
+ ["Asthma", /\basthma\w*/, [["asthma",6]], [], []],
+ ["COPD", /\bcopd\b|\bemphysema\b|chronic bronchitis/, [["copd",6],["home-o2",1]], [], []],
+ ["Chest infection", /chest infection|\blrti\b|pneumonia|\bcough\w*|sputum|phlegm/, [["cough",5],["sepsis",2],["copd",1],["flu",1]], [["sepsis","NEWS2 5 or more: sepsis screen"]], []],
+  ["Flu or viral illness", /\bflu\b|influenza|flu.?like|\bcovid\w*|coronavirus|\bviral\b|body aches|\baches\b|achy|aching all over|myalgia/, [["flu",8],["cough",2],["cold",1]], [["sepsis","Flu-like illness can be early sepsis or meningitis: NEWS2 and check for a rash"]], []],
+  ["Cold or blocked nose", /common cold|head cold|(a|bad|heavy|chesty|stinking) cold\b|\bcold (symptoms|and flu|\/flu|sore)|coryz\w*|runny nose|blocked nose|stuffy nose|snott\w*|sneez\w*|\burti\b|\buri\b|catarrh/, [["cold",8],["sinusitis",1],["sore-throat",1],["flu",1]], [], []],
+  ["Suspected PE", /\bpe\b|pulmonary embol\w*/, [["pe",8],["dvt",1]], [], []],
+  ["Heart failure", /heart failure|\bccf\b|\bchf\b|\blvf\b|pulmonary oedema|fluid on (the |her |his )?lungs/, [["heart-failure",8],["breathlessness",1]], [], []],
+  ["Hip fracture", /\bnof\b|neck of femur|hip fracture|broken hip|fractured hip|shortened (and )?(externally )?rotated/, [["hip-fracture",9],["fall",2]], [], []],
+  ["Kidney problem", /\baki\b|\bckd\b|kidney (failure|injury|disease)|renal failure|dialysis/, [["aki",6],["kidney",5]], [], []],
+  ["Aneurysm", /\baaa\b|aortic aneurysm|aneurysm/, [["aaa",9]], [], []],
+  ["Brain bleed", /\bsah\b|subarachnoid|brain bleed|bleed on the brain|\bich\b/, [["sah",8],["headache",2],["stroke",2]], [], []],
+  ["Giant cell arteritis", /\bgca\b|giant cell|temporal arteritis/, [["gca",9]], [], []],
+  ["Neuro condition", /\bmnd\b|motor neurone|multiple sclerosis|\bms (flare|relapse|patient)|known ms\b/, [["mnd",4],["ms",4]], [], []],
+  ["Bowel disease", /\bibd\b|crohn\w*|colitis/, [["ibd",8]], [], []],
+  ["Sexual health", /\bsti\b|\bstd\b|sexually transmitted|\bpid\b|pelvic inflammatory/, [["pid",7]], [], []],
+  ["Low blood sugar", /low (blood )?sugar|low bm|\bhypo\b|hypoglyc\w*/, [["hypo",4]], [], []],
+  ["High blood sugar", /high (blood )?sugar|high bm|\bhyper\b|hyperglyc\w*|\bdka\b|\bhhs\b|ketone\w*/, [["diabetes",4]], [], []],
+  ["Indigestion", /reflux|heartburn|indigestion|dyspeps\w*/, [["dyspepsia",6],["chest-pain",2]], [["chest-pain","Cardiac pain is often called indigestion: 12-lead ECG"]], []],
+  ["Rib injury", /rib (pain|injur\w*|fracture\w*)|broken ribs?|fractured ribs?/, [["ribs",7],["chest-wall",2]], [], []],
+  ["Dental", /tooth\w*|teeth\w*|dental|\bgums?\b/, [["dental",6],["dental-trauma",2]], [], []],
+ ["Fall", /\bfall\w*\b|\bfell\b|found on (the )?floor|on (the )?floor|long lie|\btrip(ped)?\b|slipped/, [["fall",6],["hip-fracture",2],["head-injury",2],["collapse",2],["rhabdo",1],["older-decline",1]], [["head-injury","Anticoagulants: CT within 8 hours"],["hip-fracture","Shortened, externally rotated leg"],["collapse","Was it a collapse? ECG and lying and standing BP"]], [["falls","Falls and the long lie"],["oe-msk","Musculoskeletal examination"]]],
+ ["Long lie", /long lie|on (the )?floor (for|overnight)|all night|hours on (the )?floor/, [["rhabdo",3],["pressure-ulcers",2],["hypothermia",2],["aki",1]], [["rhabdo","CK, dark urine, AKI"],["hypothermia","Check temperature"]], []],
+ ["Collapse", /collaps\w*|syncop\w*|faint\w*|black\s*out|blacked out|\bloc\b|loss of consciousness|passed out|\bt?loc\b|went down/, [["collapse",6],["palpitations",2],["seizure",2],["gi-bleed",1],["aaa",1],["hypo",1]], [["collapse","Exertional, ECG abnormal, family history of sudden death"],["gi-bleed","Black stools, pallor"]], [["oe-cvs","Cardiovascular examination"]]],
+ ["Reduced consciousness", /unrespons\w*|unconscious|reduced gcs|\bgcs\b|drows\w*|not rousable|unrousable|obtunded|hard to wake/, [["drowsy",6],["hypo",3],["stroke",2],["overdose",2],["sepsis",2],["head-injury",1],["seizure",1],["diabetes",1]], [["hypo","Check glucose first"],["overdose","Pupils, packets, opioid toxidrome"],["sah","Sudden severe headache before collapse"]], [["oe-neuro","Neurological examination"]]],
+ ["Seizure", /\bfit(ting|ted|s)?\b|\bsz\b|seiz\w*|convuls\w*|epilep\w*|tonic|post.?ictal/, [["seizure",6],["hypo",2],["alcohol",1],["head-injury",1]], [["hypo","Check glucose"],["meningitis","Fever, rash or neck stiffness"]], [["oe-neuro","Neurological examination"]]],
+ ["Stroke symptoms", /\bstroke\b|\bcva\b|\btia\b|fast\s*(\+|pos)|facial droop|face droop\w*|slurred|one.?sided weakness|weak (left|right|one)|arm drift|dysphasi\w*|aphasi\w*|hemipar\w*/, [["stroke",6],["hypo",2],["seizure",1],["headache",1]], [["hypo","Stroke mimic: check glucose"],["head-injury","Subdural on anticoagulants"]], [["oe-neuro","Neurological examination"]]],
+ ["Headache", /headache|head ache|\bha\b|migraine|thunderclap/, [["headache",6],["sah",3],["meningitis",2],["stroke",1],["co-poisoning",1],["gca",1]], [["sah","Sudden worst-ever headache"],["meningitis","Fever, rash, neck stiffness"],["co-poisoning","Several people unwell in one building"]], []],
+ ["Head injury", /head injur\w*|\bhi\b|hit (his|her|their)? ?head|banged (his|her|their)? ?head|head wound|scalp/, [["head-injury",6],["fall",1],["spinal",1]], [["head-injury","Anticoagulants, vomiting, reduced GCS"]], [["oe-head","Head, ENT and eyes"]]],
+ ["Abdominal pain", /abdo\w*|tummy|stomach|belly|\bepigastr\w*|\b(ruq|luq|rif|lif)\b|right iliac|left iliac/, [["abdominal-pain",6],["appendicitis",2],["biliary",1],["pancreatitis",1],["bowel-obstruction",1],["renal-colic",1],["diverticulitis",1],["uti",1]], [["aaa","Over 50 with abdominal or back pain"],["mesenteric","Pain out of proportion, AF"],["chest-pain","Epigastric pain can be MI"]], [["abdo-map","Where does it hurt?"],["oe-abdo","Abdominal examination"]]],
+ ["Back pain", /back pain|backache|lower back|\bsciatica\b|lumbar/, [["back-pain",5],["cauda",2],["renal-colic",2],["aaa",1],["spinal",1]], [["cauda","Saddle numbness, bladder or bowel change"],["aaa","Over 50, hypotension"],["aortic-dissection","Tearing pain"]], [["oe-msk","Musculoskeletal examination"]]],
+ ["Vomiting and diarrhoea", /vomit\w*|\bn\s*&\s*v\b|\bn and v\b|been sick|feeling sick|keeps being sick|\bd\s*&?\s*v\b|\bd and v\b|diarrh\w*|nause\w*|being sick/, [["adult-dv",5],["gastroenteritis",3],["abdominal-pain",1]], [["gi-bleed","Coffee grounds or melaena"],["diabetes","DKA: check glucose and ketones"]], []],
+ ["GI bleed", /\bgi bleed\w*|\b(upper|lower) gi\b|\bpr\b (bleed\w*|blood)|blood pr\b|haematemes\w*|hematemes\w*|vomit\w* blood|coffee.?ground|melaena|melena|black (tarry )?stool|pr bleed|rectal bleed|blood in (stool|poo)/, [["gi-bleed",7],["haemorrhoids",1],["anticoag",1]], [["gi-bleed","Tachycardia, hypotension, anticoagulants"]], []],
+ ["Fever or infection", /fever\w*|febrile|pyrex\w*|\btemp\w*|hot to touch|rigou?rs|shiver\w*|\bseptic\b|sepsis|infection/, [["sepsis",5],["uti",2],["cough",2],["cellulitis",1],["meningitis",1]], [["sepsis","NEWS2, lactate, source"],["meningitis","Non-blanching rash"]], []],
+ ["Confusion", /confus\w*|delirium|disorientat\w*|acting (odd|strange)|not (him|her)self|not themselves|wandering/, [["delirium",5],["sepsis",2],["hypo",2],["uti",1],["stroke",1],["dementia",1],["older-decline",1]], [["hypo","Check glucose"],["sepsis","Raised RR and temperature change"],["stroke","Sudden onset or focal signs"]], [["delirium-guide","Delirium"]]],
+ ["Generally unwell", /gen\w* unwell|generally unwell|off (his|her|their)? ?legs|not eating|poor (oral )?intake|lethargic|letharg\w*|weak and tired|tired|fatigue\w*|not right|decline/, [["older-decline",5],["sepsis",2],["uti",1],["aki",1],["hyponatraemia",1],["delirium",1],["anaemia",1]], [["sepsis","Subtle: raised RR, new confusion"],["chest-pain","Silent MI: 12-lead ECG"]], [["old-decline","Fatigue and poor appetite in older people"]]],
+ ["Diabetes", /diabet\w*|\bhypo\b|\bhyper\b|hypoglyc\w*|hyperglyc\w*|\bbm\b|blood sugar|glucose|\bdka\b|ketone\w*|insulin/, [["diabetes",5],["hypo",5]], [["diabetes","DKA: ketones and acidosis"]], []],
+ ["Overdose", /overdos\w*|\bod\b|took (tablets|pills)|ingest\w*|poison\w*|swallowed tablets|paracetamol|co.?codamol|tablets/, [["overdose",7],["self-harm",3],["alcohol",1]], [["overdose","Staggered paracetamol, TCA (wide QRS), opioids"]], [["tox","Drug overdoses"]]],
+ ["Self-harm or mental health", /self.?harm\w*|\bpsych\b|cutting|suicid\w*|\bmh\b|mental health|low mood|depress\w*|wants to die|ligature|jump\w*/, [["self-harm",6],["capacity",2],["psychosis",1],["anxiety",1],["overdose",1]], [["self-harm","Ask directly about plans and means"]], [["oe-mental","Mental state examination"]]],
+ ["Psychosis or agitation", /psychos\w*|psychotic|hallucinat\w*|hearing voices|paranoi\w*|agitat\w*|aggressive|violent|abd\b|excited delirium|combative/, [["psychosis",5],["abd",3],["delirium",2]], [["abd","Hyperthermia, stimulants, restraint risk"]], []],
+ ["Anxiety", /anxi\w*|panic|hypervent\w*/, [["anxiety",5]], [["pe","Exclude PE and ACS before calling it anxiety"]], []],
+ ["Allergic reaction", /allerg\w*|reaction|\bstung\b|anaphyla\w*|swollen (lips|tongue|face)|(lips|tongue|face) swell\w*|hives|urticari\w*|angioedema|sting/, [["anaphylaxis",6],["urticaria",3],["insect-bites",1]], [["anaphylaxis","Airway, breathing or circulation involvement: IM adrenaline"]], []],
+ ["Rash", /\brash\b|non.?blanch\w*|petechi\w*|purpur\w*|spots/, [["rash-child",3],["meningitis",3],["sepsis",2],["urticaria",1],["shingles",1],["cellulitis",1]], [["meningitis","Non-blanching rash with fever"]], [["oe-skin","Skin, rashes and wounds"]]],
+ ["Palpitations", /palpitat\w*|\bvt\b|fast heart|racing heart|heart racing|tachy\w*|\baf\b|atrial fib\w*|\bsvt\b|irregular (pulse|heart)/, [["palpitations",6],["collapse",1]], [["palpitations","Adverse features: shock, syncope, ischaemia, heart failure"]], [["cardioversion","Synchronised cardioversion"]]],
+ ["Slow pulse", /brady\w*|slow (pulse|heart)|heart block|pacemaker/, [["bradycardia",6],["cardiac-devices",2]], [], [["pacing","Transcutaneous pacing"]]],
+ ["Pregnancy", /pregnan\w*|\b\d{1,2}\s*\/\s*40\b|\b\d{1,2}\s*weeks?\s*(pregnant|gestation)|gestation|primip|multip|antenatal/, [], [], [["maternity","Maternity hub"],["oe-obs","Examining a pregnant patient"]]],
+ ["Labour", /labou?r\w*|contraction\w*|waters (broke|gone)|\bsrom\b|pushing|crowning|birth|delivery/, [["labour",7],["postnatal",1]], [["labour","Cord prolapse, breech, shoulder dystocia"]], [["mat-tool","Maternity flags"]]],
+ ["Vaginal bleeding", /\bpv\b|pv bleed\w*|vaginal bleed\w*|bleeding pv|miscarr\w*|heavy period\w*/, [["preg-early",3],["preg-bleed",3],["heavy-periods",3],["ectopic",2]], [["ectopic","Any woman of childbearing age: pregnancy test"]], []],
+ ["After birth", /postnatal|post.?partum|after (giving )?birth|recently gave birth|\bpph\b/, [["postnatal",7]], [["postnatal","PPH, sepsis, pre-eclampsia can occur after birth"]], []],
+ ["Trauma", /\brtc\b|\brta\b|car crash|collision|\bmvc\b|hit by (a )?(car|vehicle)|pedestrian|motorbike|cyclist|fall from height|stab\w*|gunshot|shot\b|assault\w*|major trauma/, [["major-trauma",6],["head-injury",2],["spinal",2],["whiplash",1],["wounds",1],["ribs",1]], [["major-trauma","Catastrophic haemorrhage, tension pneumothorax, pelvis"]], [["trauma","Trauma hub"],["oe-general","Primary survey"]]],
+ ["Limb injury", /#\s*[a-z]|broken (arm|leg|wrist|ankle|bone|hip|collar ?bone|rib|finger|toe)s?|fractur\w*|dislocat\w*|sprain\w*|twisted (ankle|knee|wrist)|ankle|wrist|knee|shoulder|hip (pain|injury)|deformit\w*/, [["fracture",4],["sprain",3],["hip-fracture",2],["hand-wrist",2],["shoulder",2],["knee",2],["foot-toe",1]], [["limb-ischaemia","Cold, pulseless limb"]], [["oe-msk","Musculoskeletal examination"]]],
+ ["Wound or bleeding", /laceration|\bcut\b|wound|bleeding|haemorrhage|amputat\w*|degloving/, [["wounds",5],["finger-injury",1],["bites",1]], [["major-trauma","Catastrophic haemorrhage"]], []],
+ ["Burns", /\bburn\w*|scald\w*/, [["burns",7],["sunburn",1]], [["burns","Airway burns: hoarse voice, soot"]], []],
+ ["Bite", /\bbit(e|ten)\b|dog bite|cat bite|human bite|snake|adder/, [["bites",5],["adder",3],["insect-bites",1]], [], []],
+ ["Cold or heat", /hypotherm\w*|found cold|cold patient|cold exposure|outside all night|heat ?stroke|hypertherm\w*|heat exhaust\w*/, [["hypothermia",4],["heat",4]], [], []],
+ ["Carbon monoxide", /carbon monoxide|\bco\b (alarm|poison)|boiler|gas leak|fumes/, [["co-poisoning",7]], [], []],
+ ["Drowning", /drown\w*|in the water|submers\w*/, [["drowning",7]], [], []],
+ ["Electrical", /electr\w* (shock|injur)|electrocut\w*|lightning/, [["electrical",7]], [], []],
+ ["Nosebleed", /nose ?bleed|epistaxis/, [["epistaxis",7]], [], []],
+ ["Eye", /\beye\b|vision|visual loss|blind|sight/, [["eye",5],["stroke",1],["gca",1]], [], [["oe-head","Head, ENT and eyes"]]],
+ ["Throat or ear", /sore throat|tonsil\w*|quinsy|earache|ear pain|\bear\b/, [["sore-throat",4],["earache",4],["epiglottitis",1]], [["epiglottitis","Drooling, sitting forward, stridor"]], []],
+ ["Urinary", /\butis?\b|urin\w*|dysuria|burning (when|on) (peeing|passing)|catheter|retention|can'?t (pee|wee|pass urine)|loin pain|kidney stone|renal colic/, [["uti",4],["retention",3],["catheter",2],["cauti",2],["renal-colic",2]], [["sepsis","Urosepsis in older people"]], []],
+ ["Testicular pain", /testic\w*|testes|scrot\w*|groin pain/, [["testicular-torsion",6],["epididymo",3],["hernia",2]], [["testicular-torsion","Sudden pain in a young male: urology now"]], []],
+ ["Leg swelling or calf pain", /calf (pain|swell\w*)|swollen leg|leg swell\w*|\bdvt\b|clot/, [["dvt",6],["cellulitis",2],["pe",1]], [["pe","Breathless or chest pain with a swollen leg"]], []],
+ ["Cold or painful limb", /cold (leg|foot|arm|limb)|pale (leg|foot)|ischaem\w*|no pulse/, [["limb-ischaemia",7]], [], []],
+ ["Red skin infection", /cellulitis|red (leg|arm)|hot (leg|arm)|abscess|boil/, [["cellulitis",5],["skin-abscess",3]], [["sepsis","Systemic signs"]], []],
+ ["End of life", /palliativ\w*|end of life|\beol\b|dnacpr|respect form|terminal|dying|hospice/, [["end-of-life",7]], [], []],
+ ["Cardiac arrest", /cardiac arrest|\bcpr\b|not breathing|\barrest\b|\brosc\b|\bpea\b|asystole|\bvf\b/, [["collapse",1]], [], [["arrest","Cardiac arrest"],["tor","Termination of resuscitation"]]],
+ ["Choking", /chok\w*|food stuck|foreign body/, [["choking",7],["swallowed-fb",2],["foreign-body",1]], [], []],
+ ["Stridor", /stridor|croup|barking cough/, [["croup",5],["epiglottitis",3],["anaphylaxis",2],["choking",2]], [["epiglottitis","Drooling, toxic"]], []],
+ ["Alcohol", /alcohol\w*|drunk|intox\w*|\betoh\b|withdraw\w*/, [["alcohol",6],["head-injury",1],["hypo",1]], [["head-injury","Intoxication hides head injury"]], []],
+ ["Dizziness", /dizz\w*|vertigo|light.?headed|off balance/, [["dizziness",5],["stroke",2],["collapse",1]], [["stroke","Posterior stroke: HINTS, ataxia"]], []],
+ ["Numbness or weakness", /numb\w*|tingl\w*|pins and needles|weak legs|can'?t walk|saddle/, [["numbness",4],["cauda",2],["gbs",2],["stroke",2]], [["cauda","Saddle anaesthesia, retention"]], []],
+ ["Constipation", /constipat\w*|not opened bowels|no bowel/, [["constipation",5],["bowel-obstruction",2]], [], []],
+ ["Sickle cell", /sickle/, [["sickle-cell",7]], [], []],
+ ["Dementia", /dementia|alzheim\w*/, [["dementia",4],["delirium",2]], [], []],
+ ["Parkinson's", /parkinson\w*/, [["parkinsons",5]], [], []],
+ ["Crying baby", /crying|inconsolable|colic/, [["crying-baby",5]], [], []],
+ ["Domestic abuse or safeguarding", /domestic|\bdv\b|abuse|safeguard\w*|strangul\w*|neglect/, [["domestic-abuse",6],["sexual-assault",1]], [], []],
+ ["Sexual assault", /sexual assault|raped|rape\b/, [["sexual-assault",7]], [], []],
+ ["Tracheostomy or devices", /trache\w*|laryngectomy|\bpeg\b|\bshunt\b|\bicd\b|\blvad\b/, [["trache",3],["tubes-shunts",3],["cardiac-devices",3]], [], []]
+];
+const JOB_STOP = new Set("a an the and or with of in on at to for from his her their is was has have had been not no yes year years old yo y o male female man woman pt patient c o co complaining complains query ? x 999 111 call job cat category history hx known pmh likely possible since today yesterday hours hour mins minutes days day ago pain acute severe worse sudden onset query unwell possible suspected very bad".split(" "));
+function jobParse(text){
+  const raw = String(text || ""); const t = " " + raw.toLowerCase().replace(/[’']/g, "'") + " ";
+  const J = { text: raw, age: null, ageUnit: "y", sex: null, preg: false, concepts: [] };
+  let m = t.match(/(\d{1,3})\s*(?:y(?:ea)?rs?\s*old|y\/?o\b|yrs?\b|years?\b|yo\b)/) || t.match(/\b(\d{1,3})\s*(m|f|male|female|man|woman)\b/) || t.match(/\b(?:aged?)\s*(\d{1,3})\b/) || t.match(/\b(m|f)\s*(\d{1,3})\b/);
+  if (m) J.age = +(/^\d/.test(m[1]) ? m[1] : m[2]);
+  const mo = t.match(/(\d{1,2})\s*(?:months?\s*old|\/12\b|mo\b|months?\b)/); if (mo && (J.age === null || J.age > 2)) { J.age = +mo[1] / 12; J.ageUnit = "m"; }
+  const wk = t.match(/(\d{1,2})\s*(?:weeks?\s*old|\/52\b|wks?\s*old)/); if (wk) { J.age = +wk[1] / 52; J.ageUnit = "w"; }
+  if (/\b(baby|infant|newborn|neonate)\b/.test(t) && J.age === null) { J.age = 0.5; J.ageUnit = "baby"; }
+  if (/\b(toddler)\b/.test(t) && J.age === null) J.age = 2;
+  if (/\b(elderly|older (man|woman|lady|gentleman|person|patient)|frail|care home|nursing home)\b/.test(t) && J.age === null) { J.age = 80; J.ageUnit = "older"; }
+  if (/\b(child|kid|boy|girl)\b/.test(t) && J.age === null) J.age = 6;
+  if (/\b(male|man|gentleman|\d+\s*m\b|\bm\s*\d+|\bhe\b|\bhis\b|boy|husband|father|dad)\b/.test(t)) J.sex = "M";
+  if (/\b(female|woman|lady|\d+\s*f\b|\bf\s*\d+|\bshe\b|\bher\b|girl|wife|mother|mum)\b/.test(t)) J.sex = "F";
+  if (/pregnan|\b\d{1,2}\s*\/\s*40\b|weeks? pregnant|gestation|labou?r|contraction|waters (broke|gone)/.test(t)) { J.preg = true; J.sex = "F"; }
+  J.gest = null;
+  const g = t.match(/\b(\d{1,2})\s*(?:\+\s*\d\s*)?(?:\/\s*40\b|(?:weeks?|wks?|\/52)\s*(?:pregnant|preg\b|pg\b|gestation|gest\b|of pregnancy))/) || t.match(/(?:pregnant|gestation)\D{0,12}(\d{1,2})\s*(?:\+\s*\d\s*)?(?:weeks?|wks?|\/40|\/52)/);
+  const g2 = !g && J.preg && t.match(/\b(\d{1,2})\s*(?:weeks?|wks?)\b(?!\s*old)/);
+  if (g2 && J.ageUnit !== "w") J.gest = +g2[1];
+  if (g && +g[1] >= 3 && +g[1] <= 43) { J.gest = +g[1]; J.preg = true; J.sex = "F"; if (J.ageUnit === "w") { J.age = null; J.ageUnit = "y"; m && (J.age = +(/^\d/.test(m[1]) ? m[1] : m[2])); } }
+  JOB_CONCEPTS.forEach(c => { if (c[1].test(t)) J.concepts.push(c); });
+  // in a pregnant woman "bleeding" on its own means vaginal bleeding, not a wound
+  const postnatal = /postnatal|post.?partum|after (giving )?birth|gave birth|\bpph\b/.test(t);
+  if ((J.preg || postnatal) && !/laceration|\bcut\b|wound|amputat|degloving|nose ?bleed|epistaxis|head|stab|rta|rtc|trauma|fall/.test(t)) {
+    const wi = J.concepts.findIndex(c => c[0] === "Wound or bleeding");
+    if (wi >= 0) { J.concepts.splice(wi, 1); if (!postnatal && !J.concepts.some(c => c[0] === "Vaginal bleeding")) J.concepts.push(JOB_CONCEPTS.find(c => c[0] === "Vaginal bleeding")); }
+  }
+  J.words = t.replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(w => w.length > 2 && !JOB_STOP.has(w) && !/^\d+$/.test(w));
+  return J;
+}
+function jobMatch(text){
+  const J = jobParse(text); const S = {}; const why = {}; const dm = {}; const learn = {};
+  const has = id => CARDS.find(c => c.id === id);
+  const add = (id, w, reason) => { if (!has(id)) return; S[id] = (S[id] || 0) + w; (why[id] = why[id] || new Set()).add(reason); };
+  J.concepts.forEach(([label, , cards, dont, lrn]) => {
+    cards.forEach(([id, w]) => add(id, w, label));
+    dont.forEach(([id, d]) => { if (has(id) && !dm[id]) dm[id] = d; });
+    lrn.forEach(([r, n]) => { if (LP[r] || r === "abdo-map" || r === "tor" || r === "mat-tool" || r === "maternity" || r === "trauma" || r === "arrest" || r === "tox" || r === "sob" || r === "oe") learn[r] = n; });
+  });
+  const L = new Set(J.concepts.map(c => c[0]));
+  const age = J.age;
+  // combinations
+  if (L.has("Chest pain") && L.has("Breathlessness")) { add("pe", 3, "Chest pain with breathlessness"); add("heart-failure", 2, "Chest pain with breathlessness"); add("aortic-dissection", 1, "Chest pain with breathlessness"); add("pneumothorax", 2, "Chest pain with breathlessness"); }
+  if (L.has("Collapse") && L.has("Chest pain")) add("aortic-dissection", 2, "Collapse with chest pain");
+  if (L.has("Fall") && age !== null && age >= 65) { add("hip-fracture", 2, "Older person who fell"); add("collapse", 1, "Why did they fall?"); }
+  if (L.has("Breathlessness") && L.has("Fever or infection")) add("cough", 3, "Breathless with fever");
+  if (L.has("Breathlessness") && (L.has("Flu or viral illness") || L.has("Cold or blocked nose"))) { add("cough", 5, "Breathless with a viral illness: chest infection or pneumonia"); add("flu", 3, "Breathless with flu"); add("asthma", 1, "Viral infections trigger asthma"); dm["sepsis"] = dm["sepsis"] || "Breathless with flu: NEWS2, could be pneumonia or sepsis"; }
+  if (L.has("Flu or viral illness") && L.has("Headache")) { add("meningitis", 2, "Flu-like illness with headache"); dm["meningitis"] = "Headache, fever, neck stiffness, rash: think meningitis"; }
+  if (L.has("Headache") && L.has("Fever or infection")) add("meningitis", 4, "Headache with fever");
+  if (L.has("Confusion") && L.has("Fever or infection")) add("sepsis", 2, "Confused with fever");
+  // vomiting as an associated symptom rather than the main complaint
+  const tl = " " + String(text).toLowerCase() + " ";
+  const diarrhoea = /diarrh|\bd\s*&?\s*v\b|\bd and v\b|loose stool|runny poo/.test(tl);
+  if (L.has("Vomiting and diarrhoea") && !diarrhoea) {
+    const main = L.has("GI bleed") || L.has("Chest pain") || L.has("Headache") || L.has("Abdominal pain") || L.has("Head injury") || L.has("Dizziness") || L.has("Reduced consciousness") || L.has("Collapse");
+    if (main) J.vomitAssoc = true;
+    if (L.has("Chest pain")) { add("chest-pain", 2, "Chest pain with nausea or vomiting (ACS feature)"); dm["chest-pain"] = "Chest pain with nausea, vomiting or sweating: suspect ACS, 12-lead ECG"; }
+    if (L.has("Headache")) { add("sah", 2, "Headache with vomiting"); add("meningitis", 1, "Headache with vomiting"); dm["sah"] = dm["sah"] || "Sudden headache with vomiting"; }
+    if (L.has("Head injury")) { add("head-injury", 2, "Vomiting after head injury"); dm["head-injury"] = "Vomiting after head injury: CT criteria"; }
+    if (L.has("Abdominal pain")) { add("bowel-obstruction", 1, "Abdominal pain with vomiting"); add("appendicitis", 1, "Abdominal pain with vomiting"); }
+  }
+  // age
+  if (age !== null && age >= 65) {
+    const al = J.ageUnit === "older" ? "Older person" : "Age " + Math.round(age);
+    add("older-decline", L.has("Generally unwell") || L.has("Confusion") ? 3 : 1, al);
+    add("frailty", 1, al);
+    learn["oe-older"] = "Examining an older person";
+    if (L.has("Abdominal pain")) { add("aaa", 2, "Over 65 with abdominal pain"); add("mesenteric", 1, "Over 65 with abdominal pain"); }
+    if (L.has("Chest pain") || L.has("Breathlessness") || L.has("Collapse")) dm["chest-pain"] = dm["chest-pain"] || "Older people often have atypical MI: ECG";
+  }
+  if (age !== null && age >= 50 && (L.has("Abdominal pain") || L.has("Back pain") || L.has("Collapse"))) { add("aaa", 2, "Over 50"); dm["aaa"] = "Expansile mass, back pain, hypotension"; }
+  if (age !== null && age >= 50 && L.has("Headache")) add("gca", 2, "Headache over 50");
+  if (age !== null && age < 16) {
+    learn["oe-paeds"] = "Examining children";
+    if (L.has("Fever or infection")) add("febrile-child", 6, "Child with fever");
+    if (L.has("Flu or viral illness") || L.has("Cold or blocked nose")) add("febrile-child", 3, "Unwell child with a viral illness");
+    if (L.has("Seizure") && age <= 6) add("febrile-convulsion", 5, "Young child with a fit");
+    if (L.has("Breathlessness") || L.has("Wheeze")) { if (age < 2) { add("bronchiolitis", 9, "Breathless under 2"); ["cough", "breathlessness", "heart-failure", "pe", "pneumothorax", "pleural-effusion", "anaemia"].forEach(id => { if (S[id]) S[id] = Math.min(S[id], 2); }); } if (age < 7) add("croup", 2, "Breathless child"); add("asthma", age >= 2 ? 2 : 0, "Breathless child"); }
+    if (L.has("Vomiting and diarrhoea")) add("gastroenteritis", 5, "Child with D&V");
+    if (L.has("Rash")) add("rash-child", 3, "Child with rash");
+    if (L.has("Abdominal pain") && age < 3) add("intussusception", 3, "Young child with abdominal pain");
+    if (age < 1) add("crying-baby", L.has("Crying baby") ? 3 : 1, "Baby");
+    ["older-decline", "frailty", "hip-fracture", "aaa", "adult-dv", "angina", "copd", "dementia", "parkinsons"].forEach(id => { if (S[id]) S[id] = 0; });
+  }
+  if (J.sex === "F" && age !== null && age >= 12 && age <= 55 && (L.has("Abdominal pain") || L.has("Collapse") || L.has("Vaginal bleeding") || L.has("Back pain"))) { add("ectopic", 4, "Woman of childbearing age"); dm["ectopic"] = "Pregnancy test: ectopic until proven otherwise"; }
+  if (J.preg) {
+    const gw = J.gest, early = gw !== null && gw < 20, late = gw !== null && gw >= 20, known = gw !== null;
+    learn["maternity"] = "Maternity hub"; learn["oe-obs"] = "Examining a pregnant patient";
+    if (L.has("Vaginal bleeding")) {
+      delete S["heavy-periods"];
+      if (!late) { add("preg-early", 6, known ? "Bleeding at " + gw + " weeks (under 20)" : "Bleeding in pregnancy"); }
+      if (!early) { add("preg-bleed", 6, known ? "Bleeding at " + gw + " weeks (20 or more)" : "Bleeding in pregnancy"); dm["preg-bleed"] = "Bleeding after 20 weeks: abruption, previa. Obstetric unit"; }
+    }
+    if (!late && (gw === null || gw < 14) && (L.has("Vaginal bleeding") || L.has("Abdominal pain") || L.has("Collapse"))) { add("ectopic", known && (L.has("Abdominal pain") || L.has("Collapse")) ? 10 : 6, known ? "Bleeding or pain at " + gw + " weeks" : "Early pregnancy with bleeding or pain"); dm["ectopic"] = "Ectopic until proven otherwise: shoulder tip pain, collapse"; }
+    if (L.has("Abdominal pain")) add("preg-abdo", 9, known ? "Abdominal pain at " + gw + " weeks" : "Abdominal pain in pregnancy");
+    if (L.has("Abdominal pain")) { if (!early) { add("preg-bleed", 3, "Pregnant with abdominal pain (abruption)"); add("labour", 2, "Pregnant with abdominal pain (labour)"); dm["preg-bleed"] = dm["preg-bleed"] || "Abruption can be concealed: painful hard uterus"; } if (!late) add("preg-early", 3, "Pain in pregnancy under 20 weeks"); }
+    if (L.has("Labour") && early) add("preg-early", 5, "Contractions under 20 weeks (late miscarriage)");
+    if (L.has("Labour") && gw !== null && gw >= 20 && gw < 37) why["labour"] && why["labour"].add("Preterm (" + gw + " weeks)");
+    if ((L.has("Headache") || L.has("Seizure") || /visual|blurred|swelling|oedema|epigastr|\bbp\b|hypertens/.test(tl)) && !early) { add("pre-eclampsia", 5, "Pregnant over 20 weeks with headache, fit or visual symptoms"); dm["pre-eclampsia"] = "BP 140/90 or more, headache, visual disturbance, epigastric pain"; }
+    if (L.has("Vomiting and diarrhoea") && !late) { add("hyperemesis", diarrhoea ? 2 : 8, "Vomiting in pregnancy"); if (!diarrhoea) J.vomitAssoc = true; }
+    if (L.has("Breathlessness") || L.has("Chest pain")) { add("pe", 3, "Pregnant and breathless"); dm["pe"] = "Pregnancy raises PE risk"; }
+    if (known && gw >= 14) { delete S["ectopic"]; delete dm["ectopic"]; }
+    if (early) ["pre-eclampsia", "labour", "preg-bleed", "postnatal"].forEach(id => { if (!L.has("After birth")) { delete S[id]; delete dm[id]; } });
+    if (late) { delete S["preg-early"]; delete S["heavy-periods"]; if (!L.has("Vomiting and diarrhoea")) delete S["hyperemesis"]; }
+    if (J.concepts.every(c => c[0] === "Pregnancy")) J.pregOnly = true;
+  }
+  if (J.sex === "M" && age !== null && age < 30 && (L.has("Abdominal pain") || L.has("Testicular pain"))) { add("testicular-torsion", 3, "Young male with abdominal or groin pain"); dm["testicular-torsion"] = "Examine the testes in young males with lower abdominal pain"; }
+  if (J.sex === "F" && (L.has("Urinary"))) add("uti", 1, "Female");
+  if ((/epigastr|indigestion|heartburn/.test(tl) || (/sweat|clammy|diaphore|grey/.test(tl) && (L.has("Abdominal pain") || L.has("Vomiting and diarrhoea") || L.has("Breathlessness") || L.has("Collapse")))) && (age === null || age >= 30)) {
+    add("chest-pain", 4, "Epigastric pain, sweating or nausea can be MI"); dm["chest-pain"] = "Epigastric pain, nausea or sweating can be ACS: 12-lead ECG";
+  }
+  // children's cards only for children
+  const PAEDS = ["febrile-child", "gastroenteritis", "bronchiolitis", "croup", "febrile-convulsion", "intussusception", "rash-child", "pulled-elbow", "crying-baby"];
+  if (age !== null && age >= 16) PAEDS.forEach(id => { delete S[id]; delete dm[id]; });
+  else if (age === null) PAEDS.forEach(id => { if (S[id]) S[id] *= 0.3; });
+  // fallback: words against card names and tags
+  const used = new Set();
+  J.words.forEach(w => {
+    if (w.length < 4) return;
+    CARDS.forEach(c => { if (age !== null && age >= 16 && PAEDS.includes(c.id)) return; if (age !== null && age < 16 && ["older-decline","frailty","dementia","copd","angina"].includes(c.id)) return; const hay = (c.name + " " + c.tags).toLowerCase(); if (new RegExp("\\b" + w.replace(/[^a-z0-9]/g, ""), "i").test(hay)) { if (!used.has(c.id + w)) { used.add(c.id + w); add(c.id, c.name.toLowerCase().includes(w) ? 1.5 : (J.concepts.length ? 0.2 : 0.5), "Mentions \u201c" + w + "\u201d"); } } });
+  });
+  if (age !== null && age >= 16 && age < 35) ["copd", "older-decline", "frailty", "dementia", "parkinsons", "aaa", "mesenteric", "gca"].forEach(id => { if (!(why[id] && [...why[id]].some(r => r === "COPD" || r === "Aneurysm" || r === "Giant cell arteritis" || r === "Dementia" || r === "Parkinson's"))) { delete S[id]; delete dm[id]; } });
+  if (age !== null && age >= 16 && age < 40 && S["heart-failure"] && !L.has("Heart failure")) S["heart-failure"] *= 0.3;
+  if (age !== null && age >= 16 && age < 40 && !L.has("Heart failure")) delete dm["heart-failure"];
+  if (J.pregOnly) { Object.keys(S).forEach(id => delete S[id]); Object.keys(dm).forEach(id => delete dm[id]); if (J.gest !== null && J.gest >= 37) add("labour", 2, "Term pregnancy"); }
+  if (J.preg) { ["older-decline", "frailty", "dementia", "hip-fracture", "aaa", "parkinsons", "copd", "mesenteric", "gca", "prostate", "retention"].forEach(id => { delete S[id]; delete dm[id]; }); if ((L.has("Fall") || /tummy|bump|abdo|stomach|kicked|punched|assault|rtc|rta/.test(tl)) && (J.gest === null || J.gest >= 20) && (L.has("Fall") || L.has("Abdominal pain") || /trauma|assault|rtc|rta|kicked|punched/.test(tl))) { add("preg-bleed", 6, "Trauma in pregnancy: abruption risk"); dm["preg-bleed"] = "Abruption after trauma can be concealed: obstetric unit"; } }
+  if (!J.preg) { delete S["preg-abdo"]; delete dm["preg-abdo"]; }
+  if (J.preg) { delete S["heavy-periods"]; PAEDS.forEach(id => { delete S[id]; delete dm[id]; }); }
+  if (J.preg && J.gest !== null && J.gest >= 20) { delete S["preg-early"]; }
+  if (J.preg && J.gest !== null && J.gest >= 14) { delete S["ectopic"]; delete dm["ectopic"]; }
+  if (J.preg && J.gest !== null && J.gest < 20 && !J.concepts.some(c => c[0] === "After birth")) ["pre-eclampsia", "labour", "preg-bleed", "postnatal"].forEach(id => { delete S[id]; delete dm[id]; });
+  if (J.vomitAssoc) ["adult-dv", "gastroenteritis"].forEach(id => { if (S[id]) S[id] = Math.min(S[id], 0.5); });
+  if (age !== null && age < 16) ["adult-dv", "older-decline", "frailty", "aaa", "angina", "copd", "dementia", "parkinsons", "hip-fracture"].forEach(id => { delete S[id]; delete dm[id]; });
+  if (age !== null && age >= 16) PAEDS.forEach(id => { delete S[id]; delete dm[id]; });
+  const ranked = Object.entries(S).filter(([id, s]) => s > 0.9 && (!J.concepts.length || [...why[id]].some(r => !/^Mentions/.test(r)))).sort((a, b) => b[1] - a[1]).map(([id, s]) => ({ c: CARDS.find(c => c.id === id), s, why: [...why[id]].filter(r => !/^Mentions/.test(r) || why[id].size === 1).slice(0, 3) }));
+  const top = ranked.slice(0, 10);
+  const topIds = new Set(top.map(x => x.c.id));
+  const dont = Object.entries(dm).map(([id, d]) => ({ c: CARDS.find(c => c.id === id), d })).filter(x => x.c);
+  return { J, top, more: ranked.slice(10, 18), dont, learn: Object.entries(learn), topIds };
+}
+function jobSummaryChips(J){
+  const out = [];
+  if (J.age !== null) out.push(J.ageUnit === "m" ? Math.round(J.age * 12) + " months" : J.ageUnit === "w" ? Math.round(J.age * 52) + " weeks" : J.ageUnit === "baby" ? "Baby" : J.ageUnit === "older" ? "Older person" : Math.round(J.age) + " years");
+  if (J.sex) out.push(J.sex === "M" ? "Male" : "Female");
+  if (J.preg) out.push(J.gest !== null ? J.gest + " weeks pregnant" : "Pregnant");
+  J.concepts.forEach(c => out.push(c[0]));
+  return out;
+}
+function jobResultsHtml(text){
+  if (!String(text || "").trim()) return "";
+  const R = jobMatch(text);
+  const chips = jobSummaryChips(R.J);
+  if (!R.top.length && R.J.pregOnly) return `<div class="job-res"><div class="job-chips" aria-label="What I understood">${chips.map(c => `<span>${iosEsc(c)}</span>`).join("")}</div><p class="job-empty">Add what's wrong, for example \u201cbleeding\u201d, \u201cabdo pain\u201d, \u201cheadache\u201d, \u201cfitting\u201d or \u201ccontractions\u201d.</p><h2 class="ios-h">Assess and prepare</h2><div class="ios-group job-grid"><a class="ios-row" href="#maternity"><span class="ios-txt"><span class="ios-main"><b>Maternity hub</b></span></span></a><a class="ios-row" href="#oe-obs"><span class="ios-txt"><span class="ios-main"><b>Examining a pregnant patient</b></span></span></a></div></div>`;
+  if (!R.top.length) return `<div class="job-res"><p class="job-empty">Nothing matched yet. Try the main complaint, for example \u201cchest pain\u201d, \u201cDIB\u201d, \u201cfall\u201d or \u201cfit\u201d.</p></div>`;
+  return `<div class="job-res">
+    <div class="job-chips" aria-label="What I understood">${chips.map(c => `<span>${iosEsc(c)}</span>`).join("")}</div>
+    <h2 class="ios-h">Most relevant protocols</h2>
+    <div class="ios-group job-grid">${R.top.map((x, i) => `<a class="ios-row" href="#${x.c.id}"><span class="ios-ic job-rank" style="background:${i < 3 ? "#0A84FF" : "#3A3A3C"}">${i + 1}</span><span class="ios-txt"><span class="ios-main"><b>${x.c.name}</b><small>${iosEsc(x.why.join(" · "))}</small></span>${chev}</span></a>`).join("")}</div>
+    ${R.dont.length ? `<h2 class="ios-h" style="color:#FF6961">Don't miss</h2><div class="ios-group job-grid job-dont">${R.dont.map(x => `<a class="ios-row" href="#${x.c.id}"><span class="ios-ic" style="background:#FF453A">!</span><span class="ios-txt"><span class="ios-main"><b>${x.c.name}</b><small>${iosEsc(x.d)}</small></span>${chev}</span></a>`).join("")}</div>` : ""}
+    ${(() => { if (typeof TK_MAP === "undefined") return ""; const ids = []; R.top.slice(0, 3).forEach(x => (TK_MAP[x.c.id] || []).forEach(id => { if (TK[id] && !ids.includes(id)) ids.push(id); })); return ids.length ? `<h2 class="ios-h">Tools for this job</h2><div class="tk-list job-tk">${ids.slice(0, 6).map(id => tkHtml(id)).join("")}</div>` : ""; })()}
+    ${R.learn.length ? `<h2 class="ios-h">Assess and prepare</h2><div class="ios-group job-grid">${R.learn.map(([r, n], i) => `<a class="ios-row" href="#${r}">${iosAbbr(n, i + 3)}<span class="ios-txt"><span class="ios-main"><b>${n}</b></span>${chev}</span></a>`).join("")}${`<a class="ios-row" href="#handover-tool">${iosAbbr("Handover builder", 7)}<span class="ios-txt"><span class="ios-main"><b>Handover builder</b></span>${chev}</span></a>`}</div>` : ""}
+    ${R.more.length ? `<h2 class="ios-h">Also possible</h2><div class="ios-group job-grid">${R.more.map(x => `<a class="ios-row" href="#${x.c.id}"><span class="ios-txt"><span class="ios-main"><b>${x.c.name}</b><small>${iosEsc(x.why.join(" · "))}</small></span>${chev}</span></a>`).join("")}</div>` : ""}
+    <p class="job-note">Suggestions only, from keywords in what you typed. Always use your own assessment and JRCALC.</p></div>`;
+}
+let JOB_TEXT = "";
+function jobBoxHtml(id){
+  return `<div class="job-box"><label for="${id}" class="job-label"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1 1 .4 1.9.7 2.8a2 2 0 01-.5 2.1L8 9.9a16 16 0 006 6l1.3-1.3a2 2 0 012.1-.4c.9.3 1.8.6 2.8.7a2 2 0 011.7 2z"/></svg>New job</label>
+    <div class="job-inrow"><input id="${id}" class="job-in" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="e.g. 85 year old male, DIB and chest pain" value="${iosEsc(JOB_TEXT).replace(/"/g, "&quot;")}"><button type="button" class="job-clear" aria-label="Clear job" ${JOB_TEXT ? "" : "hidden"}>×</button></div>
+    <p class="job-hint">Type the job as it comes through. Matching protocols appear below.</p></div>`;
+}
+function jobWire(input, out, onToggle){
+  const clear = input.parentElement.querySelector(".job-clear");
+  const run = () => { JOB_TEXT = input.value; out.innerHTML = jobResultsHtml(JOB_TEXT); clear.hidden = !JOB_TEXT; if (onToggle) onToggle(!!JOB_TEXT.trim()); try { localStorage.setItem("nc-job", JOB_TEXT); } catch (e) {} };
+  input.addEventListener("input", run);
+  input.addEventListener("keydown", e => { if (e.key === "Enter") input.blur(); });
+  clear.addEventListener("click", () => { input.value = ""; run(); input.focus(); });
+  run();
+}
+function renderJobPage(){
+  detail.removeAttribute("style");
+  detail.innerHTML = `<a class="back" href="#tools-tab">Tools</a><div class="ios-top" style="margin-top:8px"><h1>Job lookup</h1></div>${jobBoxHtml("job-q2")}<div id="job-out2"></div>`;
+  jobWire(detail.querySelector("#job-q2"), detail.querySelector("#job-out2"));
+}
+document.head.insertAdjacentHTML("beforeend", `<style>
+.job-box{margin-top:16px;padding:14px;border-radius:16px;background:linear-gradient(0deg,#0B2340,#0B2340);border:1px solid #1E4A7A}
+.job-label{display:flex;align-items:center;gap:8px;font:800 1.15rem var(--display);color:#64B5FF}
+.job-inrow{position:relative;margin-top:10px}
+.job-in{width:100%;box-sizing:border-box;min-height:48px;padding:12px 44px 12px 14px;border-radius:12px;border:0;background:#000;color:#fff;font:400 1.06rem var(--sans);-webkit-appearance:none;appearance:none}
+.job-in::-webkit-search-cancel-button{display:none}
+.job-in:focus{outline:2px solid #0A84FF}
+.job-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:18px;background:#3A3A3C;color:#fff;font:600 1.2rem/1 var(--sans)}
+.job-hint{margin:8px 2px 0;color:#9DB8D6;font-size:.82rem}
+.job-res{margin-top:6px}
+.job-chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+.job-chips span{padding:5px 10px;border-radius:12px;background:#1C3A5E;color:#CFE6FF;font:600 .82rem var(--sans)}
+.job-rank{font:800 .85rem var(--sans)!important}
+.job-empty,.job-note{color:var(--muted);font-size:.85rem;margin:12px 4px 0;line-height:1.45}
+@media (min-width:768px){.job-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.job-grid .ios-row .ios-txt{border-bottom:.5px solid var(--line)!important}}
+</style>`);
+
 /* ---------- iOS-style shell: tab bar, Cards home, system lists, card panes, Learn and Tools tabs ---------- */
 const IOS_ICONS = {
   breath:"M12 3v8M8 11c-3 0-5 3-5 7 0 2 1 3 3 3 3 0 5-4 5-8M16 11c3 0 5 3 5 7 0 2-1 3-3 3-3 0-5-4-5-8",
@@ -14626,9 +15259,12 @@ body.ios-root #detail > .back{display:none}
 .ref{background:var(--raise);color:#C7C7CC;border-radius:12px}
 .jump{display:none!important}
 section.flags{background:var(--flag-tint);border-radius:14px;padding:14px 16px;margin-top:14px}
-section.flags h3{font:700 .8rem var(--sans)!important;letter-spacing:.04em;text-transform:uppercase;color:var(--flag)!important;margin-bottom:10px!important}
+section.flags h3{font:800 1.3rem/1.2 var(--display)!important;letter-spacing:-.01em;color:var(--flag)!important;margin-bottom:12px!important;display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:2px solid var(--flag)}
+section.flags h3::before{content:"!";width:30px;height:30px;border-radius:9px;background:var(--flag);color:#000;font:900 1.1rem/30px var(--sans);text-align:center;flex:none}
+section.flags{border:1px solid rgba(255,105,97,.35)}
 .ios-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:2px;border-radius:9px;background:var(--raise);margin-top:18px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:20}
-.ios-seg button{height:40px;border:0;border-radius:7px;background:transparent;color:#fff;font:600 .85rem var(--sans)}
+.ios-seg button{height:40px;border:0;border-radius:7px;background:transparent;color:#fff;font:600 .85rem var(--sans);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.ios-seg button svg{flex:none;opacity:.9}
 .ios-seg button[aria-selected="true"]{background:#636366}
 .ios-pane{margin-top:12px;background:var(--raise);border-radius:12px;overflow:hidden}
 .ios-pane[hidden]{display:none}
@@ -14678,12 +15314,24 @@ section.flags h3{font:700 .8rem var(--sans)!important;letter-spacing:.04em;text-
  #detail.ios-card > .ios-seg{margin-top:18px}
 }
 @media (hover:hover){.ios-row:hover{background:var(--raise2)}.acc-h:hover{background:rgba(255,255,255,.03)}}
+.pane-head{display:flex;align-items:center;gap:14px;padding:16px;border-bottom:2px solid var(--pc)}
+.pane-head .pane-ic{width:42px;height:42px;border-radius:12px;background:var(--pc);color:#000;display:flex;align-items:center;justify-content:center;flex:none}
+.pane-head b{display:block;font:800 1.35rem/1.15 var(--display);color:var(--pc);letter-spacing:-.01em}
+.pane-head small{display:block;margin-top:3px;color:#D1D1D6;font-size:.88rem;line-height:1.35}
+.ios-seg button[aria-selected="true"]{background:var(--pc)!important;color:var(--pt)!important}
+.ios-seg button{font-weight:700!important}
+.acc-h{font-weight:650!important;font-size:1.12rem!important;min-height:56px!important}
+.acc-h .acc-dot{width:10px!important;height:10px!important;border-radius:5px!important;background:var(--pc)!important}
+.acc-h[aria-expanded="true"]{color:var(--pc)}
+.ios-pane > .pane-head + *{border-top:0!important}
+#home.job-active #ios-sys,#home.job-active .mine-sec,#home.job-active #tabs,#home.job-active .search-wrap{display:none!important}
+.list .item{display:none}
 @media (prefers-reduced-motion: reduce){.acc-h svg{transition:none}}
 </style>`);
 function iosTabOf(id){
   if (!id || id.startsWith("sys-") || CARDS.find(c => c.id === id)) return 0;
   if (id === "study") return 2;
-  if (id === "tools-tab" || id === "handover-tool" || id === "tor" || id === "wells" || id === "abdo-map" || id === "mat-tool" || id === "mat-dest" || (typeof TOOLS !== "undefined" && TOOLS[id])) return 3;
+  if (id === "tools-tab" || id === "job" || id === "toolkit" || id === "handover-tool" || id === "tor" || id === "wells" || id === "abdo-map" || id === "mat-tool" || id === "mat-dest" || (typeof TOOLS !== "undefined" && TOOLS[id])) return 3;
   return 1;
 }
 function iosTabbar(){
@@ -14704,8 +15352,15 @@ function iosAbbr(t, i){ const w = t.replace(/[^A-Za-z ]/g, "").split(" ").filter
 function iosRenderSystems(){
   const box = document.getElementById("ios-sys"); if (!box) return;
   const searching = !!q.value.trim();
-  box.hidden = searching; list.hidden = !searching;
-  if (searching) return;
+  list.hidden = true;
+  if (searching){
+    const rh = document.getElementById("results-h"); const head = rh ? rh.textContent : ""; if (rh) rh.hidden = true;
+    const items = [...list.querySelectorAll("a.item")];
+    box.hidden = !items.length;
+    box.innerHTML = items.length ? `<h2 class="ios-h" style="text-transform:none;letter-spacing:0;font-size:.9rem">${iosEsc(head)}</h2><div class="ios-group job-grid">${items.map(a => iosRow(a.getAttribute("href").slice(1), a.querySelector("b").textContent, (a.querySelector("span") || {}).textContent || "", "", a.querySelector("i") ? `<span class="ios-badge">${a.querySelector("i").textContent}</span>` : "")).join("")}</div>` : "";
+    return;
+  }
+  box.hidden = false;
   const pool = CARDS.filter(c => inCat(c, cat));
   const rows = GROUPS.map(g => { const n = g[3].filter(id => pool.find(c => c.id === id)).length; return n ? iosRow("sys-" + g[0], g[1], "", iosIc(g[0]), `<span class="ios-count">${n}</span>`) : ""; }).join("");
   box.innerHTML = `<h2 class="ios-h">Body systems${cat !== "all" ? " · " + CATS[cat] : ""}</h2><div class="ios-group">${rows}</div>`;
@@ -14716,7 +15371,7 @@ function iosRenderSys(key){
   const pool = CARDS.filter(c => inCat(c, cat));
   const cs = g[3].map(id => pool.find(c => c.id === id)).filter(Boolean);
   detail.removeAttribute("style");
-  detail.innerHTML = `<a class="back" href="#">Cards</a><div class="hero"><h2>${g[1]}</h2>${cat !== "all" ? `<p class="kicker" style="margin-top:6px">${CATS[cat]} only</p>` : ""}</div>
+  detail.innerHTML = `<a class="back" href="#">NICE Cards</a><div class="hero"><h2>${g[1]}</h2>${cat !== "all" ? `<p class="kicker" style="margin-top:6px">${CATS[cat]} only</p>` : ""}</div>
     <div class="ios-group ios-sysgrid" style="margin-top:16px">${cs.map(c => iosRow(c.id, c.name, c.refs.map(r => r[0]).join(" · "), "", catBadge(c) ? `<span class="ios-badge">${catBadge(c)}</span>` : "")).join("")}</div>`;
 }
 function iosRenderLearn(){
@@ -14742,7 +15397,7 @@ function iosRenderTools(){
   const note = document.querySelector(".wrap > .note"), foot = document.querySelector(".wrap > footer");
   detail.removeAttribute("style");
   detail.innerHTML = `<div class="ios-top"><h1>Tools</h1></div>
-    <div class="ios-cols"><div class="ios-sec"><h2 class="ios-h">On the job</h2><div class="ios-group">${rows.map(([h, t, s], i) => iosRow(h, t, s, iosAbbr(t, i + 2))).join("")}${iosRow("oe", "Examination checklists", "Tick-box O/E for every system", iosAbbr("Exam checklist", 1))}</div></div>
+    <div class="ios-cols"><div class="ios-sec"><h2 class="ios-h">On the job</h2><div class="ios-group">${iosRow("job", "Job lookup", "Type the job, get the protocols", `<span class="ios-ic" style="background:#0A84FF">JL</span>`)}${iosRow("toolkit", "Tools and scores", "PINCH ME, 4AT, NEWS2, Wells, GCS and more", `<span class="ios-ic" style="background:#BF5AF2">TS</span>`)}${rows.map(([h, t, s], i) => iosRow(h, t, s, iosAbbr(t, i + 2))).join("")}${iosRow("oe", "Examination checklists", "Tick-box O/E for every system", iosAbbr("Exam checklist", 1))}</div></div>
     <div class="ios-sec"><h2 class="ios-h">Quick reference</h2><div class="ios-group">${iosRow("nums", "Key numbers", "Thresholds and normal values", iosAbbr("Key numbers", 3))}${iosRow("gtk", "Good to know", "Signs, triads and laws", iosAbbr("Good to", 4))}</div></div>
     <div class="ios-sec"><h2 class="ios-h">Starred cards</h2><div class="ios-group">${favs.length ? favs.map(c => iosRow(c.id, c.name, "", "")).join("") : `<p style="margin:0;padding:14px 16px;color:var(--muted)">Tap the star on any card to keep it here.</p>`}</div></div>
     <div class="ios-sec"><h2 class="ios-h">About</h2><div class="ios-group" style="padding:14px 16px;color:var(--muted);font-size:.9rem;line-height:1.5">${note ? note.innerHTML : ""}<p style="margin:10px 0 0">${foot ? foot.innerHTML : ""}</p></div></div></div>`;
@@ -14750,17 +15405,26 @@ function iosRenderTools(){
 function iosCardPanes(c){
   const flags = detail.querySelector("#s-flags"); if (!flags || detail.querySelector(".ios-seg")) return;
   detail.classList.add("ios-card");
-  const P = [["On scene", ["#s-scene", "#s-ddx", "#s-adv", "#s-ho", ".pfnote"]], ["Hospital", ["#s-hosp", "#s-hb", "#s-inv", "#s-htx", "#s-tx"]], ["Learn", ["#s-patho", ".learn-box", ".cardlinks", ".srcline"]]];
+  const P = [["On scene", ["#s-scene", "#s-tools", "#s-ddx", "#s-adv", "#s-ho", ".pfnote"]], ["Hospital", ["#s-hosp", "#s-hb", "#s-inv", "#s-htx", "#s-tx"]], ["Learn", ["#s-patho", ".learn-box", ".cardlinks", ".srcline"]]];
+  const PM = [
+    ["#30D158", "#062A12", "#000", "What to do on scene", "Assessment, differentials, advice if leaving at home, and handover", '<path d="M7 18v-5a5 5 0 0 1 10 0v5"/><rect x="5" y="18" width="14" height="3.5" rx="1"/><path d="M12 2v2.2M4.6 5.1l1.5 1.5M19.4 5.1l-1.5 1.5M2.5 11.5h2M19.5 11.5h2"/><path d="M10 13.5a2 2 0 0 1 2-2"/>'],
+    ["#0A84FF", "#061C33", "#fff", "What happens in hospital", "Bloods, investigations, and the treatment they'll give and why", '<path d="M3 21.5h18M5 21.5V7h14v14.5"/><path d="M12 9.5v5M9.5 12h5"/><path d="M10 21.5v-3h4v3"/>'],
+    ["#BF5AF2", "#25102E", "#fff", "Understand it", "Pathophysiology, examination, study and sources", '<path d="M2 7l10-4 10 4-10 4z"/><path d="M6 9v5c3 2 9 2 12 0V9"/>']
+  ];
   const DOT = ["#4CD964", "#0A84FF", "#BF5AF2", "#FF9F0A", "#FF453A", "#40C8E0"];
   const seg = document.createElement("div"); seg.className = "ios-seg"; seg.setAttribute("role", "tablist"); seg.setAttribute("aria-label", "Card sections");
-  seg.innerHTML = P.map(([n], i) => `<button type="button" role="tab" aria-selected="${i === IOS_PANE}" data-i="${i}">${n}</button>`).join("");
+  seg.innerHTML = P.map(([n], i) => `<button type="button" role="tab" aria-selected="${i === IOS_PANE}" data-i="${i}" style="--pc:${PM[i][0]};--pt:${PM[i][2]}"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${PM[i][5]}</svg>${n}</button>`).join("");
   let anchor = flags; anchor.after(seg); anchor = seg;
   const panes = P.map(([n, sels], pi) => {
     const pane = document.createElement("div"); pane.className = "ios-pane"; pane.setAttribute("role", "tabpanel"); pane.hidden = pi !== IOS_PANE;
+    const m = PM[pi]; const head = document.createElement("div"); head.className = "pane-head"; head.style.cssText = `--pc:${m[0]};background:${m[1]}`;
+    head.innerHTML = `<span class="pane-ic"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${m[5]}</svg></span><span><b>${n}</b><small>${m[4]}</small></span>`;
+    pane.appendChild(head); pane.style.setProperty("--pc", m[0]);
     let k = 0;
     sels.forEach(sel => { const el = detail.querySelector(sel); if (!el) return; pane.appendChild(el);
       if (el.matches("section.block")){
         const h = el.querySelector(":scope > h3"); if (!h) return;
+        if (h.textContent.trim().toLowerCase() === P[pi][0].toLowerCase()) h.textContent = "Key actions";
         const body = document.createElement("div"); body.className = "acc-b";
         [...el.childNodes].forEach(nd => { if (nd !== h) body.appendChild(nd); });
         const n = body.querySelectorAll(":scope > ul > li, :scope li").length;
@@ -14783,7 +15447,7 @@ function iosCardPanes(c){
   if (back){
     const g = GROUP_OF[c.id] ? GROUP_OF[c.id].g : null;
     if (IOS_LAST_SYS && g && g[0] === IOS_LAST_SYS){ back.setAttribute("href", "#sys-" + g[0]); back.textContent = g[1].split(",")[0]; }
-    else { back.setAttribute("href", "#"); back.textContent = "Cards"; }
+    else { back.setAttribute("href", "#"); back.textContent = "NICE Cards"; }
   }
 }
 renderCard = (function(prev){ return function(c){ prev(c); try { iosCardPanes(c); } catch (e) { console.error(e); } }; })(renderCard);
@@ -14791,6 +15455,7 @@ show = (function(prev){ return function(id){
   detail.classList.remove("ios-card");
   if (id === "learn-tab"){ iosRenderLearn(); home.hidden = true; detail.hidden = false; window.scrollTo(0,0); }
   else if (id === "tools-tab"){ iosRenderTools(); home.hidden = true; detail.hidden = false; window.scrollTo(0,0); }
+  else if (id === "job"){ renderJobPage(); home.hidden = true; detail.hidden = false; window.scrollTo(0,0); }
   else if (id.startsWith("sys-")){ iosRenderSys(id.slice(4)); home.hidden = true; detail.hidden = false; window.scrollTo(0,0); }
   else prev(id);
   if (!id) IOS_LAST_SYS = null;
@@ -14808,9 +15473,12 @@ renderList = (function(prev){ return function(){ prev(); try { iosRenderSystems(
 setTimeout(function iosInit(){
   const home = document.getElementById("home"); if (!home || document.getElementById("ios-sys")) return;
   const top = document.createElement("div"); top.className = "ios-top";
-  top.innerHTML = `<h1>Cards</h1>`;
+  top.innerHTML = `<h1>NICE Cards</h1>`;
   const fb = document.getElementById("fs-btn"); if (fb) top.appendChild(fb);
   home.prepend(top);
+  try { JOB_TEXT = localStorage.getItem("nc-job") || ""; } catch (e) {}
+  top.insertAdjacentHTML("afterend", jobBoxHtml("job-q") + `<div id="job-out"></div>`);
+  jobWire(document.getElementById("job-q"), document.getElementById("job-out"), on => home.classList.toggle("job-active", on));
   const tabs = document.getElementById("tabs"), sw = home.querySelector(".search-wrap");
   if (tabs && sw) sw.after(tabs);
   const mh = document.getElementById("h-mine"); if (mh) mh.textContent = "Starred and recent";
