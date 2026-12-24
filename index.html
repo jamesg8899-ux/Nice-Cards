@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Paramedic NICE Cards</title>
 <meta name="description" content="NICE guidance and LAS tools for paramedics, by complaint.">
-<meta name="theme-color" content="#10171C">
+<meta name="theme-color" content="#15121B">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -20,6 +20,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
 img{max-width:100%}[hidden]{display:none!important}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: "Night shift" — one deliberate dark look. No boxes: lists separated by hairlines, a short colour bar marks each complaint. */
 :root{
@@ -13313,6 +13315,731 @@ inv([["Bedside","12-lead ECG, monitoring","Arrhythmia, QT, Brugada, WPW"],["Imag
 })();
 
 
+/* ---------- v99: blood gases, metabolic, sepsis groups ---------- */
+const NC4 = (card, grp, extra, htx, hb, inv, patho, tools, cx) => {
+  addCard(card, grp, extra);
+  if (typeof HTX !== "undefined") HTX[card.id] = { t: htx, s: "" };
+  if (typeof HB2 !== "undefined") HB2[card.id] = hb;
+  if (typeof INV !== "undefined") INV[card.id] = inv;
+  PATHO.push(Object.assign({ cards: [card.id] }, patho));
+  NC3_TOOLS[card.id] = tools; NC3_CATCH[card.id] = cx;
+};
+const nc4inv = (I, W, E) => ({ I, W, X: [], E, U: [], R: [], G: [] });
+
+/* 1. Blood gases */
+NC4({ id:"blood-gas", cat:"em", name:"Blood gases (ABG and VBG)",
+ tags:"blood gas gases abg vbg arterial venous ph acidosis alkalosis acidotic lactate bicarbonate base excess pco2 po2 co2 retention type 2 respiratory failure anion gap potassium i-stat point of care",
+ refs:[["RCUK","ALS manual: blood gas analysis"],["BTS","Emergency oxygen guideline, 2017"],["JBDS","DKA in adults, 2023"],["NICE NG253","Sepsis 16+ (lactate)"]],
+ flags:["<strong>pH under 7.2</strong>: severe acidaemia. Look for the cause: shock, DKA, sepsis, toxins, kidney failure, cardiac arrest.","<strong>Rising PaCO₂ with acidosis</strong> (pH under 7.35, CO₂ over 6 kPa): ventilatory failure. Drowsy, flapping tremor, bounding pulse. May need NIV or ventilation.","<strong>Lactate over 4</strong>: severe hypoperfusion. Over 2 with infection: treat as high-risk sepsis.","<strong>Potassium 6.5 or more</strong>, or any rise with ECG changes: treat as time-critical.","A 'normal' pH doesn't mean a normal gas: two problems can cancel each other out (e.g. salicylate overdose)."],
+ scene:["You'll rarely run a gas on scene, but you'll see them at handover, in critical care and transfers, and in hospital records. Use the <strong>interpreter below</strong> or the 5 steps.","<strong>Step 1: the patient.</strong> What do you expect? Vomiting, DKA, COPD, sepsis, overdose, anxiety?","<strong>Step 2: pH.</strong> Under 7.35 acidaemia; over 7.45 alkalaemia.","<strong>Step 3: CO₂.</strong> Does PaCO₂ explain the pH? High CO₂ with low pH = respiratory acidosis. Low CO₂ with high pH = respiratory alkalosis.","<strong>Step 4: HCO₃⁻ or base excess.</strong> Low HCO₃⁻ with low pH = metabolic acidosis. High HCO₃⁻ with high pH = metabolic alkalosis.","<strong>Step 5: compensation and extras.</strong> Is the other system compensating (it never overcorrects)? Then anion gap, lactate, glucose, potassium, and oxygen against the FiO₂.","<strong>VBG vs ABG:</strong> venous pH is about 0.03 lower and venous CO₂ about 0.8 kPa higher. A VBG is fine for pH, HCO₃⁻, lactate, K⁺ and glucose; a normal venous CO₂ rules out high arterial CO₂. Venous PO₂ tells you nothing about oxygenation.","<strong>PaO₂ against oxygen:</strong> rough rule, PaO₂ in kPa should be about FiO₂% minus 10 (e.g. 40% oxygen → about 30 kPa). Much lower means a gas-exchange problem.","Waveform capnography on scene (ETCO₂) tracks CO₂ trends, but in shock or PE it reads well below the arterial value."],
+ hosp:["ABG for oxygenation and CO₂ (COPD, type 2 failure, NIV decisions); VBG for most other things.","Anion gap = Na⁺ − (Cl⁻ + HCO₃⁻). Normal about 8–12. Raised: lactate, ketones (DKA, alcohol, starvation), kidney failure, toxins (methanol, ethylene glycol, salicylate, metformin).","Normal-gap acidosis: diarrhoea, ileostomy losses, large volumes of 0.9% saline, renal tubular acidosis.","Metabolic alkalosis: vomiting, NG losses, diuretics, low potassium.","Repeat gases to track response: lactate clearance in sepsis, pH and ketones in DKA, CO₂ on NIV."],
+ handover:["Gas type (arterial or venous) and oxygen at the time","pH, PaCO₂, HCO₃⁻ or BE","Lactate, K⁺, glucose","Your reading: e.g. 'metabolic acidosis with resp compensation'"]
+}, "endo", {
+ advice:{ note:"Blood gases are taken and acted on in hospital or by critical care teams.", e:["Drowsy with breathing problems","Deep fast breathing, vomiting, very unwell"], u:[], g:[], x:[], r:[] },
+ treat:["Treat the cause, not the number: fluids and antibiotics in sepsis, fluids and insulin in DKA, NIV for hypercapnic failure, dialysis for kidney failure.","Bicarbonate only in specific cases (e.g. TCA overdose, some severe acidosis with kidney failure)."],
+ diff:[["Diabetic ketoacidosis","High glucose, ketones, metabolic acidosis","dka"],["Sepsis","Raised lactate, infection","sepsis"],["COPD exacerbation","High CO₂, raised HCO₃⁻ if chronic","copd"],["Overdose and poisoning","Salicylate, toxic alcohols, metformin","overdose"],["Acute kidney injury","Metabolic acidosis, high potassium","aki"],["High potassium","K⁺ 6.5 or more, ECG changes","hyperkalaemia"]]
+},
+[["Treat the cause","Sepsis bundle, DKA protocol, NIV, dialysis","The gas is a marker, not the disease"],["NIV","For respiratory acidosis in COPD (pH under 7.35, CO₂ over 6.5 kPa) despite treatment","Off-loads breathing and clears CO₂"],["Bicarbonate","Selected cases only","Can worsen intracellular acidosis and lower potassium"]],
+{ a:[["pH","Acid–base state","7.35–7.45"],["PaCO₂","Breathing (respiratory) part","4.7–6.0 kPa"],["HCO₃⁻ / BE","Metabolic part","22–26 mmol/L; BE −2 to +2"],["Lactate","Tissue perfusion","Under 2; over 4 severe"]], i:[["Potassium","Rapid result from the gas analyser","3.5–5.0"],["Glucose and ketones","DKA, HHS",""],["Anion gap","Type of metabolic acidosis","8–12"]], n:[] },
+nc4inv([["Bedside","Arterial or venous blood gas","Acid–base, lactate, K⁺, glucose"],["Bedside","Capillary ketones","DKA"],["Bloods","U&E, osmolality, salicylate, paracetamol, toxic alcohols if unexplained gap","Cause of acidosis"]], ["Depends on the cause"], ["Treat the cause"]),
+{ id:"blood-gas-p", sys:"Metabolic", name:"Acid–base balance and blood gases",
+ sum:"The body keeps blood pH between 7.35 and 7.45 using the lungs (blowing off CO₂) and the kidneys (keeping or losing bicarbonate); a blood gas shows which system has gone wrong.",
+ what:["CO₂ dissolves in blood as carbonic acid, so breathing controls acid fast (minutes).","Bicarbonate is the main buffer; the kidneys adjust it slowly (hours to days).","When one system fails, the other compensates: the lungs blow off CO₂ in metabolic acidosis (Kussmaul breathing); the kidneys hold bicarbonate in chronic CO₂ retention.","Compensation brings pH towards normal but never past it.","Acid from poor perfusion (lactate), ketones or toxins uses up bicarbonate and raises the anion gap."],
+ signs:[["Deep, sighing breathing","Respiratory compensation for metabolic acidosis."],["Drowsy, flapping tremor, warm peripheries","CO₂ retention."],["Tingling lips and fingers, carpopedal spasm","Respiratory alkalosis from over-breathing."],["Arrhythmias","Acidosis and potassium shifts."]],
+ scene:["Deep fast breathing with a clear chest: think metabolic acidosis (DKA, sepsis, toxins, kidney failure).","Don't label over-breathing as anxiety until you've excluded DKA, PE, sepsis and salicylate poisoning."],
+ risk:["Shock and sepsis","Diabetes (DKA)","COPD and neuromuscular weakness","Kidney failure","Overdose"],
+ comp:["Arrhythmia and cardiac arrest","Reduced response to adrenaline and inotropes in severe acidosis","Hyperkalaemia"] },
+["news2","dka","sepsis"],
+[["Normal pH, abnormal gas","A mixed picture can cancel out: salicylate (resp alkalosis plus metabolic acidosis) or COPD plus vomiting."],["'Anxiety' over-breathing","Kussmaul breathing in DKA or sepsis looks like panic. Check glucose and ketones."],["Venous PO₂","A low venous PO₂ is normal. Don't treat it; use SpO₂ or an arterial sample."]]);
+
+/* 2. DKA and HHS */
+NC4({ id:"dka", cat:"em", name:"DKA and HHS (high sugar emergencies)",
+ tags:"dka diabetic ketoacidosis hhs hyperosmolar hyperglycaemic state high sugar high blood sugar hyperglycaemia ketones kussmaul pear drops type 1 type 2 insulin pump sglt2 flozin euglycaemic vomiting diabetic",
+ refs:[["JBDS","Management of DKA in adults, 2023"],["JBDS","Management of HHS in adults, 2022"],["BSPED","DKA in children and young people, 2021"],["JRCALC","Hyperglycaemia"]],
+ flags:["<strong>DKA</strong>: ketones 3 mmol/L or more (or urine ++), with acidosis, and glucose over 11 or known diabetes. Vomiting, abdominal pain, deep fast breathing, pear-drop breath, drowsiness.","<strong>Euglycaemic DKA</strong>: glucose can be normal on SGLT2 inhibitors (dapagliflozin, empagliflozin, canagliflozin), in pregnancy or after fasting. Check ketones if unwell.","<strong>HHS</strong>: usually older type 2s; glucose often over 30, very dehydrated, confused, little or no ketones. High risk of clots and death.","Children: new diabetes often presents as DKA. Cerebral oedema risk: headache, falling GCS, slow pulse, rising BP.","Insulin pump users can go into DKA within hours if the pump fails."],
+ scene:["ABCDE; glucose and capillary ketones if you carry a meter. Record both on the ePCR.","Look for the trigger: infection, missed insulin, new diabetes, MI, pancreatitis, alcohol, pump failure, SGLT2 inhibitors, steroids.","12-lead ECG: look for signs of high or low potassium and for MI.","Fluids: follow JRCALC hyperglycaemia guidance for adults; don't delay conveyance. In children, give fluid boluses only if shocked (10 ml/kg) because of cerebral oedema risk.","Pre-alert if GCS reduced, shocked, Kussmaul breathing or very high glucose.","HHS: elderly, confused and very dry: think clots (stroke, MI, VTE) and give fluids carefully."],
+ hosp:["DKA (JBDS): fixed-rate insulin 0.1 unit/kg/hour, 0.9% saline (1 L over the first hour if SBP over 90), potassium added once K⁺ under 5.5, glucose 10% added when glucose under 14. Continue background long-acting insulin.","Targets: ketones fall 0.5 mmol/L/hour, HCO₃⁻ rises 3 mmol/L/hour, glucose falls 3 mmol/L/hour.","HHS: fluid first, slowly correct osmolality and sodium; insulin only if ketones over 1 or glucose stops falling; LMWH prophylaxis.","Children: BSPED protocol with deficit fluid over 48 hours and insulin started 1–2 hours after fluids."],
+ handover:["Glucose and ketones with times","Insulin regime, last dose, pump","SGLT2 inhibitor?","Fluids given and response","GCS and ECG"]
+}, "endo", {
+ advice:{ note:"Suspected DKA or HHS needs hospital.", e:["Vomiting and can't keep fluids down with high sugar or ketones","Deep fast breathing, drowsiness or confusion"], u:["Ketones 1.5–2.9 with sugar high: follow sick-day rules and contact the diabetes team"], g:[], x:[], r:[] },
+ treat:["Fixed-rate insulin, IV fluids, potassium replacement, glucose added as sugar falls.","Treat the trigger; restart usual insulin and stop the drip once ketones under 0.6 and eating."],
+ diff:[["Sepsis","Infection with lactic acidosis","sepsis"],["Hypoglycaemia","Low glucose, sweaty","hypo"],["Acute pancreatitis","Can trigger DKA; amylase raised in both","pancreatitis"],["Alcohol-related ketoacidosis","Recent binge, low or normal glucose","alcohol"],["Overdose and poisoning","Salicylate or toxic alcohol","overdose"],["Gastroenteritis","Vomiting, diarrhoea; check ketones in diabetics","adult-dv"]]
+},
+[["Fixed-rate insulin","0.1 unit/kg/hour IV","Switches off ketone production"],["IV fluids","0.9% saline, then with glucose and potassium","Restores volume and kidney flow"],["Potassium","Added to fluids once K⁺ under 5.5","Insulin drives potassium into cells"]],
+{ a:[["Capillary ketones","Diagnosis and tracking","3 or more = DKA"],["VBG","pH, HCO₃⁻, K⁺","pH under 7.3 or HCO₃⁻ under 15"],["Glucose","Severity, HHS","Over 30 in HHS"]], i:[["Osmolality","HHS","320 mOsm/kg or more"],["U&E","AKI, sodium","Correct sodium for glucose"],["Cultures, ECG, troponin","Trigger",""]], n:[] },
+nc4inv([["Bedside","Glucose, ketones, VBG, ECG","Diagnosis and potassium"],["Bloods","U&E, osmolality, FBC, cultures","Severity and trigger"]], ["Admission; HDU if severe"], ["Diabetes team review; education to prevent repeats"]),
+{ id:"dka-p", sys:"Endocrine", name:"Diabetic ketoacidosis and HHS",
+ sum:"Without enough insulin, cells starve, the liver pours out sugar and burns fat into acidic ketones; the high sugar drags water out through the kidneys.",
+ what:["Insulin lets cells take up glucose and stops fat breakdown.","With no insulin, fat is broken down into ketones, which are acids: metabolic acidosis.","Glucose spills into the urine and drags water and salts with it: severe dehydration.","Acidosis moves potassium out of cells, so blood K⁺ looks normal or high while total body potassium is low.","In HHS there's just enough insulin to stop ketones, but sugar and osmolality climb very high over days."],
+ signs:[["Kussmaul breathing","Blowing off CO₂ to correct acidosis."],["Pear-drop breath","Acetone."],["Abdominal pain and vomiting","Ketones and acidosis."],["Polyuria, thirst, dry","Osmotic diuresis."],["Confusion","Hyperosmolality and acidosis."]],
+ scene:["Check ketones in any unwell diabetic, especially with vomiting, even if the sugar isn't very high.","Insulin is a time-critical drug: never tell someone to stop basal insulin because they're not eating."],
+ risk:["Type 1 diabetes, new diagnosis","Missed insulin, pump failure","Infection, MI","SGLT2 inhibitors","Older type 2s with infection (HHS)"],
+ comp:["Hypokalaemia during treatment","Cerebral oedema (children)","VTE (HHS)","AKI"] },
+["dka","hypo","news2"],
+[["Normal sugar DKA","SGLT2 inhibitors cause euglycaemic DKA. Ask about 'flozins' and check ketones."],["Abdominal pain","DKA causes abdominal pain; it may also be the trigger (pancreatitis, appendicitis). Don't call it a 'surgical abdomen' or 'just DKA' too early."],["Vomiting 'bug' in a type 1","Vomiting is DKA until ketones prove otherwise."]]);
+
+/* 3. Hyperkalaemia */
+NC4({ id:"hyperkalaemia", cat:"em", name:"High potassium (hyperkalaemia)",
+ tags:"hyperkalaemia high potassium raised potassium k+ peaked t waves broad qrs sine wave missed dialysis renal failure aki ace inhibitor spironolactone crush rhabdo weakness bradycardia",
+ refs:[["UKKA","Treatment of acute hyperkalaemia in adults, 2023"],["RCUK","ALS: special circumstances (hyper/hypokalaemia)"],["JRCALC","Cardiac arrest in special circumstances"]],
+ flags:["<strong>Mild</strong> 5.5–5.9, <strong>moderate</strong> 6.0–6.4, <strong>severe</strong> 6.5 or more (UK Kidney Association).","ECG changes (any level): tall peaked T waves, flat or absent P waves, long PR, broad QRS, sine wave, slow rhythms, VF or asystole.","Missed dialysis, AKI, crush injury or long lie, ACE inhibitors/ARBs with spironolactone or trimethoprim, DKA.","Muscle weakness or paralysis, palpitations, slow pulse.","The ECG can be normal even with dangerously high potassium."],
+ scene:["12-lead ECG and continuous monitoring. Look for peaked T, broad QRS, bradycardia.","Ask: kidney disease, last dialysis, recent blood results (GP or renal unit may have called them), medicines.","Convey with pre-alert if ECG changes, weakness or K⁺ 6.5 or more. Defib pads on if broad QRS or bradycardic.","Prehospital drug treatment depends on your service: JRCALC doesn't include a specific hyperkalaemia treatment for paramedics. Follow local guidance or clinical advice.","Cardiac arrest (RCUK): treat reversible cause H; hospital teams give calcium chloride 10% 10 ml IV, insulin–glucose, and consider dialysis or ECPR."],
+ hosp:["Protect the heart: calcium gluconate 10% 30 ml or calcium chloride 10% 10 ml IV if ECG changes (lasts 30–60 min).","Shift potassium into cells: insulin 10 units with 25 g glucose IV; salbutamol 10–20 mg nebulised as an add-on. Monitor for hypoglycaemia for 12 hours.","Remove potassium: sodium zirconium cyclosilicate or patiromer, treat the cause, dialysis if severe or refractory.","Repeat K⁺ at 1, 2, 4, 6 and 24 hours."],
+ handover:["K⁺ value and time if known","ECG changes","Kidney history, dialysis day","Medicines"]
+}, "endo", {
+ advice:{ note:"A high potassium result from the GP or lab needs same-day assessment; 6.5 or more, or ECG changes, needs ED.", e:["Weakness, palpitations or slow pulse with a high potassium","Missed dialysis and feeling unwell"], u:["Potassium 6.0–6.4 with no symptoms: urgent repeat and review the same day"], g:[], x:[], r:[] },
+ treat:["Calcium to stabilise the heart, insulin–glucose and salbutamol to shift potassium, binders and dialysis to remove it.","Stop the cause: ACE inhibitors, ARBs, spironolactone, NSAIDs, trimethoprim, potassium supplements."],
+ diff:[["Acute kidney injury","Rising creatinine, low urine output","aki"],["Kidney disease and dialysis","Missed session","kidney"],["Rhabdomyolysis","Long lie, crush, dark urine","rhabdo"],["DKA","Acidosis moves K⁺ out of cells","dka"],["Bradycardia","Slow rhythms from any cause","bradycardia"],["Adrenal insufficiency","Low sodium, high potassium, shock","adrenal"]]
+},
+[["Calcium","Gluconate 10% 30 ml or chloride 10% 10 ml IV","Stabilises heart muscle membranes; doesn't lower K⁺"],["Insulin and glucose","10 units soluble insulin with 25 g glucose","Drives K⁺ into cells within 15–30 min"],["Salbutamol","10–20 mg nebulised","Adds to insulin's effect"],["Binders and dialysis","SZC, patiromer; haemodialysis","Removes potassium from the body"]],
+{ a:[["Potassium","Severity","5.5–5.9 mild; 6.0–6.4 moderate; 6.5+ severe"],["VBG","Fast K⁺, acidosis",""],["U&E","Kidney function",""]], i:[["Glucose","Monitor after insulin","Hypoglycaemia risk"],["CK","Rhabdomyolysis",""]], n:[["Haemolysed sample","Falsely high K⁺","Repeat if no ECG changes and no cause"]] },
+nc4inv([["Bedside","12-lead ECG, monitoring","Cardiac toxicity"],["Bloods","VBG potassium, U&E, CK, glucose","Severity and cause"]], ["Admission if severe or ECG changes"], ["Medicine review; renal follow-up"]),
+{ id:"hyperkalaemia-p", sys:"Renal", name:"Hyperkalaemia",
+ sum:"Too much potassium outside cells makes heart muscle less able to recharge, so conduction slows and the heart can stop.",
+ what:["Potassium is mostly inside cells; the kidneys remove the excess.","High blood K⁺ raises the resting membrane potential, so cells depolarise but can't fire properly.","Conduction slows: peaked T, flat P, broad QRS, then sine wave, VF or asystole.","Causes: can't excrete (AKI, CKD, ACE inhibitors, spironolactone), shift out of cells (acidosis, low insulin), released from damaged cells (crush, rhabdo, burns)."],
+ signs:[["Weakness, paralysis","Muscle membranes can't fire."],["Palpitations, slow pulse","Conduction slowing."],["Peaked T waves","Early repolarisation change."]],
+ scene:["Think potassium in every dialysis patient, crush injury, long lie and unexplained bradycardia.","Treat as time-critical: arrest can come without warning."],
+ risk:["CKD and dialysis","AKI","ACE inhibitors, ARBs, spironolactone, trimethoprim","DKA","Crush, rhabdo, burns"],
+ comp:["Bradycardia, heart block","VF, asystole","Death"] },
+["kdigo"],
+[["Normal ECG, high K⁺","A normal ECG doesn't rule out severe hyperkalaemia."],["Weak legs in a dialysis patient","Can be potassium, not a stroke or Guillain–Barré."],["Released crush","Releasing a crush can flood the circulation with potassium: monitor the ECG."]]);
+
+/* 4. Hypokalaemia */
+NC4({ id:"hypokalaemia", cat:"ill", name:"Low potassium (hypokalaemia)",
+ tags:"hypokalaemia low potassium k+ diuretics vomiting diarrhoea u waves weakness cramps refeeding laxatives anorexia",
+ refs:[["RCUK","ALS: electrolyte abnormalities"],["CKS","Hypokalaemia"]],
+ flags:["<strong>Severe</strong>: under 2.5 mmol/L, or any low level with ECG changes or arrhythmias.","ECG: flat T waves, U waves, ST depression, long QT; risk of VT, torsades and VF (especially on digoxin).","Muscle weakness, cramps, constipation, palpitations.","Causes: vomiting, diarrhoea, diuretics, laxatives, insulin, salbutamol, refeeding, low magnesium."],
+ scene:["12-lead ECG; monitor if weak or palpitations.","Ask about vomiting, diarrhoea, diuretics, eating disorder, alcohol, recent blood results.","Convey if severe, ECG changes, arrhythmia, on digoxin, or unable to keep oral potassium down."],
+ hosp:["Oral replacement if mild (3.0–3.4) and able to swallow.","IV potassium if severe or symptomatic: no faster than 10 mmol/hour via peripheral line (up to 20 mmol/hour on a monitor), in a premixed bag.","Check and replace magnesium: potassium won't correct otherwise."],
+ handover:["Cause (vomiting, diuretics)","ECG findings","Digoxin?","Recent K⁺"]
+}, "endo", {
+ advice:{ note:"Mild low potassium without symptoms can be managed by the GP.", e:["Palpitations, fainting or very weak with a low potassium"], u:["Low potassium on a blood test with ongoing vomiting or diarrhoea"], g:["Mild low potassium on a routine test, feels well"], x:[], r:[] },
+ treat:["Oral or IV potassium replacement; replace magnesium; treat the cause."],
+ diff:[["Diarrhoea and vomiting (adult)","Fluid and potassium loss","adult-dv"],["Palpitations","Arrhythmias from low K⁺","palpitations"],["Eating disorders","Purging, refeeding","eating"]]
+},
+[["Potassium replacement","Oral (e.g. Sando-K) or IV premixed bags","Restores potassium; IV must be slow"],["Magnesium","Oral or IV","Needed for potassium to correct"]],
+{ a:[["Potassium","Severity","Under 2.5 severe"],["Magnesium","Often low too",""]], i:[["U&E","Kidney losses",""],["ECG","Arrhythmia risk",""]], n:[] },
+nc4inv([["Bedside","ECG","U waves, long QT"],["Bloods","K⁺, Mg²⁺, U&E","Severity"]], ["Replacement and cause"], ["Repeat bloods"]),
+{ id:"hypokalaemia-p", sys:"Renal", name:"Hypokalaemia",
+ sum:"Too little potassium makes heart and muscle cells unstable: muscles weaken and the heart becomes prone to dangerous rhythms.",
+ what:["Low extracellular potassium hyperpolarises cells and slows repolarisation.","The heart repolarises unevenly: U waves, long QT, ectopics, torsades.","Losses are usually through the gut (vomiting, diarrhoea) or kidneys (diuretics)."],
+ signs:[["Weakness, cramps","Muscle cell dysfunction."],["Constipation, ileus","Gut smooth muscle."],["Palpitations","Arrhythmias."]],
+ scene:["Think of it in eating disorders, diuretic users and prolonged D&V."],
+ risk:["Diuretics","Vomiting, diarrhoea, laxatives","Eating disorders, alcohol","Insulin and salbutamol treatment"],
+ comp:["Arrhythmias, torsades","Paralysis","Digoxin toxicity"] },
+[],
+[["Digoxin plus low K⁺","Low potassium makes digoxin toxicity much more likely."],["Can't fix the potassium","Low magnesium stops potassium correcting."]]);
+
+/* 5. Neutropenic sepsis */
+NC4({ id:"neutropenic-sepsis", cat:"em", name:"Neutropenic sepsis (chemotherapy)",
+ tags:"neutropenic sepsis neutropenia chemotherapy chemo cancer fever oncology immunosuppressed acute oncology picc line low white cells methotrexate immunotherapy",
+ refs:[["NICE CG151","Neutropenic sepsis, 2012"],["NICE NG253","Sepsis 16+, 2025"],["UKONS","Oncology/haematology 24-hour triage tool"]],
+ flags:["<strong>Anyone who has had anticancer treatment in the last 30 days</strong> (or immunosuppressants) and is unwell: suspect neutropenic sepsis, even without a fever.","Temperature 38°C or more, or feeling unwell, shivery or 'flu-like'.","They may look well and have a normal NEWS2: they can deteriorate very fast.","Paracetamol or steroids can hide a fever."],
+ scene:["Treat as a medical emergency: NEWS2, full obs, look for a source (chest, urine, line, mouth, skin, perianal).","Call or ask the patient to call their <strong>acute oncology/chemotherapy 24-hour helpline</strong>: they often want direct admission.","Don't take a rectal temperature or do rectal exams.","Sepsis care per JRCALC: oxygen to target, fluids if hypotensive or poor perfusion.","Convey: antibiotics are needed within 1 hour of arrival."],
+ hosp:["Empirical IV piperacillin-tazobactam within 1 hour (NICE CG151), without waiting for the neutrophil count.","Neutropenic sepsis: neutrophils 0.5 × 10⁹/L or lower plus fever 38°C or more, or signs of sepsis.","Bloods: FBC, U&E, LFTs, CRP, lactate, cultures from the line and peripherally.","Some low-risk patients (MASCC score) may switch to oral antibiotics."],
+ handover:["Cancer type, chemo regime, date of last cycle","Line (PICC, port)","Temperature, NEWS2","Oncology helpline advice"]
+}, "infect", {
+ advice:{ note:"Chemotherapy patients who are unwell need same-day hospital assessment, usually via their acute oncology team.", e:["Temperature 38°C or more, shivering, or feeling unwell after chemo"], u:[], g:[], x:[], r:[] },
+ treat:["IV piperacillin-tazobactam within 1 hour; add others for line infection or shock.","G-CSF in selected patients; review chemo dose."],
+ diff:[["Sepsis","Infection in non-neutropenic patients","sepsis"],["Line infection","Red, tender PICC or port","lines"],["Cough / chest infection","Cough, crackles","cough"],["Cancer: unwell or on treatment","Other cancer emergencies","cancer"]]
+},
+[["Piperacillin-tazobactam","IV within 1 hour","Covers Gram-negatives including Pseudomonas"],["G-CSF","Selected patients","Speeds neutrophil recovery"]],
+{ a:[["FBC (neutrophils)","Degree of neutropenia","0.5 or lower = neutropenic"],["Blood cultures","Line and peripheral",""],["Lactate","Severity",""]], i:[["CRP","Trend",""],["U&E, LFTs","Organ function",""]], n:[] },
+nc4inv([["Bloods","FBC, cultures, lactate, U&E, LFTs, CRP","Confirm neutropenia, severity"],["Imaging","Chest X-ray","Source"]], ["Admission under oncology or haematology"], ["Chemo review"]),
+{ id:"neutropenic-sepsis-p", sys:"Infection", name:"Neutropenic sepsis",
+ sum:"Chemotherapy kills fast-dividing cells, including the bone marrow cells that make neutrophils; without neutrophils, bacteria spread unchecked and the usual signs of infection are muted.",
+ what:["Neutrophils are the first-line defence against bacteria.","The count usually drops lowest 7–14 days after chemo.","Without neutrophils there's little pus, redness or swelling: infection can be silent until shock.","Gut and skin bacteria (and line bacteria) cross into the blood."],
+ signs:[["Fever or feeling 'flu-like'","Cytokine response."],["Rigors after flushing a line","Line infection."],["Few local signs","No neutrophils to make inflammation."]],
+ scene:["Any chemo patient who feels unwell is neutropenic sepsis until proven otherwise.","NEWS2 underestimates risk in these patients."],
+ risk:["Chemotherapy in the last 30 days","Haematological cancers","Central lines","Steroids, immunosuppressants"],
+ comp:["Septic shock","Death (mortality falls with antibiotics within 1 hour)"] },
+["sepsis","news2"],
+[["Normal NEWS2","They can look well and still be neutropenic and septic."],["No fever","Paracetamol, steroids or old age can mask fever."],["'Just a cold' after chemo","Flu-like symptoms after chemo are neutropenic sepsis until proven otherwise."]]);
+
+/* 6. Necrotising fasciitis */
+NC4({ id:"nec-fasc", cat:"em", name:"Necrotising fasciitis",
+ tags:"necrotising fasciitis flesh eating flesh-eating bacteria group a strep pain out of proportion cellulitis spreading crepitus gas gangrene skin infection injecting iv drug",
+ refs:[["NICE NG253","Sepsis 16+, 2025"],["UKHSA","Invasive group A streptococcal infection guidance"]],
+ flags:["<strong>Pain out of proportion</strong> to what you can see: the skin may look almost normal early on.","Rapid spread over hours; tense swelling beyond the redness; dusky, purple or grey skin; blisters; crepitus; numb skin.","Signs of sepsis or shock, often with confusion.","Diabetes, injecting drug use, recent surgery, chickenpox in children, immunosuppression."],
+ scene:["Mark the edge of the redness and the time: it helps hospital see the spread.","Sepsis care per JRCALC; analgesia (often needs strong pain relief).","Pre-alert as time-critical sepsis: it needs surgery, not just antibiotics.","Mention suspected necrotising fasciitis in the pre-alert so surgeons are called early."],
+ hosp:["Urgent surgical debridement: the main treatment. Delay increases death.","Broad-spectrum IV antibiotics plus clindamycin (switches off toxin production).","Imaging shouldn't delay surgery. LRINEC score helps but can't rule it out.","IVIG may be used for group A strep toxic shock."],
+ handover:["Time of onset and spread (marked edge)","Pain score vs appearance","Sepsis obs","Risk factors"]
+}, "infect", {
+ advice:{ note:"Suspected necrotising fasciitis is a surgical emergency.", e:["Severe pain with spreading redness, or skin turning purple or black"], u:[], g:[], x:[], r:[] },
+ treat:["Surgical debridement, repeated as needed.","IV antibiotics including clindamycin; supportive critical care."],
+ diff:[["Cellulitis","Pain matches the skin, slower spread","cellulitis"],["Sepsis","Systemic infection","sepsis"],["Toxic shock syndrome","Rash, shock, tampon or wound","tss"],["DVT","Swollen calf, no skin changes","dvt"],["Fournier's gangrene","Necrotising infection of the genitals or perineum","fournier"]]
+},
+[["Surgery","Debridement within hours","Removes dead tissue antibiotics can't reach"],["Antibiotics","Broad-spectrum plus clindamycin","Clindamycin reduces toxin production"]],
+{ a:[["CK","Muscle involvement",""],["CRP, WCC, sodium, creatinine, glucose","LRINEC score",""],["Lactate","Shock",""]], i:[["Blood cultures","Group A strep, mixed organisms",""]], n:[] },
+nc4inv([["Surgical","Exploration in theatre","Diagnosis and treatment"],["Bloods","Lactate, CK, cultures","Severity"]], ["Theatre and ITU"], ["Repeat debridement, reconstruction"]),
+{ id:"nec-fasc-p", sys:"Infection", name:"Necrotising fasciitis",
+ sum:"Bacteria spread along the fascia under the skin, releasing toxins that kill tissue and clot small vessels faster than the body or antibiotics can respond.",
+ what:["Infection tracks along fascial planes, which have a poor blood supply.","Toxins and clotting in small vessels cause tissue death (necrosis).","Nerves in the skin die, so the area can later become numb.","Toxins cause shock and multi-organ failure."],
+ signs:[["Pain out of proportion","Deep tissue involvement before the skin shows it."],["Dusky skin, blisters","Ischaemia and necrosis."],["Crepitus","Gas-forming bacteria."]],
+ scene:["Severe pain with not much to see is a red flag, not a reassurance."],
+ risk:["Diabetes","Injecting drug use","Recent surgery or trauma","Chickenpox in children","Immunosuppression, obesity, alcohol"],
+ comp:["Septic shock","Amputation","Death"] },
+["sepsis","news2"],
+[["'Just cellulitis'","Pain far worse than the redness suggests is necrotising fasciitis until proven otherwise."],["Strong analgesia needed","Needing morphine for 'cellulitis' is a warning sign."],["Chickenpox child getting worse","Secondary group A strep can cause necrotising fasciitis."]]);
+
+/* ---------- v99 part 2: sepsis groups, kidney, GU, GI ---------- */
+
+/* 7. Maternal sepsis */
+NC4({ id:"maternal-sepsis", cat:"em", name:"Sepsis in pregnancy or after birth",
+ tags:"maternal sepsis pregnant pregnancy postnatal post-natal puerperal sepsis after birth caesarean wound endometritis group a strep mastitis chorioamnionitis miscarriage fever meows mews",
+ refs:[["NICE NG255","Sepsis in pregnant or recently pregnant people, 2025"],["RCOG","Green-top 64a and 64b: sepsis in and after pregnancy"],["JRCALC","Maternity: sepsis"]],
+ flags:["<strong>Pregnant, or pregnant in the last 6 weeks</strong> (including miscarriage, termination or ectopic): use NG255 and a maternity early warning score, not NEWS2.","Can deteriorate very quickly: young, fit women compensate until they suddenly crash.","Group A strep: severe abdominal or perineal pain, diarrhoea and vomiting, sore throat in the household, rash.","Fetal tachycardia or reduced movements can be an early sign.","Sources: urine, uterus (endometritis, retained products), chest, wound, breast, chorioamnionitis."],
+ scene:["Full obs with a maternity early warning chart if your service uses one; left lateral tilt or position if over 20 weeks.","Ask: recent birth or loss, caesarean, waters broken (how long), smelly discharge, wound pain, breastfeeding problems, sick children at home.","Sepsis care per JRCALC: oxygen to target, IV access, fluids if hypotensive or poor perfusion.","Convey to ED or the maternity unit as your local pathway says (often ED if under 20 weeks or after a loss); pre-alert if high risk.","Severe abdominal pain or rapid D&V after birth: think group A strep sepsis."],
+ hosp:["Antibiotics within 1 hour if high risk (broad-spectrum per local policy, avoiding drugs unsafe in pregnancy).","Lactate, cultures (blood, urine, high vaginal swab, wound), FBC, CRP, U&E, LFTs, clotting.","Fetal monitoring; senior obstetric, anaesthetic and critical care input.","Source control: removal of retained products, delivery if chorioamnionitis."],
+ handover:["Gestation or days since birth/loss","Mode of birth, waters, bleeding","Obs and early warning score","Likely source; baby's condition"]
+}, "preg", {
+ advice:{ note:"Suspected sepsis in pregnancy or after birth needs hospital assessment.", e:["Fever or shivering in pregnancy or after birth","Severe tummy pain, smelly discharge or wound pain after birth"], u:[], g:[], x:[], r:[] },
+ treat:["IV antibiotics within 1 hour; fluids; source control (evacuation of retained products, delivery).","Thromboprophylaxis: sepsis in pregnancy raises clot risk."],
+ diff:[["Suspected sepsis (adults)","Not pregnant","sepsis"],["Pre-eclampsia","High BP, headache, swelling","pre-eclampsia"],["Pulmonary embolism","Breathless, tachycardic, clear chest","pe"],["Bleeding in later pregnancy and after birth","Shock from blood loss","preg-bleed"],["UTI / kidney infection","Loin pain, urinary symptoms","uti"]]
+},
+[["IV antibiotics","Within 1 hour if high risk","Group A strep and E. coli are the main killers"],["Source control","Evacuate retained products; deliver if chorioamnionitis","Antibiotics alone may fail"],["Critical care","Early escalation","Rapid deterioration"]],
+{ a:[["Lactate","Severity","Over 2 abnormal"],["Blood cultures, HVS, urine","Source",""],["FBC, CRP","Infection",""]], i:[["Clotting","DIC",""],["U&E, LFTs","Organ dysfunction, HELLP",""]], n:[["Raised WCC","Normal in pregnancy and labour","Interpret with the whole picture"]] },
+nc4inv([["Bloods","Lactate, cultures, FBC, CRP, clotting","Severity"],["Imaging","Ultrasound for retained products","Source"]], ["Obstetric admission, HDU or ITU"], ["Postnatal follow-up"]),
+{ id:"maternal-sepsis-p", sys:"Maternity", name:"Maternal sepsis",
+ sum:"Pregnancy dampens parts of the immune system and changes normal observations, so infection can progress to shock quickly while early signs look like normal pregnancy.",
+ what:["Pregnancy raises heart rate and lowers BP, so early sepsis signs are easy to miss.","The uterus after birth or loss is an open route for bacteria.","Group A strep can spread in hours and release toxins.","Young healthy women compensate well, then decompensate suddenly."],
+ signs:[["Tachycardia, fever or low temperature","Infection response."],["Abdominal or perineal pain","Endometritis, wound infection."],["D&V","Group A strep toxins."]],
+ scene:["Don't put a tachycardia in a postnatal woman down to anxiety, pain or tiredness."],
+ risk:["Caesarean section","Prolonged rupture of membranes","Retained products","Group A strep contact","Obesity, diabetes"],
+ comp:["Septic shock","DIC","Maternal death","Fetal loss"] },
+["mat-flags","sepsis"],
+[["Normal pregnancy obs","Pregnancy changes normal ranges: use a maternity score, not NEWS2."],["Postnatal D&V","Diarrhoea and vomiting with abdominal pain after birth can be group A strep sepsis."],["After miscarriage","Recent miscarriage or termination counts as 'recently pregnant'."]]);
+
+/* 8. Sepsis in children */
+NC4({ id:"sepsis-child", cat:"em", name:"Sepsis in children (under 16)",
+ tags:"sepsis child children paediatric baby infant toddler septic unwell child mottled non blanching rash lethargic not responding parents worried",
+ refs:[["NICE NG254","Sepsis in under 16s, 2025"],["NICE NG143","Fever in under 5s"],["JRCALC","Paediatric sepsis; febrile illness in children"]],
+ flags:["<strong>Behaviour</strong>: no response to social cues, appears ill to you, doesn't wake or stay awake, weak high-pitched or continuous cry.","<strong>Breathing</strong>: grunting, apnoea, severe recession, SpO₂ under 90% on air, very fast breathing for age.","<strong>Circulation</strong>: mottled or ashen skin, cyanosis, non-blanching rash, very fast heart rate for age, slow heart rate (under 60 in a baby), prolonged capillary refill.","Age under 3 months with temperature 38°C or more.","Parents or carers very worried their child is much more unwell than usual: take this seriously."],
+ scene:["Use age-specific obs ranges (your PRF or JRCALC page for age). Temperature alone doesn't rule sepsis in or out.","Check for a non-blanching rash all over (glass test). Meningococcal disease: benzylpenicillin per JRCALC, but don't delay transport.","Oxygen if shocked or SpO₂ under 92%. Fluids per JRCALC page for age (10 ml/kg boluses) if shocked; reassess after each.","Check glucose. Keep warm. Pre-alert as time-critical.","If not conveyed: clear safety-netting with a written plan."],
+ hosp:["High risk: senior paediatric review, cultures, VBG with lactate, antibiotics within 1 hour.","Fluid boluses 10 ml/kg, reassess after each; early PICU involvement if needing more than 40–60 ml/kg.","Lumbar puncture when safe; look for the source."],
+ handover:["Age and weight","Obs against age ranges","Rash, behaviour, feeding, wet nappies","Treatments given"]
+}, "infect", {
+ advice:{ note:"Children with high-risk features need emergency transfer. Those with moderate features need same-day review.", e:["Rash that doesn't fade with a glass","Floppy, hard to wake, grunting, mottled or blue","Baby under 3 months with a temperature of 38°C or more"], u:["Fever with fewer wet nappies, poor feeding or fast breathing"], g:[], x:[], r:[] },
+ treat:["IV antibiotics within 1 hour if high risk; fluids; PICU if shocked.","Treat the source (meningitis, pneumonia, UTI)."],
+ diff:[["Feverish child","Traffic light assessment","febrile-child"],["Meningitis / non-blanching rash","Rash, neck stiffness","meningitis"],["Bronchiolitis","Under 2, cough, crackles","bronchiolitis"],["Kawasaki disease","Fever 5 days, red eyes, rash","kawasaki"],["D&V in a child","Dehydration","gastroenteritis"]]
+},
+[["IV antibiotics","Within 1 hour if high risk","Usually ceftriaxone; add others by age and source"],["Fluid boluses","10 ml/kg, reassess after each","Restores circulation without overload"],["PICU","Early involvement","Inotropes and ventilation"]],
+{ a:[["Lactate (VBG)","Severity",""],["Blood cultures","Organism",""],["Glucose","Hypoglycaemia common",""]], i:[["CRP, FBC","Infection response",""],["Urine","UTI",""],["Meningococcal PCR","If rash",""]], n:[] },
+nc4inv([["Bloods","VBG, lactate, cultures, glucose","Severity"],["Source","Urine, chest X-ray, LP","Cause"]], ["Paediatric admission or PICU"], ["Follow-up for complications"]),
+{ id:"sepsis-child-p", sys:"Infection", name:"Sepsis in children",
+ sum:"Children compensate for infection and fluid loss by raising heart and breathing rate and narrowing their skin vessels, keeping BP normal until very late.",
+ what:["Children have a large physiological reserve, so BP stays normal until collapse.","Tachycardia, tachypnoea, prolonged capillary refill and behaviour change are early signs.","Hypotension in a child is a late, pre-arrest sign.","Babies may not mount a fever, or may be cold."],
+ signs:[["Behaviour change","Reduced brain perfusion."],["Mottled skin","Peripheral shutdown."],["Fast breathing","Compensating for acidosis."]],
+ scene:["Trust the parent's sense that something is wrong.","Normal BP doesn't mean the child is safe."],
+ risk:["Under 1 year","Immunocompromise, chronic illness","Recent surgery, lines","Unvaccinated"],
+ comp:["Septic shock","Limb loss (meningococcal)","Death"] },
+["traffic","sepsis"],
+[["Normal BP","Hypotension is a late sign in children."],["Parent concern","A parent saying 'this isn't my child' is a high-risk feature."],["Paracetamol response","Fever coming down with paracetamol doesn't mean it isn't serious."]]);
+
+/* 9. Urosepsis */
+NC4({ id:"urosepsis", cat:"em", name:"Urosepsis and pyelonephritis",
+ tags:"urosepsis pyelonephritis pyelo kidney infection loin pain flank pain rigors uti sepsis urinary infection fever catheter obstructed infected kidney stone fever elderly confused",
+ refs:[["NICE NG111","Pyelonephritis (acute): antimicrobial prescribing"],["NICE NG253","Sepsis 16+, 2025"],["EAU","Urological infections guideline"]],
+ flags:["<strong>Fever with loin pain</strong>, rigors, vomiting: pyelonephritis. Sepsis signs or NEWS2 5+: urosepsis.","<strong>Stone plus fever</strong> (infected obstructed kidney): needs urgent drainage, not just antibiotics.","Older people may present only with confusion, falls or off legs.","Pregnant women with loin pain and fever: high risk (pyelonephritis causes preterm labour).","Catheter or nephrostomy: think blocked tube."],
+ scene:["NEWS2 and sepsis assessment per JRCALC.","Look for: renal angle tenderness, urinary symptoms, catheter problems, known stones.","Urine dip is unreliable in over-65s and catheterised patients: don't use it to rule in or out.","Convey if sepsis signs, vomiting (can't take oral antibiotics), pregnant, stone with fever, male with pyelonephritis, or failed community treatment.","Pre-alert if high-risk sepsis."],
+ hosp:["Antibiotics: IV per local policy if unwell (e.g. gentamicin, co-amoxiclav, cephalosporin); oral (cefalexin, co-amoxiclav, ciprofloxacin if sensitive) for 7–10 days if well enough.","Urine and blood cultures before antibiotics.","Imaging (CT KUB or ultrasound) if obstruction suspected, not improving in 48 hours, or male.","Infected obstructed kidney: urgent nephrostomy or ureteric stent."],
+ handover:["Temperature, NEWS2","Urinary symptoms and loin pain","Stones, catheter, pregnancy","Antibiotics already taken"]
+}, "uro", {
+ advice:{ note:"Pyelonephritis needs antibiotics today; some can be treated at home if well, eating and drinking.", e:["Shivering, fast heart rate, confused or not passing urine","Fever with a known kidney stone"], u:["Fever and loin pain but otherwise well: same-day GP or UTC for antibiotics"], g:[], x:[], r:[] },
+ treat:["Antibiotics 7–10 days (oral or IV); fluids; analgesia.","Drainage (nephrostomy or stent) if obstructed."],
+ diff:[["UTI / kidney infection","Simple cystitis, no systemic upset","uti"],["Renal colic (kidney stones)","Colicky pain, no fever","renal-colic"],["Catheter UTI","Catheter in place","cauti"],["Appendicitis","Right iliac fossa pain","appendicitis"],["Gallstones / cholecystitis","Right upper quadrant pain","biliary"],["AAA","Older, back or loin pain, shocked","aaa"]]
+},
+[["Antibiotics","IV if septic, oral if well","Clears kidney infection"],["Drainage","Nephrostomy or stent","Infection behind a blockage can't be cleared by antibiotics alone"]],
+{ a:[["Urine culture","Organism and sensitivity",""],["Blood cultures","Bacteraemia",""],["Lactate","Severity",""]], i:[["U&E","AKI",""],["FBC, CRP","Infection",""]], n:[["Positive dip in elderly","Asymptomatic bacteriuria is common","Don't use dip alone over 65"]] },
+nc4inv([["Bloods","Cultures, U&E, FBC, CRP, lactate","Severity"],["Imaging","CT KUB or ultrasound","Obstruction, abscess"]], ["Admission if septic or obstructed"], ["Repeat culture if recurrent"]),
+{ id:"urosepsis-p", sys:"Renal", name:"Pyelonephritis and urosepsis",
+ sum:"Bacteria (usually E. coli) climb from the bladder to the kidney, where the rich blood supply lets them enter the bloodstream quickly.",
+ what:["Infection ascends from the bladder to the renal pelvis and kidney tissue.","Kidney inflammation causes loin pain, fever and rigors.","Bacteria enter the blood easily: Gram-negative sepsis.","A blockage (stone, prostate, tumour) traps infected urine under pressure: pus can't drain."],
+ signs:[["Loin pain, renal angle tenderness","Kidney capsule inflammation."],["Rigors","Bacteraemia."],["Confusion in elderly","Sepsis."]],
+ scene:["Fever plus stone = surgical emergency."],
+ risk:["Female","Catheters, stones, enlarged prostate","Pregnancy","Diabetes","Recent instrumentation"],
+ comp:["Septic shock","Kidney abscess","AKI","Preterm labour"] },
+["sepsis","news2","uti65"],
+[["Stone and fever","An infected obstructed kidney needs drainage; it can kill quickly."],["Off legs, no urinary symptoms","Urosepsis in the elderly may present only as confusion or falls."],["Urine dip in over-65s","A positive dip doesn't prove a UTI, and a UTI label can hide another source."]]);
+
+/* 10. Dialysis emergencies */
+NC4({ id:"dialysis-emerg", cat:"em", name:"Dialysis emergencies",
+ tags:"dialysis haemodialysis peritoneal dialysis pd missed dialysis fistula bleeding fistula av fistula graft clotted fistula no thrill line infection vascath tesio cloudy bag peritonitis fluid overload breathless renal unit",
+ refs:[["UKKA","Clinical practice guidelines: haemodialysis and peritoneal dialysis"],["NHS England","Bleeding from AV fistula: patient safety"],["JRCALC","Haemorrhage control"]],
+ flags:["<strong>Bleeding AV fistula or graft</strong>: can be fatal in minutes. Firm direct pressure with a finger over the bleeding point, elevate the arm. Don't use a tourniquet unless life-threatening and pressure has failed.","<strong>Missed dialysis</strong>: high potassium (weakness, slow pulse, broad QRS) and fluid overload (breathless, crackles, can't lie flat).","<strong>Cloudy PD fluid</strong>, abdominal pain or fever in a PD patient: PD peritonitis.","Fever or rigors during or after dialysis, or a red line exit site: line infection and sepsis.","Fistula with no buzz (thrill): clotted. Needs the renal unit the same day."],
+ scene:["Never take BP, cannulate or apply a tourniquet on the fistula arm (except to stop life-threatening bleeding).","ECG for potassium. Monitor.","Fluid overload: sit up, oxygen to target, GTN if hypertensive per JRCALC, avoid IV fluids unless shocked.","Ask: dialysis days and last session, dry weight, urine output, PD or HD, renal unit.","Call the patient's renal unit (most have a 24-hour line): they may want direct admission to the renal ward or dialysis unit."],
+ hosp:["Hyperkalaemia and overload: emergency dialysis.","PD peritonitis: PD fluid cell count and culture; intraperitoneal antibiotics.","Line infection: cultures from line and peripherally, IV antibiotics, line removal if severe.","Fistula bleed: pressure, reverse heparin, vascular surgical review; clotted fistula: thrombectomy or fistuloplasty."],
+ handover:["HD or PD, schedule, last session","Dry weight, urine output","Potassium and ECG","Access type and site"]
+}, "uro", {
+ advice:{ note:"Most dialysis problems need the renal unit the same day.", e:["Bleeding from the fistula that won't stop","Breathless or weak after a missed session","Cloudy PD bag with tummy pain or fever"], u:["Fistula has lost its buzz: call the renal unit"], g:[], x:[], r:[] },
+ treat:["Emergency dialysis for overload, high potassium or acidosis.","Antibiotics for PD peritonitis and line infection; vascular access repair."],
+ diff:[["Kidney disease and dialysis","Chronic care","kidney"],["High potassium","Weakness, ECG changes","hyperkalaemia"],["Heart failure","Breathless, overloaded","heart-failure"],["Sepsis","Line or PD infection","sepsis"],["Cuts, wounds and bleeding","Other bleeding","wounds"]]
+},
+[["Emergency dialysis","Haemodialysis","Removes fluid, potassium and acid"],["Intraperitoneal antibiotics","Added to PD bags","PD peritonitis"],["Access repair","Thrombectomy, fistuloplasty","Saves the fistula"]],
+{ a:[["Potassium (VBG)","Hyperkalaemia",""],["PD fluid cell count","Over 100 WCC/µL, over 50% neutrophils = peritonitis",""],["Blood cultures","Line infection",""]], i:[["Chest X-ray","Overload",""],["U&E","Baseline",""]], n:[] },
+nc4inv([["Bedside","ECG, VBG potassium","Hyperkalaemia"],["Fluid","PD effluent culture","Peritonitis"]], ["Renal ward or dialysis unit"], ["Renal follow-up"]),
+{ id:"dialysis-emerg-p", sys:"Renal", name:"Dialysis and its complications",
+ sum:"Dialysis does the kidneys' job of removing water, potassium and acid; when it's missed or the access fails, those build up, and the access itself can bleed or become infected.",
+ what:["Haemodialysis: blood is pumped through a filter via a fistula, graft or line, usually 3 times a week.","Peritoneal dialysis: fluid in the abdomen draws out toxins through the peritoneum.","Between sessions, potassium and fluid accumulate: the longest gap (over the weekend) is the most dangerous.","A fistula is a high-flow connection between artery and vein: a breach bleeds at arterial pressure."],
+ signs:[["Breathless, crackles, oedema","Fluid overload."],["Weakness, slow pulse","High potassium."],["Cloudy PD fluid","Peritonitis."]],
+ scene:["Monday mornings and after missed sessions are the highest-risk times."],
+ risk:["Missed sessions","Large weight gains between sessions","Ageing fistulas (aneurysms, thin skin, scabs)"],
+ comp:["Cardiac arrest","Pulmonary oedema","Exsanguination","Sepsis"] },
+["kdigo"],
+[["Fistula arm","No BP, cannula or tourniquet on it (except for catastrophic bleeding)."],["Weekend gap","The longest gap between sessions carries the highest potassium and death risk."],["Small bleed from a fistula","A scab or shiny skin over a fistula can rupture: refer to the renal unit."]]);
+
+/* 11. HUS */
+NC4({ id:"hus", cat:"em", name:"Haemolytic uraemic syndrome (HUS)",
+ tags:"hus haemolytic uraemic syndrome e coli o157 stec bloody diarrhoea child not passing urine pale petechiae kidney failure petting farm",
+ refs:[["UKHSA","STEC (E. coli O157) guidance"],["NICE CKS","Gastroenteritis: red flags"]],
+ flags:["Child (usually under 5) with <strong>bloody diarrhoea</strong>, then 5–10 days later: pale, tired, passing little urine, puffy, bruising or petechiae.","Recent farm or petting zoo visit, undercooked burgers, unpasteurised milk, contact with STEC cases.","Seizures, drowsiness or high BP: severe disease.","Antibiotics and anti-diarrhoeals given for STEC can increase the risk of HUS."],
+ scene:["Assess hydration and urine output (wet nappies). Check for pallor, bruising, petechiae, oedema.","Check BP and glucose.","Convey any child with bloody diarrhoea who is unwell, or with reduced urine, pallor or petechiae.","Infection control: wash hands; STEC is highly infectious."],
+ hosp:["FBC and film (low Hb with fragmented red cells, low platelets), U&E (rising creatinine), LDH, stool culture for STEC.","Supportive: careful fluids, dialysis if needed (about half of children), avoid platelet transfusion unless bleeding.","Notify public health."],
+ handover:["Diarrhoea onset and blood","Urine output","Pallor, bruising, oedema","Exposure (farm, food, contacts)"]
+}, "uro", {
+ advice:{ note:"Bloody diarrhoea in a child needs same-day medical review.", e:["Child not passing urine, very pale, drowsy or bruising after a diarrhoea illness"], u:["Bloody diarrhoea in a child who is otherwise well"], g:[], x:[], r:[] },
+ treat:["Supportive care; fluids balanced carefully; dialysis if kidney failure.","Eculizumab in atypical HUS."],
+ diff:[["D&V in a child","Dehydration without kidney failure","gastroenteritis"],["Intussusception","Redcurrant jelly stool, colicky pain","intussusception"],["Meningitis / non-blanching rash","Fever and petechiae","meningitis"],["Acute kidney injury","Other causes","aki"]]
+},
+[["Supportive care","Fluids, nutrition, BP control","Most recover"],["Dialysis","If anuric or severe","Until kidneys recover"]],
+{ a:[["FBC and film","Anaemia, low platelets, fragmented cells",""],["U&E","Kidney failure",""],["Stool culture","STEC",""]], i:[["LDH, bilirubin","Haemolysis",""]], n:[] },
+nc4inv([["Bloods","FBC, film, U&E, LDH","Diagnosis"],["Stool","STEC culture or PCR","Cause"]], ["Paediatric renal unit"], ["Long-term kidney follow-up"]),
+{ id:"hus-p", sys:"Renal", name:"Haemolytic uraemic syndrome",
+ sum:"Shiga toxin from E. coli O157 damages small blood vessel linings, especially in the kidney; clots form, red cells are shredded and the kidneys fail.",
+ what:["STEC bacteria in the gut release Shiga toxin.","The toxin injures endothelium, mainly in the kidney's glomeruli.","Platelets clump in small vessels (low platelets); red cells are cut up passing through (haemolysis).","Kidney filtration fails: AKI."],
+ signs:[["Pallor","Haemolytic anaemia."],["Petechiae","Low platelets."],["Low urine output, oedema","AKI."]],
+ scene:["Ask about urine output in any child after bloody diarrhoea."],
+ risk:["Under 5","Farm or petting zoo contact","Undercooked meat, unpasteurised milk"],
+ comp:["Kidney failure","Seizures, stroke","Long-term CKD"] },
+["dehyd-child"],
+[["Diarrhoea improving","HUS often starts as the diarrhoea settles."],["Antibiotics for bloody diarrhoea","Can increase HUS risk in STEC."]]);
+
+/* 12. Nephrotic syndrome */
+NC4({ id:"nephrotic", cat:"ill", name:"Nephrotic syndrome",
+ tags:"nephrotic syndrome puffy eyes swollen face oedema frothy urine protein child swelling albumin minimal change",
+ refs:[["NICE CKS","Nephrotic syndrome"],["BAPN","Steroid-sensitive nephrotic syndrome in children"]],
+ flags:["Puffy eyes (worse in the morning), swollen legs or abdomen, frothy urine, weight gain.","Abdominal pain, fever or feeling unwell in known nephrotic: <strong>peritonitis</strong> (pneumococcal) or clot.","Breathless, low urine output, cold peripheries or tachycardia: hypovolaemia despite swelling.","Clots: leg swelling (DVT), breathlessness (PE), headache (venous sinus thrombosis), loin pain (renal vein)."],
+ scene:["Urine dip: protein 3+ or more. Check BP, fluid status, abdomen.","Children with new puffy eyes and heavy protein: same-day paediatric assessment.","Known nephrotic and unwell, abdominal pain or fever: convey (sepsis risk from low antibodies and steroids)."],
+ hosp:["Urine protein:creatinine ratio, albumin (low), lipids, U&E.","Children: steroids (prednisolone) for presumed minimal change disease; adults: renal biopsy.","Diuretics, ACE inhibitor, statin, anticoagulation if albumin very low."],
+ handover:["Swelling, weight change","Urine dip","Steroids? Relapse?","Fever or abdominal pain"]
+}, "uro", {
+ advice:{ note:"New nephrotic syndrome needs same-day assessment.", e:["Known nephrotic with tummy pain, fever or breathlessness"], u:["New puffy face or swelling with frothy urine"], g:[], x:[], r:[] },
+ treat:["Steroids (children), immunosuppression (adults), diuretics, ACE inhibitor, anticoagulation."],
+ diff:[["Heart failure","Breathless, raised JVP","heart-failure"],["Liver disease (cirrhosis)","Ascites, jaundice","liver"],["Anaphylaxis and allergy","Sudden facial swelling","anaphylaxis"],["Acute kidney injury","Rising creatinine","aki"]]
+},
+[["Steroids","Prednisolone in children","Most childhood cases respond"],["Diuretics and ACE inhibitor","Reduce oedema and protein loss",""],["Anticoagulation","If albumin very low","Prevents clots"]],
+{ a:[["Urine PCR","Heavy proteinuria",""],["Albumin","Low",""]], i:[["Lipids","High",""],["U&E","Kidney function",""]], n:[] },
+nc4inv([["Urine","Dip and protein:creatinine ratio","Proteinuria"],["Bloods","Albumin, U&E, lipids","Diagnosis"]], ["Paediatric or renal team"], ["Relapse plan"]),
+{ id:"nephrotic-p", sys:"Renal", name:"Nephrotic syndrome",
+ sum:"Leaky kidney filters let large amounts of protein escape into the urine; low blood albumin lets fluid seep into tissues and makes the blood more likely to clot.",
+ what:["Damage to the glomerular filter lets albumin through.","Low albumin lowers oncotic pressure: fluid leaks into tissues (oedema).","The liver makes more lipids and clotting factors: high cholesterol and clots.","Antibodies are lost in urine: infection risk."],
+ signs:[["Puffy eyes, oedema","Low oncotic pressure."],["Frothy urine","Protein."]],
+ scene:["Swollen but can still be intravascularly dry."],
+ risk:["Children 2–5 (minimal change)","Diabetes, lupus, some drugs in adults"],
+ comp:["Infection (peritonitis)","VTE","AKI"] },
+[],
+[["Swollen but dry","Oedematous children can be hypovolaemic."],["Tummy pain in nephrotic child","Think peritonitis."]]);
+
+/* ---------- v99 part 3: GU and GI ---------- */
+
+/* 13. Fournier's gangrene */
+NC4({ id:"fournier", cat:"em", name:"Fournier's gangrene",
+ tags:"fournier fourniers gangrene scrotum scrotal swelling perineum perineal pain genital infection necrotising groin diabetic black skin",
+ refs:[["EAU","Urological infections guideline"],["NICE NG253","Sepsis 16+, 2025"]],
+ flags:["Severe pain, swelling and redness of the <strong>scrotum, penis, vulva or perineum</strong>, out of proportion to how it looks.","Dusky, purple or black skin, crepitus, foul smell.","Fever and sepsis; often in diabetics, obese, alcohol use, immunosuppressed.","Can start from a perianal abscess, UTI, catheter or minor skin injury."],
+ scene:["Sensitive exam with a chaperone; describe the extent, mark the edge and time.","Sepsis care per JRCALC; analgesia.","Pre-alert as time-critical sepsis needing surgery; say 'suspected Fournier's'."],
+ hosp:["Emergency surgical debridement (urology or general surgery).","Broad-spectrum IV antibiotics plus clindamycin.","Critical care; repeat debridement; reconstruction later."],
+ handover:["Onset and spread","Pain vs appearance","Sepsis obs","Diabetes and other risks"]
+}, "uro", {
+ advice:{ note:"Suspected Fournier's gangrene is a surgical emergency.", e:["Severe genital or perineal pain with swelling, fever or skin colour change"], u:[], g:[], x:[], r:[] },
+ treat:["Urgent debridement; IV antibiotics; critical care."],
+ diff:[["Necrotising fasciitis","Same process elsewhere","nec-fasc"],["Epididymo-orchitis","Tender epididymis, no skin necrosis","epididymo"],["Testicular torsion","Sudden testicular pain, young","testicular-torsion"],["Cellulitis","Pain matches the skin","cellulitis"],["Hernia (incarcerated or strangulated)","Groin lump","hernia"]]
+},
+[["Surgery","Debridement within hours","Removes dead tissue"],["Antibiotics","Broad-spectrum plus clindamycin","Mixed organisms and toxins"]],
+{ a:[["Lactate","Shock",""],["Glucose","Diabetes, often uncontrolled",""],["Blood cultures","Organisms",""]], i:[["CRP, U&E, CK","Severity",""]], n:[] },
+nc4inv([["Surgical","Exploration in theatre","Diagnosis and treatment"],["Imaging","CT only if it won't delay surgery","Extent"]], ["Theatre and ITU"], ["Reconstruction"]),
+{ id:"fournier-p", sys:"Genitourinary", name:"Fournier's gangrene",
+ sum:"A necrotising infection of the genital and perineal fascia, caused by mixed gut and skin bacteria that clot small vessels and kill tissue fast.",
+ what:["Mixed aerobic and anaerobic bacteria spread along fascial planes.","Small-vessel thrombosis causes tissue death.","It can spread to the abdominal wall and thighs within hours."],
+ signs:[["Severe pain","Deep infection."],["Crepitus","Gas-forming organisms."],["Black skin","Necrosis (late)."]],
+ scene:["Diabetics with genital pain and fever need a look, with consent and a chaperone."],
+ risk:["Diabetes","Obesity","Alcohol","Immunosuppression, SGLT2 inhibitors (rare)"],
+ comp:["Septic shock","Death (around 20–40%)"] },
+["sepsis","news2"],
+[["Embarrassment","Patients may play it down or not want an exam. Ask directly about genital pain in septic diabetics."],["Looks mild","Skin changes lag behind deep spread."]]);
+
+/* 14. Paraphimosis */
+NC4({ id:"paraphimosis", cat:"em", name:"Paraphimosis and foreskin problems",
+ tags:"paraphimosis phimosis foreskin stuck back swollen glans penis catheter balanitis penile swelling",
+ refs:[["NICE CKS","Balanitis; phimosis and paraphimosis"],["BAUS","Paraphimosis patient information"]],
+ flags:["<strong>Paraphimosis</strong>: retracted foreskin stuck behind the glans, with a swollen ring. Emergency: the glans can lose its blood supply.","Glans dark, blue or black: urgent urology.","Often after catheter insertion or cleaning if the foreskin wasn't pulled back forward.","Unable to pass urine: retention."],
+ scene:["Analgesia per JRCALC; a cold compress or wrapped ice may reduce swelling.","Don't force reduction unless trained and your service allows it.","Convey to ED/urology. After catheterisation, always return the foreskin."],
+ hosp:["Manual reduction with analgesia or a penile block, sometimes after compression or osmotic agents.","Dorsal slit or circumcision if it fails."],
+ handover:["Time it became stuck","Catheter?","Glans colour","Passing urine?"]
+}, "uro", {
+ advice:{ note:"A foreskin stuck behind the glans needs emergency care.", e:["Foreskin stuck back with a swollen or dark glans"], u:["Tight foreskin (phimosis) causing pain or ballooning"], g:["Balanitis: red, sore glans without swelling"], x:[], r:[] },
+ treat:["Manual reduction; dorsal slit or circumcision if needed."],
+ diff:[["Priapism","Persistent erection","priapism"],["Anaphylaxis and allergy","Swelling elsewhere","anaphylaxis"],["Urinary retention","Can't pass urine","retention"],["Insect bites and stings","Local swelling","insect-bites"]]
+},
+[["Manual reduction","With analgesia or a penile block","Restores blood supply"],["Dorsal slit or circumcision","If reduction fails",""]],
+{ a:[], i:[], n:[] },
+nc4inv([["Clinical","Examination","Diagnosis"]], ["Usually discharged after reduction"], ["Urology follow-up"]),
+{ id:"paraphimosis-p", sys:"Genitourinary", name:"Paraphimosis",
+ sum:"A tight retracted foreskin acts like a tourniquet: it blocks venous and lymph drainage, so the glans swells, which tightens the ring further.",
+ what:["The narrow foreskin ring sits behind the glans.","Venous and lymphatic outflow is blocked, so the glans and foreskin swell.","Rising swelling can block arterial supply: necrosis."],
+ signs:[["Swollen, painful glans","Venous congestion."],["Tight ring behind the glans","The retracted foreskin."]],
+ scene:["Check the foreskin is returned after any catheter care."],
+ risk:["Catheters","Phimosis","Older men in care"],
+ comp:["Glans necrosis","Urinary retention"] },
+[],
+[["Catheter care","Leaving the foreskin retracted after catheterisation is the commonest cause."],["Non-verbal patients","Agitation in a catheterised man with dementia can be paraphimosis."]]);
+
+/* 15. Acute prostatitis */
+NC4({ id:"prostatitis", cat:"ill", name:"Acute prostatitis",
+ tags:"prostatitis prostate infection perineal pain fever men urinary symptoms painful ejaculation retention male uti",
+ refs:[["NICE NG110","Prostatitis (acute): antimicrobial prescribing"]],
+ flags:["Man with fever, perineal or rectal pain, urinary symptoms, sometimes retention.","Sepsis signs: convey.","Can't pass urine: urinary retention (hospital, possibly suprapubic catheter).","Recent prostate biopsy: higher risk of resistant organisms and sepsis."],
+ scene:["NEWS2 and sepsis assessment. Bladder: palpable? Passing urine?","Convey if septic, in retention, or can't take oral antibiotics.","Well, eating and drinking: same-day GP or UTC for antibiotics (usually 14 days)."],
+ hosp:["Urine culture; blood cultures if febrile.","Antibiotics: ciprofloxacin or ofloxacin (or trimethoprim) for 14 days per NICE NG110; IV if septic.","Retention: suprapubic catheter preferred."],
+ handover:["Fever, NEWS2","Urinary symptoms, retention","Recent biopsy or catheter"]
+}, "uro", {
+ advice:{ note:"Acute prostatitis needs a 14-day antibiotic course.", e:["Can't pass urine, shivering or very unwell"], u:["Fever with perineal pain and urinary symptoms"], g:[], x:[], r:[] },
+ treat:["14 days of antibiotics; analgesia; catheter for retention."],
+ diff:[["UTI / kidney infection","No perineal pain","uti"],["Urosepsis and pyelonephritis","Loin pain, rigors","urosepsis"],["Urinary retention","Painful bladder","retention"],["Epididymo-orchitis","Scrotal pain","epididymo"]]
+},
+[["Antibiotics","Fluoroquinolone or trimethoprim, 14 days","Penetrates prostate tissue"]],
+{ a:[["Urine culture","Organism",""]], i:[["Blood cultures","If febrile",""],["U&E","Retention, AKI",""]], n:[["PSA","Rises with infection","Don't test for cancer during infection"]] },
+nc4inv([["Urine","Dip and culture","Organism"]], ["Usually community"], ["GP review; check for underlying cause"]),
+{ id:"prostatitis-p", sys:"Genitourinary", name:"Acute prostatitis",
+ sum:"Bacteria from the urine infect the prostate gland, which swells, causing pain, fever and sometimes blocking the urethra.",
+ what:["Usually gut bacteria (E. coli) reflux into prostatic ducts.","The swollen prostate compresses the urethra.","Bacteraemia is common."],
+ signs:[["Perineal or rectal pain","Prostate inflammation."],["Fever, rigors","Bacteraemia."],["Poor stream, retention","Urethral compression."]],
+ scene:["Male 'UTI' with fever: think prostatitis."],
+ risk:["Recent biopsy or catheter","Enlarged prostate","Diabetes"],
+ comp:["Retention","Prostatic abscess","Sepsis"] },
+["uti65"],
+[["Male 'UTI'","A UTI in a man is always complicated; think prostate."]]);
+
+/* 16. Perforated peptic ulcer */
+NC4({ id:"perf-ulcer", cat:"em", name:"Perforated peptic ulcer",
+ tags:"perforated ulcer perforation peptic stomach ulcer duodenal sudden abdominal pain rigid abdomen peritonitis nsaids steroids epigastric pain shoulder tip",
+ refs:[["NICE CG141","Upper GI bleeding"],["JRCALC","Abdominal pain"]],
+ flags:["<strong>Sudden severe epigastric pain</strong> that spreads across the abdomen; lying very still, rigid 'board-like' abdomen.","Shoulder-tip pain (diaphragm irritation).","Tachycardia, shock and sepsis develop over hours.","Older people and those on steroids may have few signs."],
+ scene:["ABCDE; analgesia per JRCALC (morphine, antiemetic). Nil by mouth.","IV access; fluids if shocked per JRCALC.","Ask: NSAIDs, aspirin, steroids, previous ulcers, alcohol, smoking.","Pre-alert if shocked or peritonitic."],
+ hosp:["Erect chest X-ray (free air under diaphragm) or CT.","IV PPI, antibiotics, fluids; most need surgery (laparoscopic repair); some managed conservatively.","H. pylori testing."],
+ handover:["Onset (sudden?)","Peritonism","NSAIDs, steroids","Obs and analgesia"]
+}, "abdo", {
+ advice:{ note:"Sudden severe abdominal pain needs hospital.", e:["Sudden severe tummy pain, rigid abdomen"], u:[], g:[], x:[], r:[] },
+ treat:["Surgical repair; IV PPI; antibiotics; fluids."],
+ diff:[["Acute pancreatitis","Pain to back, alcohol or gallstones","pancreatitis"],["AAA","Older, back pain, shock","aaa"],["Heart attack (ACS)","Inferior MI causes epigastric pain","chest-pain"],["Gallstones / cholecystitis","Right upper quadrant","biliary"],["Mesenteric ischaemia","Pain out of proportion, AF","mesenteric"],["Boerhaave syndrome","After forceful vomiting","boerhaave"]]
+},
+[["Surgery","Laparoscopic or open repair","Closes the hole, washes out the abdomen"],["IV PPI","High dose","Reduces acid"],["Antibiotics","Broad-spectrum","Peritonitis"]],
+{ a:[["Lactate","Severity",""],["Amylase","Excludes pancreatitis (can be mildly raised)",""]], i:[["FBC, U&E, CRP","Baseline",""],["Group and save","Surgery",""]], n:[] },
+nc4inv([["Imaging","Erect CXR or CT","Free air"],["Bloods","FBC, U&E, amylase, lactate","Severity"]], ["Surgical admission"], ["H. pylori eradication"]),
+{ id:"perf-ulcer-p", sys:"Gastro", name:"Perforated peptic ulcer",
+ sum:"An ulcer erodes through the full wall of the stomach or duodenum, so acid and gut contents pour into the abdominal cavity and cause chemical, then bacterial, peritonitis.",
+ what:["Ulcers come from H. pylori or NSAIDs damaging the mucosal barrier.","Full-thickness erosion lets acid into the peritoneum: sudden intense pain.","Over hours, bacteria cause infective peritonitis and sepsis."],
+ signs:[["Rigid abdomen","Peritoneal irritation."],["Lying still","Movement hurts the peritoneum."],["Shoulder-tip pain","Diaphragm irritation."]],
+ scene:["Patients with peritonitis lie still; colic patients roll around."],
+ risk:["NSAIDs, aspirin, steroids","H. pylori","Smoking, alcohol"],
+ comp:["Sepsis","Death, especially in elderly"] },
+["abdo","socrates"],
+[["Steroids mask it","Steroids blunt peritonism and fever."],["Epigastric pain","Always do an ECG: inferior MI can look like an ulcer."]]);
+
+/* 17. Food bolus */
+NC4({ id:"food-bolus", cat:"em", name:"Food stuck in the gullet (food bolus)",
+ tags:"food bolus stuck food impaction can't swallow cannot swallow drooling spitting saliva meat stuck oesophagus dysphagia foreign body swallowed button battery",
+ refs:[["BSG","Guidelines on oesophageal food bolus obstruction, 2019"],["JRCALC","Choking"]],
+ flags:["<strong>Choking</strong> (can't speak, breathe or cough): this is airway obstruction, follow JRCALC choking.","Can't swallow their own saliva (drooling, spitting): complete oesophageal obstruction. Needs endoscopy within 6 hours (BSG) to avoid perforation.","Chest pain, fever, surgical emphysema: perforation.","<strong>Button battery or magnets swallowed</strong>, especially in children: emergency, even if well."],
+ scene:["Check the airway: differentiate choking from food stuck lower down (can breathe and talk, but not swallow).","Give nothing by mouth. Sit upright; provide a bowl for saliva.","Convey to ED: needs endoscopy if not passing. Don't give fizzy drinks or meat tenderiser.","Ask about previous food bolus (often eosinophilic oesophagitis or stricture)."],
+ hosp:["If coping with saliva, can wait for it to pass (up to 24 hours) with endoscopy if not.","Complete obstruction: endoscopy within 6 hours.","Buscopan or glucagon not recommended routinely (BSG).","Biopsies for eosinophilic oesophagitis."],
+ handover:["What and when","Can they swallow saliva?","Breathing and voice","Previous episodes"]
+}, "abdo", {
+ advice:{ note:"Food stuck with inability to swallow saliva needs ED.", e:["Can't swallow saliva, drooling","Swallowed a button battery or magnets"], u:[], g:[], x:[], r:[] },
+ treat:["Endoscopic removal; treatment of underlying oesophagitis or stricture."],
+ diff:[["Choking","Can't speak or breathe","choking"],["Boerhaave syndrome","Chest pain after vomiting","boerhaave"],["Anaphylaxis and allergy","Throat swelling, rash, wheeze","anaphylaxis"],["Heart attack (ACS)","Chest pain","chest-pain"]]
+},
+[["Endoscopy","Within 6 hours if complete obstruction","Pushes or pulls the bolus out"]],
+{ a:[], i:[["Chest X-ray","Perforation, bony foreign body",""]], n:[] },
+nc4inv([["Endoscopy","OGD","Removal and biopsy"]], ["Usually discharged after removal"], ["Gastro follow-up for cause"]),
+{ id:"food-bolus-p", sys:"Gastro", name:"Oesophageal food bolus",
+ sum:"A lump of food (usually meat) lodges in a narrowed or inflamed oesophagus; if saliva can't pass, pressure builds and the wall can perforate.",
+ what:["The oesophagus narrows at the cricopharyngeus, aortic arch and lower sphincter.","Strictures, rings or eosinophilic oesophagitis make it stick.","Prolonged pressure causes ulceration and perforation."],
+ signs:[["Drooling, spitting","Complete obstruction."],["Retrosternal pain","Oesophageal spasm."]],
+ scene:["Talking and breathing but drooling = oesophagus, not airway."],
+ risk:["Eosinophilic oesophagitis (young men, allergies)","Strictures, cancer","Poor dentition, dementia"],
+ comp:["Perforation","Aspiration"] },
+[],
+[["Button battery","Burns through the oesophagus within 2 hours. Emergency even if the child is well."],["Repeated food bolus","Young man with recurrent food bolus: eosinophilic oesophagitis."]]);
+
+/* 18. Decompensated liver disease */
+NC4({ id:"decomp-liver", cat:"em", name:"Liver failure: encephalopathy, SBP and variceal bleed",
+ tags:"decompensated liver disease cirrhosis hepatic encephalopathy confused liver sbp spontaneous bacterial peritonitis ascites tense varices variceal bleed jaundice alcohol liver failure asterixis flap lactulose rifaximin",
+ refs:[["NICE NG50","Cirrhosis in over 16s"],["BSG","Decompensated cirrhosis care bundle"],["BSG","Variceal haemorrhage guidance, 2015"]],
+ flags:["<strong>Vomiting blood or black stools</strong> in a cirrhotic: variceal bleed until proven otherwise. Time-critical.","<strong>Confusion, drowsiness, flapping tremor</strong>: hepatic encephalopathy. Look for a trigger: infection, bleed, constipation, dehydration, sedatives, low potassium.","<strong>Fever, abdominal pain or just 'off'</strong> with ascites: spontaneous bacterial peritonitis (SBP).","Low glucose is common: always check.","Reduced urine output: hepatorenal syndrome (AKI)."],
+ scene:["ABCDE; glucose (treat hypoglycaemia per JRCALC).","Variceal bleed: large-bore IV access, fluids or permissive hypotension per JRCALC haemorrhage guidance, pre-alert; position to protect the airway.","Encephalopathy: protect the airway, avoid sedatives, look for the trigger.","Ask: alcohol, last drink (withdrawal), medicines (lactulose, rifaximin, propranolol, diuretics), recent drains.","Convey: decompensation needs admission."],
+ hosp:["Variceal bleed: terlipressin, IV antibiotics, blood, endoscopy within 12 hours (banding).","SBP: diagnostic ascitic tap (neutrophils over 250/mm³), IV antibiotics, albumin.","Encephalopathy: lactulose, rifaximin, treat the trigger.","Hepatorenal: stop diuretics, albumin, terlipressin."],
+ handover:["Liver disease cause, known varices","Blood loss and obs","GCS, flap, glucose","Alcohol and medicines"]
+}, "abdo", {
+ advice:{ note:"Decompensated liver disease needs hospital.", e:["Vomiting blood or black stools","Confused, drowsy or very yellow","Swollen tummy with fever or pain"], u:[], g:[], x:[], r:[] },
+ treat:["Terlipressin, antibiotics and banding for varices; lactulose and rifaximin for encephalopathy; antibiotics and albumin for SBP."],
+ diff:[["Liver disease (cirrhosis)","Chronic care","liver"],["GI bleed","Other bleeding sources","gi-bleed"],["Alcohol withdrawal","Tremor, sweats, agitation","alcohol"],["Wernicke's / head injury","Confusion in alcohol users","head-injury"],["Sepsis","Infection","sepsis"],["Hypoglycaemia","Low glucose","hypo"]]
+},
+[["Terlipressin","IV","Constricts splanchnic vessels to reduce variceal pressure"],["Antibiotics","IV in variceal bleed and SBP","Reduce death and rebleeding"],["Lactulose and rifaximin","Oral or NG","Reduce ammonia"],["Albumin","IV","SBP and hepatorenal"]],
+{ a:[["Glucose","Hypoglycaemia",""],["FBC, clotting","Bleeding risk",""],["Ascitic tap","SBP: neutrophils over 250/mm³",""]], i:[["U&E","Hepatorenal",""],["LFTs, ammonia","Severity",""]], n:[["INR","High in liver disease","Doesn't mean protected from clots"]] },
+nc4inv([["Endoscopy","OGD within 12 hours","Variceal banding"],["Bloods","FBC, U&E, LFTs, clotting, glucose","Severity"],["Ascites","Diagnostic tap","SBP"]], ["Gastro or hepatology admission"], ["Alcohol services, transplant assessment"]),
+{ id:"decomp-liver-p", sys:"Gastro", name:"Decompensated cirrhosis",
+ sum:"A scarred liver raises pressure in the portal vein and can't clear toxins or make proteins, leading to bleeding varices, fluid in the abdomen, infection and confusion.",
+ what:["Scarring raises portal pressure: blood diverts through fragile varices in the oesophagus.","Low albumin and salt retention cause ascites, which can become infected (SBP).","Ammonia and other toxins bypass the liver and reach the brain: encephalopathy.","Clotting factors fall but clot risk stays: 'rebalanced' haemostasis."],
+ signs:[["Asterixis (flap)","Encephalopathy."],["Tense distended abdomen","Ascites."],["Haematemesis, melaena","Varices."],["Jaundice","Failing bilirubin clearance."]],
+ scene:["Always check glucose. Always look for a trigger."],
+ risk:["Alcohol","Hepatitis B and C","Fatty liver disease"],
+ comp:["Massive haemorrhage","Sepsis","Hepatorenal failure","Death"] },
+["wernicke","ciwa"],
+[["Confused 'drunk'","Encephalopathy, hypoglycaemia, Wernicke's, head injury or sepsis can all look like intoxication."],["SBP with no fever","SBP may show only as confusion or AKI."],["Constipation","Can trigger encephalopathy."]]);
+
+/* 19. Jaundice */
+NC4({ id:"jaundice", cat:"ill", name:"New jaundice (yellow skin or eyes)",
+ tags:"jaundice yellow skin yellow eyes dark urine pale stools itching bilirubin hepatitis gallstones pancreatic cancer painless jaundice",
+ refs:[["NICE NG12","Suspected cancer: recognition and referral"],["NICE CKS","Jaundice in adults"]],
+ flags:["<strong>Jaundice with fever, rigors and right upper quadrant pain</strong> (Charcot's triad): cholangitis. Sepsis risk, convey.","<strong>Painless jaundice</strong> in over-40s, with weight loss: possible pancreatic or bile duct cancer. Urgent referral (NG12: 2-week-wait pathway).","Jaundice with confusion, bleeding or drowsiness: acute liver failure (think paracetamol).","Newborn jaundice: see local neonatal pathways (first 24 hours is always abnormal)."],
+ scene:["Look at the sclera in good light. Ask about dark urine, pale stools, itching, pain, fever, weight loss, alcohol, travel, drugs (including paracetamol and herbal remedies).","Check glucose and GCS.","Convey if septic, confused, bleeding, or after paracetamol overdose. Otherwise: urgent GP for bloods and imaging."],
+ hosp:["LFTs (pattern: obstructive vs hepatitic), FBC, clotting, hepatitis serology, paracetamol level.","Ultrasound for dilated bile ducts; CT or MRCP for cause.","ERCP for obstructing stones or stenting."],
+ handover:["Onset, pain, fever","Urine and stool colour","Weight loss","Alcohol and medicines"]
+}, "abdo", {
+ advice:{ note:"New jaundice needs blood tests and imaging within days; some causes are emergencies.", e:["Yellow with fever, shivering or tummy pain","Yellow and confused or bleeding"], u:["New painless yellowing of the skin or eyes"], g:[], x:[], r:[] },
+ treat:["Depends on cause: ERCP for stones, stenting for tumours, treatment for hepatitis."],
+ diff:[["Gallstones / cholecystitis","Pain and fever (cholangitis)","biliary"],["Liver failure: encephalopathy, SBP and variceal bleed","Known cirrhosis","decomp-liver"],["Overdose and poisoning","Paracetamol","overdose"],["Acute pancreatitis","Gallstone pancreatitis","pancreatitis"],["Cancer: unwell or on treatment","Known cancer","cancer"]]
+},
+[["ERCP","Endoscopic","Removes stones, stents blockages"],["Treat the cause","Antivirals, stop drugs, cancer treatment",""]],
+{ a:[["LFTs","Pattern: ALP and GGT (obstructive) vs ALT (hepatitic)",""],["Bilirubin","Severity",""]], i:[["Clotting","Synthetic function",""],["Paracetamol level","Overdose",""]], n:[["Gilbert's","Mild unconjugated rise when fasting or ill","Harmless"]] },
+nc4inv([["Bloods","LFTs, FBC, clotting, hepatitis serology","Cause"],["Imaging","Ultrasound, CT, MRCP","Ducts, mass"]], ["Depends on cause"], ["Cancer pathway if painless"]),
+{ id:"jaundice-p", sys:"Gastro", name:"Jaundice",
+ sum:"Bilirubin from broken-down red cells builds up when it's made too fast, can't be processed by the liver, or can't drain through the bile ducts.",
+ what:["Pre-hepatic: too much haemolysis.","Hepatic: liver cells can't process bilirubin (hepatitis, alcohol, drugs).","Post-hepatic: bile ducts blocked (stones, pancreatic cancer): dark urine, pale stools, itch."],
+ signs:[["Yellow sclera","Bilirubin over about 40 µmol/L."],["Dark urine, pale stools","Obstruction."],["Itch","Bile salts in skin."]],
+ scene:["Painless jaundice in an older person is cancer until proven otherwise."],
+ risk:["Gallstones","Alcohol","Hepatitis","Drugs"],
+ comp:["Cholangitis","Liver failure","Bleeding"] },
+[],
+[["Painless and well","Painless jaundice isn't reassuring: it suggests a tumour blocking the bile duct."],["Paracetamol staggered overdose","Jaundice days after taking 'a bit extra' for toothache."]]);
+
+/* 20. C. difficile */
+NC4({ id:"c-diff", cat:"ill", name:"C. difficile diarrhoea",
+ tags:"c diff c. difficile clostridioides diarrhoea after antibiotics care home hospital diarrhoea smelly toxic megacolon infection control",
+ refs:[["NICE NG199","C. difficile infection: antimicrobial prescribing"],["UKHSA","C. difficile guidance"]],
+ flags:["Diarrhoea (3+ loose stools a day) after recent antibiotics, hospital stay or in a care home.","Severe: fever, abdominal pain or distension, WCC over 15, rising creatinine.","<strong>Toxic megacolon</strong>: distended tender abdomen, diarrhoea may stop, shocked. Surgical emergency.","PPIs increase risk."],
+ scene:["Infection control: gloves and apron, soap and water (alcohol gel doesn't kill spores). Clean equipment with chlorine.","Hydration, obs, NEWS2; abdomen.","Convey if dehydrated, septic or distended; otherwise GP for stool sample and treatment; tell receiving teams so they can isolate."],
+ hosp:["Stool for C. diff toxin; FBC, U&E, CRP, lactate.","Oral vancomycin 125 mg 4 times a day for 10 days (first line, NICE NG199); fidaxomicin for recurrence.","Stop the triggering antibiotic and PPI if possible.","CT and surgical review if megacolon."],
+ handover:["Stool frequency, blood","Recent antibiotics, PPI","Abdominal distension","Isolation needed"]
+}, "abdo", {
+ advice:{ note:"Diarrhoea after antibiotics needs a stool sample and GP review.", e:["Swollen painful tummy, fever or very unwell"], u:["Diarrhoea 3+ times a day after antibiotics"], g:[], x:[], r:[] },
+ treat:["Oral vancomycin or fidaxomicin; stop trigger antibiotics; surgery for toxic megacolon."],
+ diff:[["Diarrhoea and vomiting (adult)","Viral or food-related","adult-dv"],["Ulcerative colitis and Crohn's disease (IBD flare)","Known IBD, blood","ibd"],["Bowel obstruction and hernias","Distension, vomiting","bowel-obstruction"],["Sepsis","Infection","sepsis"]]
+},
+[["Oral vancomycin","125 mg QDS for 10 days","Kills C. diff in the gut"],["Fidaxomicin","For recurrence","Lower relapse"]],
+{ a:[["Stool toxin","Diagnosis",""],["WCC","Severity","Over 15 severe"]], i:[["Creatinine","Severity",""],["Lactate","Shock",""]], n:[] },
+nc4inv([["Stool","C. diff toxin","Diagnosis"],["Imaging","AXR or CT if distended","Megacolon"]], ["Admission if severe"], ["Antibiotic review"]),
+{ id:"c-diff-p", sys:"Gastro", name:"C. difficile infection",
+ sum:"Antibiotics wipe out normal gut bacteria, letting C. difficile overgrow and release toxins that inflame the colon.",
+ what:["Spores survive alcohol gel and on surfaces for months.","After antibiotics, C. diff colonises the colon and releases toxins A and B.","Colitis causes diarrhoea; severe cases form pseudomembranes and toxic megacolon."],
+ signs:[["Watery diarrhoea","Colitis."],["Distension","Megacolon (severe)."]],
+ scene:["Soap and water, not alcohol gel."],
+ risk:["Recent antibiotics (clindamycin, cephalosporins, co-amoxiclav, quinolones)","Age over 65","Hospital or care home","PPIs"],
+ comp:["Toxic megacolon","Perforation","Sepsis","Recurrence"] },
+[],
+[["Diarrhoea stops","In a sick patient, diarrhoea stopping can mean toxic megacolon, not recovery."],["Alcohol gel","Doesn't kill spores: wash hands."]]);
+
+/* ---------- v99 part 4: sepsis and AKI expansion, cross-links, gas interpreter ---------- */
+(function(){
+const C = id => CARDS.find(c => c.id === id);
+const add = (id, key, items) => { const c = C(id); if (c && c[key]) items.forEach(x => { if (!c[key].includes(x)) c[key].push(x); }); };
+const diff = (id, rows) => { if (!DIFF[id]) DIFF[id] = []; rows.forEach(r => { if (!DIFF[id].some(x => x[2] === r[2])) DIFF[id].push(r); }); };
+const tags = (id, t) => { const c = C(id); if (c) c.tags += " " + t; };
+
+/* Sepsis */
+add("sepsis", "flags", [
+ "<strong>Think 'could this be sepsis?'</strong> in anyone unwell with a possible infection. Temperature may be normal; new confusion counts (NG253).",
+ "<strong>Most vulnerable</strong> (NG253): 75 or over, frail, multimorbidity, impaired immunity (including oral steroids), surgery or an invasive procedure in the last 6 weeks, catheters or lines, broken skin, communication difficulties, drug or alcohol use, homelessness.",
+ "Chemotherapy in the last 30 days, or immunosuppressants: treat as <strong>neutropenic sepsis</strong> (very high risk), see that card.",
+ "Pregnant or pregnant in the last 6 weeks, or under 16: use the maternal or child sepsis cards."]);
+add("sepsis", "scene", [
+ "<strong>Find the source</strong>: chest, urine, abdomen, skin and wounds (check heels, sacrum, between toes), lines and catheters, joints, meninges, ears, throat and teeth.",
+ "Ask about urine output in the last 18 hours, fever or rigors, and any change in mental state.",
+ "High-risk skin signs: mottled or ashen, cyanosis, non-blanching rash.",
+ "SpO₂ can read falsely high in people with darker skin: weigh it with the other signs.",
+ "High risk (NEWS2 7+): emergency transfer and pre-alert. Record every NEWS2 with its time so the hospital can see the trend."]);
+add("sepsis", "hosp", [
+ "Recalculate NEWS2 every 30 minutes if high risk, hourly if moderate, every 4–6 hours if low.",
+ "High risk: IV fluid bolus within 1 hour; senior decision-maker as soon as possible; discuss vasopressors with critical care if not responding.",
+ "Source: urine and chest X-ray for everyone; abdominal or pelvic imaging if no source found; surgical or radiology team involved early for drainage."]);
+tags("sepsis", "septic shock rigors shivering mottled urosepsis chest infection source neutropenic");
+diff("sepsis", [["Neutropenic sepsis (chemotherapy)","Chemo in the last 30 days","neutropenic-sepsis"],["Urosepsis and pyelonephritis","Loin pain, urinary source","urosepsis"],["Necrotising fasciitis","Pain out of proportion","nec-fasc"],["Sepsis in pregnancy or after birth","Pregnant or recently pregnant","maternal-sepsis"],["Sepsis in children (under 16)","Children","sepsis-child"],["DKA and HHS (high sugar emergencies)","High glucose, ketones","dka"]]);
+
+/* AKI */
+const aki = C("aki"); if (aki) aki.cat = "em";
+add("aki", "flags", [
+ "<strong>KDIGO stages</strong>: 1 = creatinine 1.5–1.9× baseline (or rise of 26 µmol/L in 48 h) or urine under 0.5 ml/kg/h for 6–12 h; 2 = 2.0–2.9× or under 0.5 ml/kg/h for 12 h+; 3 = 3× or more, creatinine 354 µmol/L or more, under 0.3 ml/kg/h for 24 h, no urine for 12 h, or started on dialysis.",
+ "<strong>Life-threatening complications (AEIOU)</strong>: Acidosis, Electrolytes (potassium), Intoxication (lithium, toxic alcohols), Overload (pulmonary oedema), Uraemia (pericarditis, confusion, bleeding).",
+ "AKI with sepsis, a long lie, or a blocked catheter is common in older people and easily missed."]);
+add("aki", "scene", [
+ "Think of the cause in three parts: <strong>pre-renal</strong> (dry, bleeding, sepsis, heart failure, low BP), <strong>renal</strong> (drugs, rhabdomyolysis, glomerulonephritis), <strong>post-renal</strong> (blocked catheter, enlarged prostate, stones, pelvic tumour).",
+ "Feel for a full bladder; check the catheter is draining; flush or change it if your service allows.",
+ "<strong>Sick day rules (SADMANS)</strong>: Sulfonylureas, ACE inhibitors, Diuretics, Metformin, ARBs, NSAIDs, SGLT2 inhibitors. Pause during D&V, fever or sweats; restart 24–48 hours after eating and drinking normally.",
+ "Rhabdo risk: long lie, crush, seizures, stimulants, extreme exercise: dark urine.",
+ "Fluids if dry per JRCALC, but carefully in heart failure, dialysis patients or if not passing urine.",
+ "Lithium users with D&V or AKI: lithium toxicity (tremor, confusion, ataxia)."]);
+add("aki", "hosp", [
+ "Urine dip for blood and protein (glomerulonephritis); hourly urine output (catheter if critically ill).",
+ "Ultrasound within 24 hours if obstruction suspected or no cause found; within 6 hours if an infected obstructed kidney is suspected (NG148).",
+ "Medicine review: stop nephrotoxics; reduce doses of renally cleared drugs (gentamicin, vancomycin, morphine, LMWH).",
+ "Refer to nephrology if stage 3, possible glomerulonephritis, kidney transplant, or not responding."]);
+tags("aki", "kidney failure renal failure not passing urine passing little urine anuria oliguria creatinine raised rising creatinine dark urine sick day rules sadmans lithium");
+diff("aki", [["High potassium (hyperkalaemia)","Weakness, ECG changes","hyperkalaemia"],["Urosepsis and pyelonephritis","Fever, loin pain","urosepsis"],["Dialysis emergencies","Known dialysis","dialysis-emerg"],["Haemolytic uraemic syndrome (HUS)","Child after bloody diarrhoea","hus"],["Suspected sepsis","Infection","sepsis"]]);
+
+/* Cross-links */
+diff("kidney", [["Dialysis emergencies","Missed session, fistula bleed, PD peritonitis","dialysis-emerg"],["High potassium (hyperkalaemia)","ECG changes","hyperkalaemia"]]);
+diff("uti", [["Urosepsis and pyelonephritis","Fever, loin pain, rigors","urosepsis"],["Acute prostatitis","Men, perineal pain","prostatitis"]]);
+diff("liver", [["Liver failure: encephalopathy, SBP and variceal bleed","Confused, bleeding, fever","decomp-liver"],["New jaundice (yellow skin or eyes)","New yellowing","jaundice"]]);
+diff("diabetes", [["DKA and HHS (high sugar emergencies)","Ketones, acidosis, very high sugar","dka"]]);
+diff("abdominal-pain", [["Perforated peptic ulcer","Sudden, rigid abdomen","perf-ulcer"]]);
+diff("gi-bleed", [["Liver failure: encephalopathy, SBP and variceal bleed","Known cirrhosis","decomp-liver"]]);
+diff("adult-dv", [["C. difficile diarrhoea","After antibiotics","c-diff"]]);
+diff("gastroenteritis", [["Haemolytic uraemic syndrome (HUS)","Bloody diarrhoea then little urine","hus"]]);
+diff("cellulitis", [["Necrotising fasciitis","Pain out of proportion","nec-fasc"]]);
+diff("epididymo", [["Fournier's gangrene","Skin necrosis, sepsis","fournier"]]);
+diff("febrile-child", [["Sepsis in children (under 16)","High-risk features","sepsis-child"]]);
+diff("rhabdo", [["High potassium (hyperkalaemia)","ECG changes","hyperkalaemia"]]);
+diff("copd", [["Blood gases (ABG and VBG)","Type 2 respiratory failure","blood-gas"]]);
+diff("cancer", [["Neutropenic sepsis (chemotherapy)","Chemo in last 30 days","neutropenic-sepsis"]]);
+add("kidney", "scene", ["Missed dialysis, fistula bleed, PD peritonitis or line infection: see the Dialysis emergencies card."]);
+add("diabetes", "scene", ["Suspected DKA or HHS: see the DKA and HHS card."]);
+})();
+
+/* ---------- Blood gas interpreter (on the Blood gases card) ---------- */
+function gasRead(o){
+  const L = [], f = n => (Math.round(n * 100) / 100).toString();
+  const { ph, co2, hco3, na, cl, lac, k, glu, ven } = o;
+  if (!(ph > 6.5 && ph < 8) || !(co2 > 0) || !(hco3 > 0)) return { head: "Enter pH, CO₂ and HCO₃⁻", lines: [] };
+  let pa = ph, pc = co2;
+  if (ven) { pa = ph + 0.03; pc = co2 - 0.8; L.push("Venous gas: pH is about 0.03 lower and CO₂ about 0.8 kPa higher than arterial, so compensation is only a rough guide. A VBG can't tell you oxygenation."); }
+  const acid = pa < 7.35, alk = pa > 7.45;
+  const rA = pc > 6.0, rL = pc < 4.7, mA = hco3 < 22, mL = hco3 > 26;
+  const mmhg = pc / 0.133, pcc = ven ? co2 - 0.5 : co2, tol = ven ? 0.8 : 0.3;
+  let head = "";
+  if (acid) {
+    if (mA && !rA) head = "Metabolic acidosis";
+    if (rA && !mA) head = "Respiratory acidosis";
+    if (rA && mA) head = "Mixed respiratory and metabolic acidosis";
+    if (!rA && !mA) head = "Acidaemia: check the values";
+  } else if (alk) {
+    if (mL && !rL) head = "Metabolic alkalosis";
+    if (rL && !mL) head = "Respiratory alkalosis";
+    if (rL && mL) head = "Mixed respiratory and metabolic alkalosis";
+    if (!rL && !mL) head = "Alkalaemia: check the values";
+  } else {
+    if ((rA && mL) || (rL && mA)) head = "Normal pH with abnormal CO₂ and HCO₃⁻: fully compensated or a mixed disorder";
+    else if (rA || rL || mA || mL) head = "Normal pH: possible mixed disorder";
+    else head = "No acid–base disturbance";
+  }
+  if (pa < 7.2) L.push("pH under 7.2: severe acidaemia.");
+  if (pa > 7.55) L.push("pH over 7.55: severe alkalaemia.");
+  /* compensation */
+  if (head.startsWith("Metabolic acidosis")) {
+    const e = (1.5 * hco3 + 8) * 0.133;
+    if (pcc > e + tol) L.push(`Expected CO₂ about ${f(e)} kPa (Winter's): actual is higher, so there's also a respiratory acidosis. Tiring, sedated or chest problem?`);
+    else if (pcc < e - tol) L.push(`Expected CO₂ about ${f(e)} kPa: actual is lower, so there's also a respiratory alkalosis (e.g. salicylate, sepsis, PE).`);
+    else L.push(`CO₂ is about right for compensation (expected about ${f(e)} kPa arterial).`);
+  }
+  if (head.startsWith("Metabolic alkalosis")) {
+    const e = (0.7 * hco3 + 20) * 0.133;
+    L.push(pcc > e + 0.6 + tol ? `CO₂ higher than expected (about ${f(e)}): also respiratory acidosis.` : pcc < e - 0.6 - tol ? `CO₂ lower than expected (about ${f(e)}): also respiratory alkalosis.` : `CO₂ is about right for compensation (expected about ${f(e)}).`);
+    L.push("Common causes: vomiting, NG losses, diuretics, low potassium.");
+  }
+  if (head.startsWith("Respiratory acidosis")) {
+    const d = mmhg - 40, ac = 24 + 0.1 * d, ch = 24 + 0.35 * d;
+    L.push(hco3 >= ch - 2 ? "HCO₃⁻ raised as expected for chronic CO₂ retention (e.g. COPD): acute-on-chronic if pH low." : hco3 <= ac + 2 ? "HCO₃⁻ hasn't risen: acute respiratory acidosis (e.g. opioids, exhaustion, severe asthma)." : "HCO₃⁻ partly raised: acute-on-chronic CO₂ retention.");
+    L.push("Ventilatory failure: think NIV (COPD) or ventilation; avoid excess oxygen if CO₂ retainer.");
+  }
+  if (head.startsWith("Respiratory alkalosis")) {
+    const d = 40 - mmhg, ac = 24 - 0.2 * d;
+    L.push(hco3 <= ac - 2 ? "HCO₃⁻ lower than acute change: chronic or mixed with metabolic acidosis." : "Acute over-breathing.");
+    L.push("Causes: pain, anxiety, PE, sepsis, pneumonia, early salicylate, pregnancy. Rule out the serious ones before 'anxiety'.");
+  }
+  /* anion gap */
+  if (na > 0 && cl > 0) {
+    const ag = na - (cl + hco3);
+    if (ag > 12) L.push(`Anion gap ${f(ag)} (raised). Causes: lactate, ketones (DKA, alcohol, starvation), kidney failure, toxins (salicylate, methanol, ethylene glycol, metformin).`);
+    else if (mA) L.push(`Anion gap ${f(ag)} (normal). Normal-gap acidosis: diarrhoea, ileostomy, large volumes of 0.9% saline, renal tubular acidosis.`);
+    else L.push(`Anion gap ${f(ag)} (normal).`);
+  } else if (mA) L.push("Add sodium and chloride to work out the anion gap.");
+  if (lac > 0) L.push(lac > 4 ? `Lactate ${f(lac)}: severe. Think shock, sepsis, ischaemia (bowel, limb), seizures, metformin.` : lac > 2 ? `Lactate ${f(lac)}: raised. With infection, NICE treats this as high-risk sepsis.` : `Lactate ${f(lac)}: normal.`);
+  if (k > 0) L.push(k >= 6.5 ? `K⁺ ${f(k)}: severe hyperkalaemia. ECG and monitor; time-critical.` : k >= 6 ? `K⁺ ${f(k)}: moderate hyperkalaemia.` : k >= 5.5 ? `K⁺ ${f(k)}: mild hyperkalaemia.` : k < 2.5 ? `K⁺ ${f(k)}: severe hypokalaemia. Arrhythmia risk.` : k < 3.5 ? `K⁺ ${f(k)}: low.` : `K⁺ ${f(k)}: normal.`);
+  if (glu > 0) {
+    if (glu < 4) L.push(`Glucose ${f(glu)}: hypoglycaemia. Treat per JRCALC.`);
+    else if (glu > 30 && !(mA && pa < 7.3)) L.push(`Glucose ${f(glu)}: very high without much acidosis: think HHS.`);
+    else if (glu > 11 && mA) L.push(`Glucose ${f(glu)} with metabolic acidosis: think DKA. Check ketones.`);
+    else if (glu > 11) L.push(`Glucose ${f(glu)}: high.`);
+  } else if (mA) L.push("Metabolic acidosis: check glucose and ketones (DKA can occur with a normal glucose on SGLT2 inhibitors).");
+  return { head, lines: L };
+}
+const GAS_EX = {
+  dka: { ph:7.08, co2:2.4, hco3:7, na:134, cl:98, lac:2.1, k:5.8, glu:28, ven:true },
+  copd: { ph:7.29, co2:9.1, hco3:32, na:139, cl:96, lac:1.2, k:4.2, glu:7, ven:false },
+  vomit: { ph:7.52, co2:6.3, hco3:38, na:136, cl:88, lac:1.0, k:2.9, glu:6, ven:true },
+  sepsis: { ph:7.27, co2:3.6, hco3:14, na:137, cl:102, lac:5.4, k:4.6, glu:9, ven:true }
+};
+function gasHtml(){
+  const F = [["ph","pH",""],["co2","CO₂","kPa"],["hco3","HCO₃⁻","mmol/L"],["lac","Lactate","mmol/L"],["k","K⁺","mmol/L"],["glu","Glucose","mmol/L"],["na","Na⁺","mmol/L"],["cl","Cl⁻","mmol/L"]];
+  return `<section class="card gas-tool" id="s-gas"><h3>Gas interpreter</h3>
+  <p class="gas-note">Type the values from the gas. It reads the acid–base, compensation, anion gap, lactate, potassium and glucose. A learning aid: the patient decides, not the number.</p>
+  <div class="seg gas-type" role="group" aria-label="Sample type"><button type="button" data-v="0" aria-pressed="false">Arterial</button><button type="button" data-v="1" aria-pressed="true">Venous</button></div>
+  <div class="gas-grid">${F.map(([k, l, u]) => `<label><span>${l}${u ? ` <small>${u}</small>` : ""}</span><input type="number" inputmode="decimal" step="any" data-g="${k}"></label>`).join("")}</div>
+  <div class="gas-ex"><span>Examples:</span>${[["dka","DKA"],["copd","COPD"],["vomit","Vomiting"],["sepsis","Sepsis"]].map(([k, l]) => `<button type="button" data-ex="${k}">${l}</button>`).join("")}<button type="button" data-ex="clear">Clear</button></div>
+  <div class="gas-out" aria-live="polite"></div>
+  <p class="gas-note"><a href="#gases">Full blood gas guide in Learn ›</a></p></section>`;
+}
+function gasWire(box){
+  let ven = true;
+  const run = () => {
+    const o = { ven }; box.querySelectorAll("[data-g]").forEach(i => o[i.dataset.g] = parseFloat(i.value));
+    const r = gasRead(o);
+    box.querySelector(".gas-out").innerHTML = `<b>${r.head}</b>${r.lines.length ? `<ul>${r.lines.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}`;
+  };
+  const setVen = v => { ven = v; box.querySelectorAll(".gas-type button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.v === "1") === v))); };
+  box.addEventListener("input", run);
+  box.addEventListener("click", e => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.v !== undefined) { setVen(t.dataset.v === "1"); run(); }
+    if (t.dataset.ex) {
+      const ex = GAS_EX[t.dataset.ex];
+      box.querySelectorAll("[data-g]").forEach(i => i.value = ex ? ex[i.dataset.g] : "");
+      if (ex) setVen(ex.ven); run();
+    }
+  });
+  run();
+}
+(function(){
+  const st = document.createElement("style");
+  st.textContent = `.gas-tool .gas-note{font-size:.86rem;color:var(--muted,#98989F);margin:6px 0 10px}
+.gas-type{display:flex;gap:6px;margin:6px 0 12px}.gas-type button{flex:1;min-height:38px;border-radius:10px;border:1px solid var(--line,#38383A);background:transparent;color:inherit;font:600 .95rem var(--sans)}
+.gas-type button[aria-pressed="true"]{background:#0A84FF;border-color:#0A84FF;color:#fff}
+.gas-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.gas-grid label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:600}.gas-grid small{font-weight:400;color:var(--muted,#98989F)}
+.gas-grid input{min-height:42px;border-radius:10px;border:1px solid var(--line,#38383A);background:var(--raise2,#2C2C2E);color:inherit;padding:8px 10px;font:500 1.05rem var(--sans);width:100%;box-sizing:border-box}
+.gas-ex{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0;font-size:.85rem}.gas-ex button{min-height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line,#38383A);background:transparent;color:inherit;font:600 .85rem var(--sans)}
+.gas-out{border-radius:12px;padding:12px 14px;background:var(--raise2,#2C2C2E)}.gas-out b{display:block;font-size:1.05rem;margin-bottom:4px}.gas-out ul{margin:6px 0 0;padding-left:18px}.gas-out li{margin:4px 0;line-height:1.4}`;
+  document.head.appendChild(st);
+})();
+renderCard = (function(prev){ return function(c){
+  const r = prev.apply(this, arguments);
+  if (c && c.id === "blood-gas" && !(typeof LEARN_RENDER !== "undefined" && LEARN_RENDER)) {
+    const sc = detail.querySelector("#s-scene");
+    if (sc && !detail.querySelector("#s-gas")) { sc.insertAdjacentHTML("afterend", gasHtml()); gasWire(detail.querySelector("#s-gas")); }
+  }
+  return r;
+}; })(renderCard);
+
 /* ---------- Fuller hospital treatment for the thinnest cards ---------- */
 (function(){
 const MORE = {
@@ -15822,6 +16549,11 @@ Object.assign(CATCH, {
 "haemorrhoids":[["Rectal bleeding","Don't assume piles: consider colorectal cancer or IBD in new bleeding."]]
 });
 
+/* v99 late hooks (after CATCH and TK_MAP exist) */
+if (CATCH.sepsis) CATCH.sepsis.push(["Normal temperature","Fever is absent in many septic older or immunosuppressed patients. NEWS2 and the story matter more."],["Chemo patient who 'looks fine'","Neutropenic sepsis can be lethal with a near-normal NEWS2."]);
+if (CATCH.aki) CATCH.aki.push(["Blocked catheter","A catheter that isn't draining is post-renal AKI: check it first."]); else CATCH.aki = [["Blocked catheter","A catheter that isn't draining is post-renal AKI: check it first."],["Triple whammy","ACE inhibitor or ARB plus diuretic plus NSAID, then D&V, is a classic cause."]];
+if (TK_MAP.aki && !TK_MAP.aki.includes("sepsis")) TK_MAP.aki.push("sepsis","news2");
+
 /* ---------- Recovery time frames (typical, adults unless stated) ---------- */
 // id: [[stage, typical time], ...], "get it checked if", note
 const RECOVERY = {
@@ -16457,6 +17189,30 @@ const JOB_CONCEPTS = [
  ["Domestic abuse or safeguarding", /domestic|\bdv\b|abuse|safeguard\w*|strangul\w*|neglect/, [["domestic-abuse",6],["sexual-assault",1]], [], []],
  ["Sexual assault", /sexual assault|raped|rape\b/, [["sexual-assault",7]], [], []],
  ["Tracheostomy or devices", /trache\w*|laryngectomy|\bpeg\b|\bshunt\b|\bicd\b|\blvad\b/, [["trache",3],["tubes-shunts",3],["cardiac-devices",3]], [], []]
+ ,["Chemotherapy", /chemo\w*|anti.?cancer (treatment|drug\w*)|immunotherap\w*|neutropen\w*|oncology|having treatment for (cancer|leukaemia|lymphoma)/, [["neutropenic-sepsis",6],["cancer",2]], [["neutropenic-sepsis","Chemo in the last 30 days and unwell: neutropenic sepsis, antibiotics within 1 hour"]], []]
+ ,["Dialysis", /dialys\w*|haemodialys\w*|\bav fistula|fistula (arm|bleed\w*|clotted|no buzz)|bleeding fistula|\bpd (bag|fluid|patient|catheter)|vascath|tesio|missed (a |their |his |her )?(session|dialysis)/, [["dialysis-emerg",10],["kidney",3],["hyperkalaemia",2]], [["hyperkalaemia","Missed dialysis or weak: ECG for high potassium"]], []]
+ ,["High potassium", /high (potassium|k\+?)\b|raised (potassium|k\+?)\b|hyperkal\w*|potassium (of |is )?[6-9](\.\d)?\b|\bk\+? (of |is )?[6-9]\.\d|peaked t/, [["hyperkalaemia",10],["aki",2],["kidney",1]], [["hyperkalaemia","ECG and monitor; time-critical if ECG changes"]], []]
+ ,["Low potassium", /low (potassium|k\+?)\b|hypokal\w*|potassium (of |is )?[12](\.\d)?\b/, [["hypokalaemia",10]], [], []]
+ ,["DKA", /\bdka\b|ketoacidos\w*|ketone\w*|\bhhs\b|hyperosmolar|pear.?drops?|kussmaul/, [["dka",10],["diabetes",2]], [["dka","Check glucose and ketones; DKA can occur with a normal sugar on SGLT2 inhibitors"]], []]
+ ,["Diabetic", /diabet\w*|type (1|one|i)\b|\bt1dm?\b|\biddm\b|insulin|insulin pump/, [["diabetes",2]], [], []]
+ ,["Caesarean or pregnancy loss", /caesarean|c.?section|\blscs\b|miscarr\w*|termination|\btop\b|days? post (birth|delivery|natal|section)|weeks? post (birth|delivery|natal|section)/, [["postnatal",3]], [], []]
+ ,["Pyelonephritis", /pyelo\w*|urosepsis|kidney infection|loin pain|flank pain|renal angle/, [["urosepsis",6],["uti",2]], [], []]
+ ,["Necrotising infection", /necrotis\w*|flesh.?eating|nec(rotising)? ?fasc\w*|pain out of proportion/, [["nec-fasc",10]], [["nec-fasc","Pain out of proportion to the skin: necrotising fasciitis"]], []]
+ ,["Genital or perineal", /scrot\w*|perine\w*|genital\w*|\btestic\w*|testes|testicle\w*/, [], [], []]
+ ,["Fournier", /fournier\w*/, [["fournier",10]], [], []]
+ ,["Foreskin", /paraphimosis|phimosis|foreskin|glans/, [["paraphimosis",10]], [], []]
+ ,["Prostate", /prostat\w*/, [["prostatitis",3],["retention",2]], [], []]
+ ,["Perforation", /perforat\w* (ulcer|bowel|stomach|duodenal|gut)|rigid (abdo\w*|tummy|stomach|belly)|board.?like|peritonit\w*|(stomach|peptic|duodenal|gastric) ulcer/, [["perf-ulcer",8],["abdominal-pain",2]], [["perf-ulcer","Sudden pain with a rigid abdomen: perforation. Erect CXR or CT"]], []]
+ ,["Food stuck", /food (stuck|bolus)|stuck in (my |his |her |their |the )?(throat|gullet|chest|oesophagus)|can'?t swallow|cannot swallow|unable to swallow|drool\w*|spitting (out )?(saliva|spit)|button battery|swallowed (a )?(battery|magnet\w*)/, [["food-bolus",8],["choking",2]], [["food-bolus","Can't swallow saliva: needs endoscopy within 6 hours"]], []]
+ ,["Liver disease", /cirrho\w*|liver (disease|failure|problem\w*)|varice\w*|ascites|encephalopath\w*|hepatic|alcoholic liver|\barld\b|\bsbp\b|bacterial peritonitis/, [["decomp-liver",6],["liver",4]], [["decomp-liver","Confused, bleeding or feverish with liver disease: decompensation"]], []]
+ ,["Jaundice", /jaundic\w*|yellow (skin|eyes|sclera\w*|colour)|turn\w* yellow|going yellow|icteric/, [["jaundice",10],["biliary",2],["decomp-liver",1]], [["biliary","Jaundice with fever and RUQ pain: cholangitis"]], []]
+ ,["C. difficile", /c\.? ?diff\w*|clostrid\w*/, [["c-diff",10]], [], []]
+ ,["Antibiotics", /antibiotic\w*|\babx\b|amoxicillin|co.?amoxiclav|clindamycin|cephalosporin|ciprofloxacin/, [], [], []]
+ ,["E. coli or HUS", /\bhus\b|haemolytic uraemic|e\.? ?coli|o157|\bstec\b|petting (zoo|farm)|farm visit/, [["hus",8]], [], []]
+ ,["Nephrotic", /nephrotic|puffy (eyes|face|eyelids)|swollen (eyes|eyelids|face) (in the )?morning|frothy (urine|wee|pee)|protein in (the )?(urine|wee)/, [["nephrotic",9]], [], []]
+ ,["Blood gas", /blood gas\w*|\babg\b|\bvbg\b|\bph (of |is )?[67]\.\d|\blactate\b|acidosis|acidotic|alkalosis|bicarb\w*|base excess|\bpco2\b|\bco2 retain\w*|retains? co2|type (2|ii) resp\w*/, [["blood-gas",9]], [], []]
+ ,["Low urine output", /not passing (much |any )?urine|passing (very )?little urine|not (peeing|weeing)|no urine|reduced urine|less urine|anuri\w*|oliguri\w*|no wet nappies|fewer wet nappies|dry nappies/, [["aki",6],["retention",3]], [["retention","Palpable bladder? Blocked catheter?"]], []]
+ ,["Very unwell child signs", /mottl\w*|floppy|lethargic|grunting|non.?blanch\w*|not responding|hard to wake|ashen/, [["sepsis",2]], [], []]
 ];
 const JOB_STOP = new Set("a an the and or with of in on at to for from his her their is was has have had been not no yes year years old yo y o male female man woman pt patient c o co complaining complains query ? x 999 111 call job cat category history hx known pmh likely possible since today yesterday hours hour mins minutes days day ago pain acute severe worse sudden onset query unwell possible suspected very bad".split(" "));
 function jobParse(text){
@@ -16582,8 +17338,34 @@ function jobMatch(text){
   if ((/epigastr|indigestion|heartburn/.test(tl) || (/sweat|clammy|diaphore|grey/.test(tl) && (L.has("Abdominal pain") || L.has("Vomiting and diarrhoea") || L.has("Breathlessness") || L.has("Collapse")))) && (age === null || age >= 30)) {
     add("chest-pain", 4, "Epigastric pain, sweating or nausea can be MI"); dm["chest-pain"] = "Epigastric pain, nausea or sweating can be ACS: 12-lead ECG";
   }
+  // v99 combinations
+  const fever = L.has("Fever or infection"), unwell = L.has("Generally unwell") || L.has("Confusion") || L.has("Very unwell child signs");
+  if (L.has("Chemotherapy") && (fever || unwell || L.has("Breathlessness") || L.has("Vomiting and diarrhoea"))) { add("neutropenic-sepsis", 9, "Unwell after chemotherapy"); dm["neutropenic-sepsis"] = "Chemo in the last 30 days: neutropenic sepsis, antibiotics within 1 hour"; }
+  if (L.has("Dialysis") && /weak|missed|slow pulse|brady|palpitat|collaps/.test(tl)) { add("hyperkalaemia", 7, "Dialysis patient, weak or missed session"); }
+  if (L.has("Dialysis") && L.has("Breathlessness")) add("dialysis-emerg", 3, "Breathless dialysis patient: fluid overload");
+  if (L.has("Dialysis")) { if (S["aki"]) S["aki"] = Math.min(S["aki"], 2); }
+  if ((L.has("High blood sugar") || L.has("Diabetic")) && (L.has("Vomiting and diarrhoea") || L.has("Abdominal pain") || L.has("Breathlessness") || L.has("Reduced consciousness") || L.has("Confusion"))) { add("dka", 9, "Diabetic with vomiting, abdominal pain or breathing change"); dm["dka"] = "Check glucose and ketones: DKA"; }
+  if (L.has("High blood sugar")) add("dka", 4, "High blood sugar");
+  const postBirth = J.preg || /postnatal|post.?partum|gave birth|after (giving )?birth|caesarean|c.?section|\blscs\b|miscarr|termination|days? post|weeks? post/.test(tl);
+  if (postBirth && (fever || unwell || /shiver|rigor|smelly|offensive|discharge|wound/.test(tl))) { add("maternal-sepsis", 10, "Fever or unwell in pregnancy or after birth"); dm["maternal-sepsis"] = "Pregnant or recently pregnant: use maternal sepsis criteria, not NEWS2"; }
+  if (!postBirth) { delete S["maternal-sepsis"]; delete dm["maternal-sepsis"]; }
+  if (age !== null && age < 16 && (fever || L.has("Very unwell child signs"))) add("sepsis-child", L.has("Very unwell child signs") ? 9 : 4, "Child: sepsis risk features");
+  if (L.has("Urinary") && fever) { add("urosepsis", 8, "Urinary symptoms with fever"); }
+  if (L.has("Pyelonephritis") && fever) add("urosepsis", 5, "Loin pain with fever");
+  if (/kidney stone|renal colic|\bstones?\b/.test(tl) && fever) { add("urosepsis", 8, "Kidney stone with fever"); dm["urosepsis"] = "Stone plus fever: infected obstructed kidney, needs drainage"; }
+  if (/cellulitis|skin infection|infected (leg|arm|wound)|red (leg|arm)/.test(tl) && /severe pain|very painful|spreading (fast|quickly|rapidly)|rapidly spreading|purple|black|dusky|blister\w*|crepitus|out of proportion/.test(tl)) { add("nec-fasc", 9, "Severe or rapidly spreading skin infection"); dm["nec-fasc"] = "Pain out of proportion or rapid spread: necrotising fasciitis"; }
+  if (L.has("Genital or perineal") && (/black|dusky|purple|necro|crepitus|smell|rotting/.test(tl) || (fever && /diabet/.test(tl)))) { add("fournier", 9, "Genital or perineal infection with skin change or sepsis"); dm["fournier"] = "Fournier's gangrene: surgical emergency"; }
+  if (J.sex !== "F" && (L.has("Prostate") || /perine\w*|rectal pain/.test(tl)) && (fever || L.has("Urinary"))) add("prostatitis", 8, "Male with fever, perineal pain or urinary symptoms");
+  if (J.sex === "F") delete S["prostatitis"];
+  if (/can'?t (pee|wee|pass (urine|water))|unable to pass urine|not able to pass urine|retention/.test(tl)) add("retention", 4, "Can't pass urine");
+  if (L.has("Abdominal pain") && /sudden|rigid|board|lying still|peritonit/.test(tl) && /epigastr|upper|rigid|board/.test(tl)) add("perf-ulcer", 6, "Sudden upper abdominal pain, rigid abdomen");
+  if (L.has("Liver disease") && (L.has("Confusion") || L.has("GI bleed") || fever || L.has("Abdominal pain") || L.has("Reduced consciousness"))) { add("decomp-liver", 8, "Liver disease with confusion, bleeding, fever or pain"); }
+  const diarr = /diarrh|loose stool|runny poo|\bd\s*&?\s*v\b/.test(tl);
+  if (diarr && (L.has("Antibiotics") || /care home|nursing home|hospital stay|recently (in|discharged)/.test(tl))) add("c-diff", L.has("Antibiotics") ? 8 : 3, "Diarrhoea after antibiotics or in a care setting");
+  if (age !== null && age < 16 && /bloody (diarrh\w*|poo|stool\w*)|blood in (the )?(stool|poo|diarrh\w*)/.test(tl)) { add("hus", L.has("Low urine output") || /pale|bruis|petechi|puffy|swollen/.test(tl) ? 10 : 4, "Child with bloody diarrhoea"); dm["hus"] = "Bloody diarrhoea in a child: check urine output, pallor, bruising (HUS)"; }
+  if (age !== null && age < 16 && L.has("Low urine output") && diarr) add("hus", 4, "Child with diarrhoea and little urine");
   // children's cards only for children
-  const PAEDS = ["febrile-child", "gastroenteritis", "bronchiolitis", "croup", "febrile-convulsion", "intussusception", "rash-child", "pulled-elbow", "crying-baby"];
+  const PAEDS = ["febrile-child", "gastroenteritis", "bronchiolitis", "croup", "febrile-convulsion", "intussusception", "rash-child", "pulled-elbow", "crying-baby", "sepsis-child", "hus"];
   if (age !== null && age >= 16) PAEDS.forEach(id => { delete S[id]; delete dm[id]; });
   else if (age === null) PAEDS.forEach(id => { if (S[id]) S[id] *= 0.3; });
   // fallback: words against card names and tags
@@ -17363,7 +18145,7 @@ function iosRenderTools(){
 function iosCardPanes(c){
   const flags = detail.querySelector("#s-flags"); if (!flags || detail.querySelector(".ios-seg")) return;
   detail.classList.add("ios-card");
-  const P = [["On scene", ["#s-about", "#s-scene", "#s-catch", "#s-tools", "#s-recovery", "#s-medtime", "#s-ddx", "#s-safe", "#s-adv", "#s-norm", "#s-ho", ".pfnote"]], ["Hospital", ["#s-hosp", "#s-hb", "#s-inv", "#s-htx", "#s-tx", ".srcline"]]];
+  const P = [["On scene", ["#s-about", "#s-scene", "#s-gas", "#s-catch", "#s-tools", "#s-recovery", "#s-medtime", "#s-ddx", "#s-safe", "#s-adv", "#s-norm", "#s-ho", ".pfnote"]], ["Hospital", ["#s-hosp", "#s-hb", "#s-inv", "#s-htx", "#s-tx", ".srcline"]]];
   if (IOS_PANE > P.length - 1) IOS_PANE = 0;
   const PM = [
     ["#30D158", "#062A12", "#000", "What to do on scene", "Assessment, differentials, advice if leaving at home, and handover", '<path d="M7 18v-5a5 5 0 0 1 10 0v5"/><rect x="5" y="18" width="14" height="3.5" rx="1"/><path d="M12 2v2.2M4.6 5.1l1.5 1.5M19.4 5.1l-1.5 1.5M2.5 11.5h2M19.5 11.5h2"/><path d="M10 13.5a2 2 0 0 1 2-2"/>'],
@@ -17447,6 +18229,186 @@ setTimeout(function iosInit(){
   renderList();
   show(location.hash.slice(1));
 }, 0);
+
+const SYS_ICONS = {
+  breath:'<path d="M12 3v7.5M12 10.5l-2.2 1.6M12 10.5l2.2 1.6"/><path d="M9.6 7.2C7 7.2 4 10.8 4 15.6c0 2.2 1 3.4 2.8 3.4 1.8 0 3.2-1 3.2-3.5V10"/><path d="M14.4 7.2c2.6 0 5.6 3.6 5.6 8.4 0 2.2-1 3.4-2.8 3.4-1.8 0-3.2-1-3.2-3.5V10"/>',
+  heart:'<path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.2a4.2 4.2 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/><path d="M7.5 12h2.4l1.2-2.2 2 4.4 1.2-2.2h2.2"/>',
+  brain:'<path d="M12 5.5a3 3 0 0 0-5.6-1.2A3 3 0 0 0 4 9.2a3 3 0 0 0 .6 5A3.4 3.4 0 0 0 8.2 19.6 3 3 0 0 0 12 18.6z"/><path d="M12 5.5a3 3 0 0 1 5.6-1.2A3 3 0 0 1 20 9.2a3 3 0 0 1-.6 5 3.4 3.4 0 0 1-3.6 5.4A3 3 0 0 1 12 18.6"/>',
+  infect:'<circle cx="12" cy="12" r="4.4"/><path d="M12 7.6V5M12 16.4V19M7.6 12H5M16.4 12H19M8.9 8.9 7.1 7.1M15.1 15.1l1.8 1.8M8.9 15.1l-1.8 1.8M15.1 8.9l1.8-1.8"/><circle cx="12" cy="3.6" r="1.2"/><circle cx="12" cy="20.4" r="1.2"/><circle cx="3.6" cy="12" r="1.2"/><circle cx="20.4" cy="12" r="1.2"/><circle cx="6.1" cy="6.1" r="1.1"/><circle cx="17.9" cy="17.9" r="1.1"/><circle cx="6.1" cy="17.9" r="1.1"/><circle cx="17.9" cy="6.1" r="1.1"/>',
+  abdo:'<path d="M6.5 3.5h10.5a3.2 3.2 0 0 1 0 6.4H7a3.2 3.2 0 0 0 0 6.4h10a3.2 3.2 0 0 1 0 6.4H9"/>',
+  uro:'<path d="M8.6 4C5.6 4 4 7.2 4 11.4S5.6 19.5 8.6 19.5c2 0 2.6-1.8 2.6-3.4 0-1.5-1.6-2.2-1.6-3.8s1.6-2.4 1.6-4.2S10.6 4 8.6 4z"/><path d="M15.4 4c3 0 4.6 3.2 4.6 7.4s-1.6 8.1-4.6 8.1c-2 0-2.6-1.8-2.6-3.4 0-1.5 1.6-2.2 1.6-3.8s-1.6-2.4-1.6-4.2S13.4 4 15.4 4z"/>',
+  gyn:'<circle cx="12" cy="8.8" r="5"/><path d="M12 13.8V21M8.8 17.8h6.4"/>',
+  preg:'<path d="M3.5 10.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M12 10.5V3a8.5 8.5 0 0 1 8.5 7.5"/><path d="M3.5 10.5 2 7"/><circle cx="7.5" cy="20.5" r="1.4"/><circle cx="16.5" cy="20.5" r="1.4"/>',
+  injury:'<path d="M4.6 14.4 14.4 4.6a3.5 3.5 0 0 1 5 5L9.6 19.4a3.5 3.5 0 0 1-5-5z"/><path d="M9.5 9.5l5 5"/><circle cx="12" cy="11" r=".7"/><circle cx="13" cy="12" r=".7"/><circle cx="11" cy="12" r=".7"/><circle cx="12" cy="13" r=".7"/>',
+  env:'<path d="M14 14.6V5a2 2 0 0 0-4 0v9.6a4 4 0 1 0 4 0z"/><path d="M12 17.6v-6"/>',
+  ent:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+  endo:'<path d="M12 3.5s6.2 6.6 6.2 11.2a6.2 6.2 0 0 1-12.4 0C5.8 10.1 12 3.5 12 3.5z"/><path d="M9.2 15a2.8 2.8 0 0 0 2.8 2.8"/>',
+  mh:'<path d="M9 21v-4.4A7 7 0 0 1 5 10.2 7 7 0 0 1 12 3a7 7 0 0 1 7 6.6l1.6 3.2h-1.6v2.6a2 2 0 0 1-2 2H15V21"/><path d="M12 12.6s-2.6-1.5-2.6-3.3a1.3 1.3 0 0 1 2.6-.6 1.3 1.3 0 0 1 2.6.6c0 1.8-2.6 3.3-2.6 3.3z"/>',
+  complex:'<circle cx="10" cy="4.6" r="1.8"/><path d="M10 8.2v5.8l-2.2 7M10 14l3 7M10 9.8 6.8 13M10 9.8l3.6 2.4h1.8M15.4 12.2V21"/>',
+  skin:'<path d="M3 8.5c3-2 6 2 9 0s6-2 9 0M3 13c3-2 6 2 9 0s6-2 9 0M3 18.5h18"/>'
+};
+
+/* body systems: grouped two-column cards (Round 3, B + D) */
+const SYS_FAMS = [
+  ["abc", "Airway, breathing and circulation", ["breath","heart","brain","infect"]],
+  ["organ", "Organs and metabolism", ["abdo","uro","endo"]],
+  ["women", "Women's health", ["gyn","preg"]],
+  ["inj", "Injuries and environment", ["injury","env","skin","ent"]],
+  ["mind", "Mind and complex care", ["mh","complex"]]
+];
+const SYS_FAM_OF = {}; SYS_FAMS.forEach(f => f[2].forEach(k => SYS_FAM_OF[k] = f[0]));
+function sysSvg(k, size){ return `<svg aria-hidden="true" width="${size||18}" height="${size||18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${SYS_ICONS[k] || SYS_ICONS.complex}</svg>`; }
+iosIc = function(key){
+  if (!SYS_ICONS[key]) return `<span class="ios-ic" style="background:${IOS_COL[key] || "#636366"}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${IOS_ICONS[key] || IOS_ICONS.complex}"/></svg></span>`;
+  return `<span class="ios-ic sys-tile fam-${SYS_FAM_OF[key] || "inj"}">${sysSvg(key)}</span>`;
+};
+iosRenderSystems = (function(prev){ return function(){
+  prev.apply(this, arguments);
+  const box = document.getElementById("ios-sys"); if (!box || q.value.trim()) return;
+  const pool = CARDS.filter(c => inCat(c, cat));
+  const placed = new Set();
+  const famHtml = SYS_FAMS.map(([fid, title, keys]) => {
+    const cells = keys.map(k => GROUPS.find(g => g[0] === k)).filter(Boolean).map(g => {
+      placed.add(g[0]);
+      const n = g[3].filter(id => pool.find(c => c.id === id)).length; if (!n) return "";
+      return `<a class="sg-cell" href="#sys-${g[0]}"><span class="sg-top"><span class="sys-tile fam-${fid}">${sysSvg(g[0])}</span><span class="sg-n">${n}</span></span><span class="sg-name">${iosEsc(g[1])}</span></a>`;
+    }).join("");
+    return cells ? `<h2 class="ios-h sg-h"><span class="sg-dot fam-${fid}"></span>${title}</h2><div class="sg-grid">${cells}</div>` : "";
+  }).join("");
+  const rest = GROUPS.filter(g => !placed.has(g[0])).map(g => { const n = g[3].filter(id => pool.find(c => c.id === id)).length; return n ? `<a class="sg-cell" href="#sys-${g[0]}"><span class="sg-top">${iosIc(g[0])}<span class="sg-n">${n}</span></span><span class="sg-name">${iosEsc(g[1])}</span></a>` : ""; }).join("");
+  box.innerHTML = (cat !== "all" ? `<p class="sg-filter">Showing ${CATS[cat]} only</p>` : "") + famHtml + (rest ? `<h2 class="ios-h sg-h">Other</h2><div class="sg-grid">${rest}</div>` : "");
+}; })(iosRenderSystems);
+(function(){
+  const st = document.createElement("style"); st.id = "sysgrid-css";
+  st.textContent = `
+.fam-abc{--fc:#6FA8E0;--ft:rgba(111,168,224,.18)}.fam-organ{--fc:#6CC392;--ft:rgba(108,195,146,.18)}.fam-women{--fc:#E08AB6;--ft:rgba(224,138,182,.18)}.fam-inj{--fc:#E8A26A;--ft:rgba(232,162,106,.18)}.fam-mind{--fc:#A99BE3;--ft:rgba(169,155,227,.18)}
+html[data-theme="light"] .fam-abc{--fc:#2F6FAE;--ft:rgba(58,127,193,.13)}html[data-theme="light"] .fam-organ{--fc:#2F7D53;--ft:rgba(63,148,102,.13)}html[data-theme="light"] .fam-women{--fc:#A8487A;--ft:rgba(185,87,138,.13)}html[data-theme="light"] .fam-inj{--fc:#B0632A;--ft:rgba(196,121,58,.14)}html[data-theme="light"] .fam-mind{--fc:#6455A8;--ft:rgba(122,107,184,.14)}
+.sys-tile{width:30px;height:30px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--ft) !important;color:var(--fc) !important}
+.ios-row .ios-ic.sys-tile{background:var(--ft) !important;color:var(--fc) !important}
+.sg-h{display:flex;align-items:center;gap:7px;margin-top:22px}
+.sg-dot{width:8px;height:8px;border-radius:4px;background:var(--fc);flex:none}
+.sg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (min-width:700px){.sg-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+.sg-cell{background:var(--raise);border-radius:14px;padding:12px 12px 13px;min-height:92px;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;text-decoration:none;color:var(--ink);-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.sg-cell:active{transform:scale(.97);opacity:.85}
+.sg-top{display:flex;justify-content:space-between;align-items:center}
+.sg-n{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.sg-name{font-size:.95rem;font-weight:600;line-height:1.25;color:var(--ink)}
+.sg-filter{margin:14px 4px 0;font-size:.85rem;color:var(--muted)}
+`;
+  document.head.appendChild(st);
+})();
+
+/* LIGHT-THEME-GENERATED from the dark styles: do not edit by hand */
+const LIGHT_CSS = "html[data-theme=\"light\"]{--bg:#F2F2F7;--raise:#FFFFFF;--line:#E5E5EA;--flag-tint:#FFF1F0}html[data-theme=\"light\"] li strong{color:#000000}html[data-theme=\"light\"] .n{color:#000000}html[data-theme=\"light\"] .tkc{background:#FFFFFF}html[data-theme=\"light\"] .tkc-title{color:#007AFF}html[data-theme=\"light\"] .tkc-h{color:#6C6C70}html[data-theme=\"light\"] .tkc-row{border-bottom:1px solid #F2F2F7}html[data-theme=\"light\"] .tkc-box{border:2px solid #C7C7CC}html[data-theme=\"light\"] .tkc-row input:checked + .tkc-box{border-color:#248A3D}html[data-theme=\"light\"] .tkc-row input:checked + .tkc-box::after{border:solid #F2F2F7}html[data-theme=\"light\"] .tkc-txt{color:#000000}html[data-theme=\"light\"] .tkc-pts{color:#6C6C70}html[data-theme=\"light\"] .tkc-grp{border-bottom:1px solid #F2F2F7}html[data-theme=\"light\"] .tkc-grp legend{color:#000000}html[data-theme=\"light\"] .tkc-opt span{background:#F2F2F7;color:#1C1C1E}html[data-theme=\"light\"] .tkc-opt span i{color:#6C6C70}html[data-theme=\"light\"] .tkc-opt input:checked + span i{color:#0B4A8A}html[data-theme=\"light\"] .tkc-none{background:#F2F2F7;color:#6C6C70}html[data-theme=\"light\"] .tkc-ok{background:#E7F6EC;color:#1E7B34}html[data-theme=\"light\"] .tkc-amber{background:#FFF4E0;color:#8A5300}html[data-theme=\"light\"] .tkc-red{background:#FFEBEA;color:#D70015}html[data-theme=\"light\"] .tkc-reset{color:#007AFF}html[data-theme=\"light\"] .tk-ref>summary{color:#6C6C70}html[data-theme=\"light\"] .tk-calc-badge{color:#248A3D;border:1px solid #248A3D}html[data-theme=\"light\"] .tk-prev{color:#6C6C70}html[data-theme=\"light\"] .tk{background:#F2F2F7}html[data-theme=\"light\"] .tk summary::after{border-right:2px solid #6C6C70;border-bottom:2px solid #6C6C70}html[data-theme=\"light\"] .tk-kind{background:#E5E5EA;color:#000000}html[data-theme=\"light\"] .tk-mnemonic{background:#F3E8FA;color:#6B2D8C}html[data-theme=\"light\"] .tk-score{background:#E5F0FF;color:#0B4A8A}html[data-theme=\"light\"] .tk-rule{background:#FFF0E0;color:#8A4B00}html[data-theme=\"light\"] .tk-screen{background:#E7F6EC;color:#1E6B3A}html[data-theme=\"light\"] .tk-tool{background:#E2F6F8;color:#0B5C66}html[data-theme=\"light\"] .tk-exam{background:#FFF7D6;color:#6B5200}html[data-theme=\"light\"] .tk-t b{color:#000000}html[data-theme=\"light\"] .tk-t small{color:#6C6C70}html[data-theme=\"light\"] .tk-body{border-top:1px solid #E5E5EA}html[data-theme=\"light\"] .tk-row{border-bottom:1px solid #E5E5EA}html[data-theme=\"light\"] .tk-row b{color:var(--pc,#248A3D)}html[data-theme=\"light\"] .tk-row span{color:#1C1C1E}html[data-theme=\"light\"] .tk-note{background:#FFFFFF;color:#3A3A3C}html[data-theme=\"light\"] .tk-open{color:#007AFF}html[data-theme=\"light\"] .tk-foot a{color:#007AFF}html[data-theme=\"light\"] .tk-intro{color:#6C6C70}html[data-theme=\"light\"] .tk-filter{background:#FFFFFF;color:#000000}html[data-theme=\"light\"] .tk-on{color:#6C6C70}html[data-theme=\"light\"] .tk-on a{color:#6C6C70}html[data-theme=\"light\"] .cx{background:#F2F2F7;border-left:3px solid #B25000}html[data-theme=\"light\"] .cx-ic{background:#FFF4E0;color:#8A5300}html[data-theme=\"light\"] .cx-t b{color:#000000}html[data-theme=\"light\"] .cx-t span{color:#3A3A3C}html[data-theme=\"light\"] .rc{background:#F2F2F7}html[data-theme=\"light\"] .rc-r{border-bottom:1px solid #E5E5EA}html[data-theme=\"light\"] .rc-r span{color:#1C1C1E}html[data-theme=\"light\"] .rc-r b{color:#0071A4}html[data-theme=\"light\"] .rc-chk{background:#FFF4E0;color:#6B4400}html[data-theme=\"light\"] .rc-chk b{color:#8A5300}html[data-theme=\"light\"] .mt{background:#F2F2F7}html[data-theme=\"light\"] .mt-n{color:#000000}html[data-theme=\"light\"] .mt-n a{color:#000000}html[data-theme=\"light\"] .mt-c{background:#FFFFFF}html[data-theme=\"light\"] .mt-c span{color:#6C6C70}html[data-theme=\"light\"] .mt-c b{color:#0071A4}html[data-theme=\"light\"] .mt-note{color:#6C6C70}html[data-theme=\"light\"] .mt-foot{color:#6C6C70}html[data-theme=\"light\"] .mt-foot a{color:#007AFF}html[data-theme=\"light\"] .hb-mean{color:#6C6C70}html[data-theme=\"light\"] .sh-g{color:#6C6C70}html[data-theme=\"light\"] .sh{background:#F2F2F7}html[data-theme=\"light\"] .sh-tick{background:#E7F6EC;color:#248A3D}html[data-theme=\"light\"] .sh b{color:#000000}html[data-theme=\"light\"] .sh div span{color:#3A3A3C}html[data-theme=\"light\"] .nm{background:#F2F2F7}html[data-theme=\"light\"] .nm-h b{color:#000000}html[data-theme=\"light\"] .nm-txt{color:#3A3A3C}html[data-theme=\"light\"] .nm-gap{border-bottom:2px solid #B25000}html[data-theme=\"light\"] .nm-copy[data-v=\"full\"]{background:#E5E5EA}html[data-theme=\"light\"] .job-in{background:#F2F2F7;color:#000000}html[data-theme=\"light\"] .job-clear{background:#E5E5EA;color:#000000}html[data-theme=\"light\"] .about-blurb{background:#FFFFFF;border:1px solid #F2F2F7}html[data-theme=\"light\"] .about-blurb .ab-h{color:#248A3D}html[data-theme=\"light\"] .about-blurb p{color:#1C1C1E}html[data-theme=\"light\"] .about-blurb ul{color:#3A3A3C}html[data-theme=\"light\"] .ab-more{color:#8944AB}html[data-theme=\"light\"] .lg-card{color:#248A3D}html[data-theme=\"light\"] .ddx-about{color:#6C6C70}html[data-theme=\"light\"] .mt-does{color:#3A3A3C}html[data-theme=\"light\"]{--bg:#F2F2F7;--raise:#FFFFFF;--raise2:#F2F2F7;--line:#E5E5EA;--flag-tint:#FFF1F0}html[data-theme=\"light\"], html[data-theme=\"light\"] body{background:#F2F2F7}html[data-theme=\"light\"] .fs-btn{color:#000000}html[data-theme=\"light\"] .tabs button{color:#000000}html[data-theme=\"light\"] .ios-row{color:#000000}html[data-theme=\"light\"] .ios-row .ios-ic{color:#000000}html[data-theme=\"light\"] .ios-feat a{color:#000000}html[data-theme=\"light\"] .ios-tabbar a{color:#6C6C70}html[data-theme=\"light\"] .ref{color:#3A3A3C}html[data-theme=\"light\"] .ios-seg button{color:#000000}html[data-theme=\"light\"] .ios-seg button[aria-selected=\"true\"]{background:#C7C7CC}html[data-theme=\"light\"] .acc-h{color:#000000}html[data-theme=\"light\"] .pane-head small{color:#3A3A3C}html[data-theme=\"light\"][data-theme=\"light\"]{--ink:#F2F2F7}html[data-theme=\"light\"][data-theme=\"light\"] .ios-tabbar{border-top:1px solid #3A3A3C}html[data-theme=\"light\"][data-theme=\"light\"] .ios-tabbar a{color:#6C6C70}html[data-theme=\"light\"][data-theme=\"light\"] .nm-copy{color:#000000}html[data-theme=\"light\"][data-theme=\"light\"] .ios-ic{color:#000000}html[data-theme=\"light\"][data-theme=\"dark\"] .th-seg button{color:#000000 !important}html[data-theme=\"light\"] .th-seg{background:var(--raise2,#F2F2F7)}html[data-theme=\"light\"][data-theme=\"dark\"] .th-seg button[aria-pressed=\"true\"]{background:#C7C7CC}";
+
+/* ---------- Health-style light and dark themes, switching by time of day ---------- */
+const THEME_DAY_START = 7, THEME_DAY_END = 19; // light from 07:00 to 18:59
+function themeSetting(){ try { return localStorage.getItem("nc-theme") || "auto"; } catch (e) { return "auto"; } }
+function themeResolved(){
+  const s = themeSetting();
+  if (s === "light" || s === "dark") return s;
+  const h = new Date().getHours();
+  return h >= THEME_DAY_START && h < THEME_DAY_END ? "light" : "dark";
+}
+function themeApply(){
+  const t = themeResolved();
+  if (document.documentElement.dataset.theme !== t) { document.documentElement.dataset.theme = t; if (typeof unfixContrast === "function") { unfixContrast(); if (t === "light") setTimeout(() => { fixContrast(document.getElementById("detail")); fixContrast(document.getElementById("home")); }, 30); } }
+  let m = document.querySelector('meta[name="theme-color"]');
+  if (!m) { m = document.createElement("meta"); m.name = "theme-color"; document.head.appendChild(m); }
+  m.content = t === "light" ? "#F2F2F7" : "#000000";
+  document.querySelectorAll(".th-seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === themeSetting())));
+  const cap = document.getElementById("th-cap");
+  if (cap) cap.textContent = themeSetting() === "auto" ? `Light 7am–7pm, dark otherwise. Now: ${t}.` : `Always ${t}.`;
+}
+document.head.insertAdjacentHTML("beforeend", `<style id="nc-light">${LIGHT_CSS}
+html[data-theme="light"]{color-scheme:light;--bg:#F2F2F7;--raise:#FFFFFF;--raise2:#E5E5EA;--ink:#000000;--muted:#6C6C70;--line:#E5E5EA;--accent:#007AFF;
+--c1:#D70015;--c2:#0062CC;--c3:#B25000;--c4:#8944AB;--c5:#248A3D;--c6:#C9184A;--c7:#0071A4;--flag:#D70015;--flag-tint:#FFF1F0;--ok:#248A3D}
+html[data-theme="light"], html[data-theme="light"] body{background:#F2F2F7;color:#000}
+html[data-theme="light"] body::before{background:#F2F2F7}
+html[data-theme="light"] .ios-tabbar{background:rgba(249,249,249,.94);border-top:1px solid #D1D1D6}
+html[data-theme="light"] .ios-tabbar a{color:#8E8E93}
+html[data-theme="light"] .ios-tabbar a[aria-current]{color:#007AFF}
+html[data-theme="light"] .ios-group, html[data-theme="light"] .acc, html[data-theme="light"] .block, html[data-theme="light"] .about-blurb{box-shadow:none}
+html[data-theme="light"] .about-blurb{background:#FFFFFF;border-color:#FFFFFF}
+html[data-theme="light"] .about-blurb .ab-h{color:#0071A4}
+html[data-theme="light"] .about-blurb p, html[data-theme="light"] .about-blurb ul{color:#1C1C1E}
+html[data-theme="light"] .ab-more{color:#007AFF}
+html[data-theme="light"] .tk-mnemonic{background:#F3E8FA;color:#6B2D8C}html[data-theme="light"] .tk-score{background:#E5F0FF;color:#0B4A8A}html[data-theme="light"] .tk-rule{background:#FFF0E0;color:#8A4B00}html[data-theme="light"] .tk-screen{background:#E7F6EC;color:#1E6B3A}html[data-theme="light"] .tk-tool{background:#E2F6F8;color:#0B5C66}html[data-theme="light"] .tk-exam{background:#FFF7D6;color:#6B5200}
+html[data-theme="light"] .tkc-row input:checked + .tkc-box{background:#34C759;border-color:#34C759}
+html[data-theme="light"] .tkc-opt input:checked + span{background:#007AFF;color:#fff}
+html[data-theme="light"] .tkc-ok{background:#E7F6EC;color:#1E6B34}html[data-theme="light"] .tkc-amber{background:#FFF4E0;color:#8A5300}html[data-theme="light"] .tkc-red{background:#FFEBEA;color:#B00012}html[data-theme="light"] .tkc-none{background:#F2F2F7;color:#6C6C70}
+html[data-theme="light"] .nm-copy{color:#fff}html[data-theme="light"] .nm-copy[data-v="full"]{background:#E5E5EA;color:#000}html[data-theme="light"] .nm-copy.ok{background:#34C759;color:#000}
+html[data-theme="light"] .rc-r b, html[data-theme="light"] .mt-c b{color:#0071A4}
+html[data-theme="light"] .cx{border-left-color:#FF9500}
+html[data-theme="light"] .search, html[data-theme="light"] .tk-filter, html[data-theme="light"] input[type="search"]{background-color:#E3E3E8;color:#000}
+html[data-theme="light"] .ios-ic{color:#fff}
+html[data-theme="light"] .pane-head{background:#FFFFFF !important}
+html[data-theme="light"] .pane-head b{color:#000}
+html[data-theme="light"] .pane-head small{color:#6C6C70}
+html[data-theme="light"] .ios-feat a{background:#FFFFFF !important;color:#000 !important}
+html[data-theme="light"] .ios-feat a small{color:#007AFF !important}
+html[data-theme="light"] .ios-feat a span{color:#6C6C70 !important;opacity:1}
+html[data-theme="light"] .tk-row b{color:#1E7B34}
+html[data-theme="light"] .job-box{background:#FFFFFF;border:0}
+html[data-theme="light"] .job-label{color:#007AFF}
+html[data-theme="light"] .job-in{background:#F2F2F7;color:#000}
+html[data-theme="light"] .job-clear{background:#D1D1D6;color:#000}
+html[data-theme="light"] .job-hint{color:#6C6C70}
+html[data-theme="light"] .th-seg button{color:#000 !important}
+html[data-theme="dark"] .th-seg button{color:#fff !important}
+.th-wrap{margin:4px 0 14px}
+.th-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:2px;border-radius:9px;background:var(--raise2,#2C2C2E)}
+.th-seg button{border:0;border-radius:7px;padding:8px 4px;font:600 .9rem var(--sans);background:transparent;color:var(--ink);cursor:pointer}
+.th-seg button[aria-pressed="true"]{background:var(--raise);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+html[data-theme="dark"] .th-seg button[aria-pressed="true"]{background:#636366}
+.th-cap{margin:6px 4px 0;color:var(--muted);font-size:.85rem}
+</style>`);
+/* light mode safety net: any text that ends up hard to read becomes black or white, whichever reads best */
+function fxParse(c){ const m = c && c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(",").map(x => parseFloat(x)); return { r:p[0], g:p[1], b:p[2], a: p.length > 3 ? p[3] : 1 }; }
+function fxLum(o){ const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(o.r) + .7152 * f(o.g) + .0722 * f(o.b); }
+function fxBg(el){ while (el && el !== document.documentElement) { const s = getComputedStyle(el); if (s.backgroundImage && s.backgroundImage !== "none" && !/^url/.test(s.backgroundImage)) return null; const c = fxParse(s.backgroundColor); if (c && c.a > .5) return c; el = el.parentElement; } return { r:242, g:242, b:247, a:1 }; }
+function fixContrast(root){
+  if (document.documentElement.dataset.theme !== "light" || !root) return;
+  root.querySelectorAll("*:not(script):not(style):not(svg):not(path)").forEach(el => {
+    if (el.dataset.fx !== undefined) return;
+    let has = false; for (const n of el.childNodes) if (n.nodeType === 3 && n.textContent.trim()) { has = true; break; }
+    if (!has || !el.getClientRects().length) return;
+    const s = getComputedStyle(el), fg = fxParse(s.color); if (!fg || fg.a < .2) return;
+    const bg = fxBg(el); if (!bg) return;
+    const lb = fxLum(bg), lf = fxLum(fg), cr = (Math.max(lb, lf) + .05) / (Math.min(lb, lf) + .05);
+    const sat = Math.max(bg.r, bg.g, bg.b) - Math.min(bg.r, bg.g, bg.b), crW = 1.05 / (lb + .05);
+    if (sat > 110 && crW >= 3 && lf < .5) { el.dataset.fx = el.style.color || ""; el.style.color = "#FFFFFF"; return; }
+    if (cr >= 3) return;
+    el.dataset.fx = el.style.color || "";
+    el.style.color = (1.05 / (lb + .05)) >= ((lb + .05) / .05) ? "#FFFFFF" : "#000000";
+  });
+}
+function unfixContrast(){ document.querySelectorAll("[data-fx]").forEach(el => { el.style.color = el.dataset.fx; delete el.dataset.fx; }); }
+let FX_T = null;
+const FX_RUN = () => { clearTimeout(FX_T); FX_T = setTimeout(() => { fixContrast(document.getElementById("detail")); fixContrast(document.getElementById("home")); }, 30); };
+new MutationObserver(FX_RUN).observe(document.body, { childList: true, subtree: true });
+document.addEventListener("toggle", FX_RUN, true);
+document.addEventListener("click", () => setTimeout(FX_RUN, 50));
+themeApply();
+setInterval(themeApply, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) themeApply(); });
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest(".th-seg button"); if (!b) return;
+  try { localStorage.setItem("nc-theme", b.dataset.v); } catch (x) {}
+  themeApply();
+});
+iosRenderTools = (function(prev){ return function(){
+  prev();
+  try {
+    if (detail.querySelector(".th-wrap")) return;
+    const top = detail.querySelector(".ios-top");
+    const html = `<div class="th-wrap"><h2 class="ios-h">Appearance</h2><div class="th-seg" role="group" aria-label="Appearance"><button type="button" data-v="auto">Auto</button><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></div><p class="th-cap" id="th-cap"></p></div>`;
+    top ? top.insertAdjacentHTML("afterend", html) : detail.insertAdjacentHTML("afterbegin", html);
+    themeApply();
+  } catch (e) { console.error(e); }
+}; })(iosRenderTools);
 
 
 /* ---------- Study centre and Learn tiles: tidier layout ---------- */
@@ -17932,231 +18894,6 @@ renderTabs(); renderList(); renderMine(); current = location.hash.slice(1); show
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
 }
-
-document.head.insertAdjacentHTML("beforeend", `<style id="calm-ui-v4">
-:root{
-  --bg:#10171C;
-  --raise:#19232A;
-  --raise2:#202D35;
-  --ink:#F4F7F5;
-  --muted:#9DAAA9;
-  --line:#29363D;
-  --accent:#79C6AC;
-  --flag:#F09A96;
-  --flag-tint:#302125;
-}
-html,body{
-  background:radial-gradient(circle at 82% -12%,rgba(121,198,172,.08),transparent 280px),#10171C;
-}
-body{
-  color:var(--ink);
-  padding-top:18px;
-  padding-left:max(20px,env(safe-area-inset-left,0px));
-  padding-right:max(20px,env(safe-area-inset-right,0px));
-}
-.wrap{max-width:720px;gap:18px}
-.ios-top{
-  margin-top:18px;
-  align-items:center;
-  margin-bottom:2px;
-}
-.ios-top h1,.ios-large{
-  font-size:2rem;
-  font-weight:760;
-  letter-spacing:-.035em;
-}
-.fs-btn{
-  background:var(--raise);
-  border:1px solid var(--line);
-  color:var(--muted);
-  box-shadow:0 8px 22px rgba(0,0,0,.12);
-}
-.job-box{
-  margin-top:18px;
-  padding:16px;
-  border-radius:18px;
-  background:linear-gradient(135deg,rgba(121,198,172,.08),rgba(125,159,196,.06)),var(--raise);
-  border:1px solid var(--line);
-  box-shadow:0 14px 34px rgba(0,0,0,.14);
-}
-.job-label{
-  color:#B4DCCB;
-  font-size:1rem;
-  letter-spacing:-.01em;
-}
-.job-inrow{margin-top:12px}
-.job-in{
-  min-height:52px;
-  border-radius:12px;
-  background:#111A20;
-  border:1px solid var(--line);
-  color:var(--ink);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.025);
-}
-.job-in::placeholder{color:#7F8F91}
-.job-in:focus{
-  outline:2px solid rgba(121,198,172,.72);
-  border-color:transparent;
-}
-.job-clear{background:var(--raise2);color:var(--muted)}
-.job-hint{color:#93A9A3}
-.search{
-  min-height:48px;
-  border-radius:12px;
-  background:var(--raise);
-  border:1px solid transparent;
-  font-size:1rem;
-  padding-top:12px;
-  padding-bottom:12px;
-  box-shadow:0 8px 24px rgba(0,0,0,.08);
-}
-.search:focus{
-  border:1px solid rgba(121,198,172,.58);
-  outline:none;
-  box-shadow:0 0 0 3px rgba(121,198,172,.08);
-}
-.tabs{gap:8px;padding:4px 0 2px}
-.tabs button{
-  min-height:40px;
-  border:1px solid var(--line);
-  border-radius:999px;
-  background:var(--raise);
-  color:var(--muted);
-  font-size:.88rem;
-  box-shadow:none;
-}
-.tabs button[aria-selected="true"]{
-  background:#CFE5DC;
-  color:#173029;
-  border-color:#CFE5DC;
-}
-.ios-h{
-  margin:22px 4px 9px;
-  color:#879895;
-  font-size:.72rem;
-  font-weight:750;
-  letter-spacing:.09em;
-}
-.ios-group{
-  background:var(--raise);
-  border:1px solid var(--line);
-  border-radius:16px;
-  overflow:hidden;
-  box-shadow:0 12px 30px rgba(0,0,0,.08);
-}
-.ios-row{
-  min-height:58px;
-  padding-left:16px;
-  padding-right:16px;
-  gap:14px;
-}
-.ios-row:active,.ios-row:hover{background:var(--raise2)}
-.ios-row .ios-txt{
-  min-height:58px;
-  border-bottom-color:var(--line);
-}
-.ios-main b{font-weight:620;letter-spacing:-.01em}
-.ios-main small{color:#8F9C9A}
-.ios-count{color:#98A5A3}
-.ios-chev{color:#697B78}
-.ios-ic{
-  border-radius:9px;
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);
-}
-.ios-tabbar{
-  background:rgba(18,27,33,.94);
-  border-top:1px solid var(--line);
-  backdrop-filter:blur(22px);
-  -webkit-backdrop-filter:blur(22px);
-  padding-left:max(12px,env(safe-area-inset-left,0px));
-  padding-right:max(12px,env(safe-area-inset-right,0px));
-}
-.ios-tabbar a{color:#7F908D}
-.ios-tabbar a[aria-current="page"]{color:#A9D6C4}
-.sugg{
-  background:var(--raise2);
-  border-color:var(--line);
-  border-radius:14px;
-  box-shadow:0 18px 44px rgba(0,0,0,.32);
-}
-.sugg a[aria-selected="true"],.sugg a:hover{background:var(--raise)}
-.back{color:var(--accent)!important}
-.back::before{border-left-color:var(--accent);border-bottom-color:var(--accent)}
-.hero h2{font-size:2.1rem;letter-spacing:-.04em}
-.hero .kicker{color:#8FA39E}
-.ios-seg{
-  background:var(--raise);
-  border:1px solid var(--line);
-  border-radius:12px;
-  padding:4px;
-  box-shadow:0 10px 24px rgba(0,0,0,.12);
-}
-.ios-seg button{color:#AAB4B2;border-radius:8px}
-.ios-seg button[aria-selected="true"]{
-  background:#D7E7E0!important;
-  color:#1C3A31!important;
-}
-.ios-pane{
-  background:var(--raise);
-  border:1px solid var(--line);
-  border-radius:16px;
-  overflow:hidden;
-  box-shadow:0 12px 30px rgba(0,0,0,.08);
-}
-.acc-h{
-  min-height:60px!important;
-  font-size:1rem!important;
-  border-bottom:1px solid rgba(41,54,61,.7);
-}
-.acc-h[aria-expanded="true"]{color:#C3DDD2}
-.acc-b{background:#151E23;color:#E6ECE9}
-section.flags{
-  background:var(--flag-tint);
-  border:1px solid rgba(240,154,150,.24);
-  border-radius:16px;
-  box-shadow:none;
-}
-section.flags h3{
-  color:var(--flag)!important;
-  border-bottom:1px solid rgba(240,154,150,.28);
-  font-size:1.15rem!important;
-}
-.pane-head{
-  background:linear-gradient(135deg,var(--raise2),var(--raise))!important;
-  border-bottom:1px solid var(--line);
-  padding:18px 16px;
-}
-.pane-head b{color:var(--ink)}
-.pane-head small{color:var(--muted)}
-.pane-head .pane-ic{background:rgba(121,198,172,.16)!important;color:var(--accent)!important}
-
-@media (min-width:768px){
-  body{padding-top:28px}
-  .wrap{max-width:760px}
-  .ios-top{margin-top:28px}
-  .ios-top h1,.ios-large{font-size:2.25rem}
-  .job-box{padding:18px}
-  .ios-row{min-height:62px}
-  .ios-row .ios-txt{min-height:62px}
-  .ios-tabbar{
-    grid-template-columns:repeat(4,minmax(0,150px));
-    justify-content:center;
-  }
-  .ios-tabbar a{flex-direction:row;min-height:50px}
-  .ios-tabbar a svg{width:22px;height:22px}
-}
-@media (max-width:480px){
-  body{padding-left:16px;padding-right:16px}
-  .ios-top{margin-top:8px}
-  .ios-top h1,.ios-large{font-size:1.82rem}
-  .job-box{border-radius:16px;padding:14px}
-  .job-in{font-size:.98rem}
-  .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
-  .tabs::-webkit-scrollbar{display:none}
-  .tabs button{flex:none;min-height:38px}
-  .ios-row{padding-left:14px;padding-right:14px}
-}
-</style>`);
 </script>
 
 
