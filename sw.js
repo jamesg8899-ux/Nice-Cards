@@ -1,5 +1,5 @@
 // Offline support. Bump VERSION whenever you change index.html so phones pick up the update.
-const VERSION = "nice-cards-v100";
+const VERSION = "nice-cards-v105";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./apple-touch-icon.png", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", e => {

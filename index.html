@@ -14040,6 +14040,856 @@ renderCard = (function(prev){ return function(c){
   return r;
 }; })(renderCard);
 
+/* ---------- v102: wounds, common infections, chronic flare-ups ---------- */
+
+/* 1. Pneumonia */
+NC4({ id:"pneumonia", cat:"em", name:"Pneumonia (including aspiration)",
+ tags:"pneumonia chest infection lrti crb65 curb65 crackles bronchial breathing consolidation aspiration pneumonia care home hospital acquired hap productive cough green sputum fever breathless pleuritic",
+ refs:[["NICE NG250","Pneumonia: diagnosis and management, 2025"],["NICE NG253","Sepsis 16+, 2025"],["BTS","Emergency oxygen guideline, 2017"]],
+ flags:["<strong>CRB65</strong> (1 point each): new <strong>C</strong>onfusion (AMT 8 or less), <strong>R</strong>esp rate 30 or more, <strong>B</strong>P systolic under 90 or diastolic 60 or less, age <strong>65</strong> or over. 0 = low risk, 1–2 = moderate (consider hospital), 3–4 = high (urgent hospital).","NEWS2 5 or more, SpO₂ below target, sepsis signs: treat as sepsis and convey.","Older people may have no fever or cough: just confusion, falls or 'off legs'.","Aspiration: after choking, vomiting with reduced GCS, stroke, Parkinson's or swallowing problems.","Coughing blood, weight loss, smoker: think lung cancer too."],
+ scene:["Full obs and NEWS2; listen for focal crackles, bronchial breathing, dull percussion.","Use CRB65 with your judgement: it's for adults, not children or pregnancy.","Oxygen to target (94–98%, or 88–92% if at risk of CO₂ retention).","Low risk (CRB65 0) and well: GP or same-day pathway for antibiotics; virtual ward or community IV antibiotics may be options locally.","Can't take oral medicines, lives alone and struggling, or care home with deterioration: consider hospital or urgent community response.","Ask about swallowing, recent hospital stay (hospital-acquired if within 48 h of admission onward), and advance care plans."],
+ hosp:["Chest X-ray and antibiotics within 4 hours of arrival (NG250).","CURB65 (adds urea over 7) guides antibiotic choice and place of care.","Antibiotic course: usually 5 days (NG250). Low severity: amoxicillin; moderate–high: per local policy, often co-amoxiclav plus a macrolide.","Steroids considered for high-severity pneumonia in hospital (NG250, 2025).","Aspiration: treat as pneumonia if signs persist; speech and language therapy assessment for swallowing."],
+ handover:["CRB65 and NEWS2","Onset, sputum, fever","Swallowing problems, care home","Oxygen given and target"]
+}, "breath", {
+ advice:{ note:"Low-risk pneumonia can often be treated at home with oral antibiotics.", e:["Breathless at rest, confused, blue lips or very drowsy"], u:["Fever, cough and breathlessness: same-day GP for antibiotics"], g:[], x:[], r:[] },
+ treat:["Antibiotics for 5 days (NG250); oxygen; fluids; treat sepsis.","Recovery: fever settles in about 1 week, cough and mucus in 3–6 weeks, tiredness can last up to 6 months (NICE patient information)."],
+ diff:[["Cough / chest infection","No focal signs, well","cough"],["COPD exacerbation","Known COPD","copd"],["Acute heart failure","Bilateral crackles, oedema","heart-failure"],["Pulmonary embolism","Pleuritic pain, clear chest","pe"],["Suspected sepsis","Infection with organ dysfunction","sepsis"],["Flu and COVID-19","Viral, seasonal","flu"]]
+},
+[["Antibiotics","Amoxicillin (low), co-amoxiclav plus clarithromycin (moderate–high), 5 days","Clear bacterial infection"],["Oxygen","To target sats","Correct hypoxia"],["Steroids","High-severity CAP in hospital","Reduces inflammation and death in severe pneumonia"]],
+{ a:[["Chest X-ray","Consolidation",""],["CRP","Severity and diagnosis","Over 100 makes pneumonia likely"],["Urea","CURB65","Over 7 = 1 point"]], i:[["Blood cultures","If moderate or severe",""],["Urine antigens","Legionella and pneumococcus in severe",""],["VBG/ABG","Hypoxia, CO₂",""]], n:[] },
+nc4inv([["Imaging","Chest X-ray within 4 hours","Diagnosis"],["Bloods","FBC, CRP, U&E, cultures","Severity"]], ["Home, virtual ward or admission by CURB65"], ["Repeat X-ray at 6 weeks if smoker or over 50 with ongoing symptoms"]),
+{ id:"pneumonia-p", sys:"Respiratory", name:"Pneumonia",
+ sum:"Infection fills the air sacs (alveoli) with fluid and pus, so part of the lung can't exchange oxygen.",
+ what:["Bacteria (usually pneumococcus) or viruses reach the alveoli.","Inflammation fills alveoli with fluid and white cells: consolidation.","Blood passes unventilated lung: hypoxia (shunt).","Aspiration: stomach contents or mouth bacteria inhaled, often into the right lower lobe."],
+ signs:[["Focal crackles, bronchial breathing","Consolidated lung."],["Pleuritic pain","Inflamed pleura."],["Confusion","Hypoxia and sepsis."]],
+ scene:["Confusion in an older person: check the chest."],
+ risk:["Age over 65","COPD, heart failure, diabetes","Swallowing problems","Smoking, alcohol","Immunosuppression"],
+ comp:["Sepsis","Respiratory failure","Pleural effusion, empyema","Death"] },
+["curb65","news2"],
+[["No fever, no cough","Older people often present with confusion or falls only."],["CRB65 in under-65s","A young patient can score 0 and still be septic: NEWS2 and judgement first."],["Care home 'chest infection'","Ask about swallowing: recurrent aspiration needs SLT review and an advance care plan conversation."]]);
+
+/* 2. Infected wound and surgical site problems */
+NC4({ id:"wound-infection", cat:"ill", name:"Infected wound and surgical wound problems",
+ tags:"infected wound wound infection surgical site infection ssi post op wound wound breakdown dehiscence oozing pus red wound hot wound staples stitches clips wound discharge",
+ refs:[["NICE NG125","Surgical site infections: prevention and treatment"],["NICE CKS","Wound infection"]],
+ flags:["<strong>Sepsis signs</strong> or NEWS2 5 or more: convey.","<strong>Wound has opened</strong> (dehiscence), especially abdominal with bowel visible: cover with saline-soaked dressing, lie flat, convey.","Pain out of proportion, rapidly spreading redness, dusky skin, crepitus: necrotising infection.","Infection near a joint replacement, mesh, heart valve or graft: needs the surgical team.","Diabetes, immunosuppression or poor circulation: lower threshold."],
+ scene:["Look at the whole wound: redness (mark the edge), swelling, heat, pus, smell, gaping, tracking lines (lymphangitis).","Ask: operation and date, discharge letter, antibiotics already, dressings, district nurse involvement.","Full obs including temperature and NEWS2.","Swab if pus (not dry wounds). Clean and dress.","Recent surgery (within 30 days) and unwell: contact the surgical team's ward or hot clinic; many take direct referrals.","Well, local redness only: GP or district nurse for review and antibiotics (often flucloxacillin)."],
+ hosp:["Swab culture; bloods if systemically unwell.","Antibiotics per local policy; open and drain any collection.","Ultrasound or CT for deep collections.","Dehiscence: surgical review, possibly theatre."],
+ handover:["Operation, date, surgeon/hospital","Wound appearance, edge marked","Obs and NEWS2","Antibiotics so far"]
+}, "skin", {
+ advice:{ note:"Most mild wound infections can be treated by the GP or district nurse.", e:["Wound has split open","Fever, shivering, feeling very unwell"], u:["Red, hot, oozing pus or more painful wound"], g:["Slight redness at the edges only, otherwise well"], x:[], r:[] },
+ treat:["Antibiotics (usually flucloxacillin, or clarithromycin/doxycycline if penicillin allergic); drain collections; dressings."],
+ diff:[["Cellulitis","Spreading skin infection","cellulitis"],["Necrotising fasciitis","Pain out of proportion","nec-fasc"],["Boils and skin abscesses","Collection of pus","skin-abscess"],["Unwell after surgery (post-op problems)","Other post-op causes","post-op"],["DVT (swollen, painful leg)","Swollen calf after surgery","dvt"]]
+},
+[["Antibiotics","Flucloxacillin or alternatives","Staph aureus is the commonest cause"],["Drainage","Open or radiological","Antibiotics can't clear a collection"]],
+{ a:[["Wound swab","Organism",""],["CRP, WCC","Severity",""]], i:[["Ultrasound","Collection",""]], n:[] },
+nc4inv([["Microbiology","Swab","Organism"],["Imaging","Ultrasound or CT","Deep collection"]], ["Surgical review if recent surgery"], ["District nurse dressings"]),
+{ id:"wound-infection-p", sys:"Skin", name:"Wound infection",
+ sum:"Bacteria from the skin or environment multiply in a wound faster than the body can clear them, causing inflammation, pus and delayed healing.",
+ what:["All wounds are colonised; infection means bacteria are invading tissue.","Staph aureus and strep are the commonest causes.","Pus collects if it can't drain: abscess.","Infection weakens the healing tissue, so wounds can split (dehiscence)."],
+ signs:[["Spreading redness, heat","Inflammation."],["Pus, smell","Bacterial load."],["Gaping","Breakdown of healing tissue."]],
+ scene:["Mark the redness edge and time."],
+ risk:["Diabetes","Obesity","Smoking","Steroids, immunosuppression","Long or emergency operations"],
+ comp:["Sepsis","Dehiscence","Infected implants"] },
+["news2"],
+[["Healing ridge","A firm ridge under a healing scar is normal; spreading redness and pus aren't."],["Abdominal wound oozing pink fluid","Salmon-pink fluid from an abdominal wound can mean impending dehiscence."]]);
+
+/* 3. Skin tears */
+NC4({ id:"skin-tear", cat:"inj", name:"Skin tears (older people)",
+ tags:"skin tear skin flap fragile skin older people elderly arm tear shin tear steroid skin anticoagulant bleeding flap istap",
+ refs:[["ISTAP","International Skin Tear Advisory Panel best practice, 2018"],["NICE CKS","Lacerations"]],
+ flags:["Heavy bleeding on anticoagulants: direct pressure for 10 minutes or more.","Large or deep tears, exposed tendon or fat, or the flap is dead (dark): ED or minor injuries.","Fell and has a skin tear: assess the fall properly (why did they fall? long lie? head injury?).","Signs of infection days later: redness, pus, spreading."],
+ scene:["Stop bleeding with gentle pressure and elevation.","Clean gently with saline or water. Pat dry; don't rub.","<strong>Lay the flap back</strong> into place with a damp swab or gloved finger. Don't stretch it.","Use a silicone or non-adherent dressing (e.g. silicone mesh). Avoid adhesive strips, tape and glue on fragile skin.","Mark an arrow on the dressing showing the direction to remove it (away from the flap's base).","Type 1 (flap covers wound), 2 (partial flap loss), 3 (total flap loss): types 2–3 heal slower and need nurse follow-up.","Refer to the GP or district nurse for dressing review in 2–3 days. Ask about tetanus."],
+ hosp:["Cleaning, flap realignment, silicone dressings.","Avoid sutures on fragile skin unless essential.","Tetanus per UKHSA."],
+ handover:["Size, type (1–3), site","Bleeding, anticoagulants","Cause of fall","Tetanus"]
+}, "skin", {
+ advice:{ note:"Most skin tears can be managed at home with the right dressing and nurse follow-up.", e:["Bleeding won't stop despite pressure"], u:["Large tear, very deep, or exposed tissue"], g:["Small tear dressed: GP or district nurse to check in 2–3 days"], x:[], r:[] },
+ treat:["Clean, lay flap back, silicone dressing; review every few days; protect skin (moisturise, pad furniture, long sleeves)."],
+ diff:[["Cuts, wounds and bleeding","Other wounds","wounds"],["Fall in an older person and long lie","Why did they fall?","fall"],["Pressure ulcers","Over bony points, not trauma","pressure-ulcers"]]
+},
+[["Silicone or non-adherent dressing","Left in place 3–7 days","Avoids ripping the flap"],["Tetanus","If needed","Contaminated wound"]],
+{ a:[], i:[], n:[] },
+nc4inv([["Clinical","Wound assessment","Type and size"]], ["Usually community care"], ["District nurse dressings"]),
+{ id:"skin-tear-p", sys:"Skin", name:"Skin tears",
+ sum:"Ageing skin gets thinner, drier and the layers stick together less, so a small knock or shear separates the top layer and leaves a flap.",
+ what:["The epidermis and dermis join less firmly with age.","Steroids and sun damage thin the skin further.","Shear or friction tears the epidermis off as a flap."],
+ signs:[["Flap of skin","Separated epidermis."],["Bruising around","Fragile vessels."]],
+ scene:["Never pull a flap tight or use adhesive strips: it causes more tears."],
+ risk:["Age over 75","Steroids","Anticoagulants","Dementia, falls, needing help to move"],
+ comp:["Infection","Delayed healing","Pain"] },
+[],
+[["Adhesive strips","Steri-Strips and tape tear fragile skin when removed."],["Removing dressings","Peel towards the flap base, not against it: draw an arrow on the dressing."]]);
+
+/* 4. Leg ulcers */
+NC4({ id:"leg-ulcer", cat:"chr", name:"Leg ulcers (venous and arterial)",
+ tags:"leg ulcer venous ulcer arterial ulcer leaking legs weeping legs compression bandage district nurse wound not healing lower leg ulcer infected ulcer oedema",
+ refs:[["NICE CKS","Leg ulcer: venous"],["NICE NG152","Leg ulcer infection: antimicrobial prescribing"],["SIGN 120","Management of chronic venous leg ulcers"]],
+ flags:["Spreading redness, heat, increasing pain or fever around an ulcer: infection.","<strong>Cold, pale or pulseless foot</strong>, severe pain at rest: acute limb ischaemia. Emergency.","Arterial ulcer signs (punched-out, painful, on toes or foot, worse lying flat): don't apply compression.","Ulcer in a diabetic foot: see the diabetic foot card (same-day referral).","Non-healing ulcer with rolled edges or unusual look: possible skin cancer."],
+ scene:["Most leg ulcers are venous: shallow, on the gaiter area (inner ankle), with swelling, brown staining and eczema around.","Check foot pulses, colour, temperature and capillary refill.","Compression bandages: don't remove unless causing harm (numbness, pain, colour change). If you do, tell the district nurse.","Leaking legs (lymphorrhoea): absorbent dressing and elevation; district nurse.","Infection signs only (well): GP for antibiotics; district nurse review.","Many patients are on the district nurse caseload: contact them for the plan."],
+ hosp:["Doppler ABPI (ankle–brachial pressure index) before compression: 0.8–1.3 is safe for full compression.","Venous ulcers: compression is the key treatment; refer to vascular if not healing in 2 weeks or ABPI abnormal.","Arterial: vascular assessment and revascularisation.","Antibiotics only for clinical infection (NG152), not for colonised ulcers."],
+ handover:["Ulcer site, size, look","Pulses, ABPI if known","Compression in place","Infection signs, district nurse"]
+}, "skin", {
+ advice:{ note:"Leg ulcers are managed by district nurses or leg ulcer clinics.", e:["Foot cold, pale and very painful"], u:["Spreading redness, fever or much more pain"], g:["Leaking or uncomfortable bandages: district nurse"], x:[], r:[] },
+ treat:["Compression (venous), revascularisation (arterial), antibiotics only if infected, elevation, skin care."],
+ diff:[["Cellulitis","Spreading redness","cellulitis"],["Acute limb ischaemia","Cold, pale, pulseless","limb-ischaemia"],["Pressure ulcers","Over bony points","pressure-ulcers"],["Diabetic foot ulcer and infection","Diabetic, on the foot","diabetic-foot"],["DVT (swollen, painful leg)","New swelling","dvt"]]
+},
+[["Compression","Bandages or stockings","Pushes fluid back and lowers venous pressure"],["Antibiotics","Only if infected","Colonisation is normal"]],
+{ a:[["ABPI","Arterial supply","0.8–1.3 safe for compression"]], i:[["Swab","Only if infected",""],["HbA1c","Diabetes",""]], n:[] },
+nc4inv([["Bedside","Doppler ABPI","Safe compression"],["Referral","Vascular, dermatology","Non-healing"]], ["Community leg ulcer clinic"], ["Lifelong compression to prevent recurrence"]),
+{ id:"leg-ulcer-p", sys:"Skin", name:"Leg ulcers",
+ sum:"Venous ulcers come from high pressure in leg veins pushing fluid and protein into the skin; arterial ulcers come from too little blood reaching it.",
+ what:["Faulty vein valves let blood pool; pressure rises.","Fluid, protein and red cells leak into tissues: swelling, staining, fragile skin.","Minor knocks break down and don't heal.","Arterial disease starves the skin of oxygen: painful punched-out ulcers."],
+ signs:[["Brown staining","Haemosiderin from leaked red cells."],["Swelling","Venous hypertension."],["Pain on elevation","Arterial disease."]],
+ scene:["Check pulses before assuming venous."],
+ risk:["Previous DVT, varicose veins","Obesity, immobility","Smoking, diabetes (arterial)"],
+ comp:["Infection","Cellulitis","Recurrence"] },
+["news2"],
+[["Arterial ulcer under compression","Compression on an arterial ulcer can cause limb loss: check pulses and ABPI."],["Smelly ulcer","Smell alone doesn't mean infection; look for spreading redness, heat and pain."]]);
+
+/* 5. Diabetic foot */
+NC4({ id:"diabetic-foot", cat:"em", name:"Diabetic foot ulcer and infection",
+ tags:"diabetic foot diabetic ulcer foot ulcer diabetes foot infection charcot foot hot swollen foot neuropathic ulcer osteomyelitis toe infection black toe gangrene",
+ refs:[["NICE NG19","Diabetic foot problems, 2019"],["IWGDF","Guidelines on diabetic foot, 2023"]],
+ flags:["<strong>Limb-threatening</strong> (NG19: immediate referral): ulcer with fever or sepsis, limb ischaemia, deep abscess, gangrene, or suspected necrotising infection.","<strong>Active diabetic foot problem</strong> (ulcer, spreading infection, critical ischaemia, gangrene, or hot swollen foot): refer to the multidisciplinary foot service within 1 working day (NG19).","<strong>Hot, red, swollen foot</strong> with intact skin: possible Charcot foot. Don't let them walk on it; same-day foot team.","Neuropathy means pain is often absent: don't be reassured."],
+ scene:["Remove shoes and socks and look at both feet, including between toes and the heel.","Check pulses, colour, temperature, sensation; probe-to-bone (visible bone) suggests osteomyelitis.","Glucose and NEWS2. Sepsis care per JRCALC if systemically unwell.","Dress the ulcer; offload (no weight on it if possible).","Convey or arrange urgent review: most areas have a diabetic foot hot clinic or podiatry urgent pathway."],
+ hosp:["Bloods (CRP, WCC), cultures, X-ray (osteomyelitis, gas, Charcot).","Antibiotics per NG19 by severity; IV if severe.","Debridement; vascular assessment and revascularisation.","Offloading (casts, boots); MRI if osteomyelitis suspected."],
+ handover:["Site, size, depth, bone visible","Pulses and colour","Infection signs, NEWS2","Glucose; foot team involved?"]
+}, "endo", {
+ advice:{ note:"Any new diabetic foot ulcer or hot swollen foot needs the foot team within 1 working day.", e:["Fever, spreading redness or black skin on the foot"], u:["New ulcer, wound or hot swollen foot"], g:[], x:[], r:[] },
+ treat:["Offloading, debridement, antibiotics if infected, revascularisation, glucose control."],
+ diff:[["Cellulitis","Spreading redness without ulcer","cellulitis"],["Acute limb ischaemia","Cold, pale foot","limb-ischaemia"],["Hot swollen joint (gout and septic arthritis)","Gout in the big toe","hot-joint"],["Leg ulcers (venous and arterial)","Leg, not foot","leg-ulcer"],["Necrotising fasciitis","Pain out of proportion","nec-fasc"]]
+},
+[["Offloading","No weight on the ulcer","Ulcers won't heal under pressure"],["Antibiotics","By severity (NG19)","Treats infection, not colonisation"],["Revascularisation","Angioplasty or bypass","Healing needs blood supply"]],
+{ a:[["CRP, WCC","Infection",""],["Foot X-ray","Osteomyelitis, gas, Charcot",""]], i:[["HbA1c, glucose","Control",""],["MRI","Osteomyelitis",""]], n:[] },
+nc4inv([["Imaging","X-ray, MRI","Bone infection"],["Vascular","Doppler, angiography","Blood supply"]], ["Foot MDT, admission if severe"], ["Lifelong foot protection"]),
+{ id:"diabetic-foot-p", sys:"Endocrine", name:"Diabetic foot disease",
+ sum:"Nerve damage stops people feeling injuries, poor circulation slows healing, and high sugar weakens infection defences, so small wounds become ulcers and infections fast.",
+ what:["Neuropathy: no protective pain, so pressure and injuries go unnoticed.","Peripheral arterial disease: less oxygen and antibiotics reach the tissue.","High glucose impairs white cell function.","Charcot foot: neuropathy plus inflammation causes bones to fracture and collapse."],
+ signs:[["Painless ulcer","Neuropathy."],["Cold, pulseless foot","Ischaemia."],["Hot swollen foot","Charcot or infection."]],
+ scene:["Always look at the feet of a diabetic who is unwell."],
+ risk:["Neuropathy","Previous ulcer or amputation","Dialysis","Poor glucose control","Smoking"],
+ comp:["Osteomyelitis","Amputation","Sepsis"] },
+["news2"],
+[["No pain","Neuropathy hides serious infection and fractures."],["Hot foot, intact skin","Charcot foot is often missed as cellulitis or gout."],["Looking only at the sole","Check between the toes and the heel."]]);
+
+/* ---------- v102 part 2 ---------- */
+
+/* 6. Wound care: closure, dressings and healing */
+NC4({ id:"wound-care", cat:"inj", name:"Wound care: closure, dressings and healing",
+ tags:"graze grazes abrasion abrasions gravel rash wound care wound closure glue steri strips steristrips sutures stitches staples suture removal when do stitches come out dressing wound healing how long tetanus see and treat",
+ refs:[["NICE CKS","Lacerations"],["UKHSA","Tetanus guidance, 2024"],["JRCALC","Wounds and lacerations"]],
+ flags:["Needs ED or minor injuries: wound gaping more than about 5 mm, deep, over a joint, on the hand with any loss of function, on the face or lip edge, eyelid, contaminated, foreign body, or a bite.","Best closed within 12–24 hours (face up to 24 hours or more); older or dirty wounds are often left open.","Tendon, nerve or vessel damage: test movement against resistance and sensation beyond the wound before anything else.","Tetanus-prone (soil, manure, deep puncture, devitalised tissue): check vaccination."],
+ scene:["<strong>Clean</strong>: irrigate well with saline or clean tap water; remove visible dirt.","<strong>Glue</strong>: small, clean, low-tension wounds (not hands, joints, hairy areas or near the eye). Hold edges together, apply on top, not inside.","<strong>Adhesive strips</strong>: small, straight, low-tension wounds. Not on fragile older skin or over joints. Leave gaps between strips.","<strong>Sutures or staples</strong>: deeper or high-tension wounds (hospital, UTC, or trained clinicians).","<strong>Grazes (abrasions)</strong>: irrigate well and remove grit (ground-in grit or road rash needs ED or UTC cleaning, or it can tattoo); non-stick dressing; keep slightly moist to heal faster with less scarring.","Dressing: keep dry for 48 hours (glue: no soaking or picking; it falls off in 5–10 days).","Give clear advice: signs of infection and who to contact; when stitches come out."],
+ hosp:["Exploration under local anaesthetic; closure by layers if deep.","X-ray for glass; ultrasound for wood or plastic.","Tetanus vaccine and/or immunoglobulin depending on wound and history (UKHSA)."],
+ handover:["Site, length, depth, contamination","Function beyond wound","Tetanus history","How closed"]
+}, "skin", {
+ advice:{ note:"Small, clean wounds can be closed with glue or strips and followed up by the GP or practice nurse.", e:["Bleeding that won't stop with pressure"], u:["Gaping or deep wound, hand wound with numbness or weakness, dirty wound"], g:["Small clean wound closed: practice nurse for check and stitches out"], x:[], r:[] },
+ treat:["Clean, close, dress, protect; remove sutures at the right time; tetanus cover."],
+ diff:[["Cuts, wounds and bleeding","Bleeding control and assessment","wounds"],["Skin tears (older people)","Fragile skin flaps","skin-tear"],["Infected wound and surgical wound problems","Infection after closure","wound-infection"],["Animal and human bites","Bites are usually left open","bites"]]
+},
+[["Glue, strips, sutures","By wound type","Matches the tension and site"],["Tetanus vaccine or immunoglobulin","Per UKHSA","Prevents tetanus"]],
+{ a:[], i:[["X-ray","Glass, metal",""]], n:[] },
+nc4inv([["Clinical","Exploration","Depth, tendons"]], ["Usually discharged"], ["Practice nurse: wound check, suture removal"]),
+{ id:"wound-care-p", sys:"Skin", name:"Wound healing",
+ sum:"Wounds heal in overlapping stages: bleeding stops, inflammation cleans up, new tissue fills in, then the scar strengthens over months.",
+ what:["<strong>Haemostasis</strong> (minutes): platelets and clot seal the wound.","<strong>Inflammation</strong> (days 1–4): white cells clear bacteria and debris; redness and swelling are normal.","<strong>Proliferation</strong> (days 4–21): granulation tissue and new skin fill the gap; edges contract.","<strong>Remodelling</strong> (3 weeks to 2 years): collagen reorganises; the scar reaches about 80% of normal strength.","Primary intention: edges brought together (sutures, glue), heals fast with a thin scar. Secondary intention: left open, heals from the base up, slower and wider scar."],
+ signs:[["Mild redness at edges, first few days","Normal inflammation."],["Spreading redness, pus, increasing pain","Infection."]],
+ scene:["Healing is slowed by: infection, poor blood supply, diabetes, smoking, steroids, malnutrition, old age, pressure and movement."],
+ risk:["Diabetes","Smoking","Steroids","Poor circulation","Malnutrition"],
+ comp:["Infection","Dehiscence","Hypertrophic or keloid scars"] },
+[],
+[["Glue inside the wound","Glue goes on top of closed edges, never into the wound."],["Hand wounds","Small hand cuts can hide tendon damage: test each finger against resistance."],["Stitches out too late","Leaving sutures in too long leaves 'railroad' marks; too early and the wound opens."]]);
+
+/* 7. Post-op problems */
+NC4({ id:"post-op", cat:"em", name:"Unwell after surgery (post-op problems)",
+ tags:"post op post-op after surgery after operation recently discharged surgery complications ileus wound vte post operative fever post-op confusion bleeding after surgery hot clinic surgical team",
+ refs:[["NICE NG89","VTE: reducing the risk"],["NICE NG125","Surgical site infection"],["RCS","Emergency surgery standards"]],
+ flags:["<strong>Shock</strong> after surgery: think bleeding (internal or wound), sepsis (leak from a join in the bowel, called anastomotic leak), PE or MI.","<strong>Breathless, chest pain, tachycardic</strong>: PE (high risk for weeks after surgery, especially orthopaedic, cancer, pelvic).","<strong>Abdominal pain, vomiting, distension</strong> after bowel surgery: leak, ileus or obstruction.","Not passing urine: retention (common after anaesthetic, especially men) or AKI.","Calf swelling: DVT, even on prophylaxis."],
+ scene:["Ask: what operation, when, where, discharge letter, drains or stoma, anticoagulants, VTE injections.","Full obs, NEWS2, temperature; look at the wound and drain sites.","Timeline helps: day 1–2 fever often atelectasis; days 3–5 chest/urine/wound infection; days 5–7 anastomotic leak; days 5–14+ VTE.","Pain control per JRCALC.","Within about 30 days of surgery: contact the operating team or surgical assessment unit; many accept direct referrals."],
+ hosp:["Bloods (FBC, CRP, U&E, lactate), cultures; CT for leak or collection; CTPA for PE.","Return to theatre for bleeding or leak.","Catheter for retention; fluids for AKI."],
+ handover:["Operation, date, hospital","Symptoms timeline","Obs and wound","Drains, stoma, anticoagulation"]
+}, "complex", {
+ advice:{ note:"Problems in the weeks after surgery are usually best seen by the surgical team that operated.", e:["Breathless, chest pain, collapse or heavy bleeding after surgery"], u:["Fever, vomiting, worsening tummy pain, not passing urine"], g:["Mild wound redness, well: GP or district nurse"], x:[], r:[] },
+ treat:["Depends on cause: antibiotics, anticoagulation, return to theatre, catheter, fluids."],
+ diff:[["Pulmonary embolism","Breathless, tachycardic","pe"],["DVT (swollen, painful leg)","Calf swelling","dvt"],["Infected wound and surgical wound problems","Wound red or leaking","wound-infection"],["Pneumonia (including aspiration)","Chest infection","pneumonia"],["Urinary retention","Can't pass urine","retention"],["Bowel obstruction and hernias","Vomiting, distension","bowel-obstruction"],["Suspected sepsis","Infection with organ dysfunction","sepsis"]]
+},
+[["Anticoagulation","For VTE","Clots after surgery"],["Return to theatre","Bleeding or leak","Source control"],["Catheter","Retention","Relieves the bladder"]],
+{ a:[["FBC","Bleeding",""],["CRP","Infection, leak","Rising after day 3 is a warning"],["Lactate","Shock, ischaemia",""]], i:[["CT abdomen","Leak, collection",""],["CTPA","PE",""]], n:[["CRP","Normally raised for 2–3 days after surgery","Trend matters"]] },
+nc4inv([["Imaging","CT, CTPA","Leak, PE"],["Bloods","FBC, CRP, U&E, lactate","Cause"]], ["Surgical admission"], ["Surgical follow-up"]),
+{ id:"post-op-p", sys:"Surgery", name:"Post-operative complications",
+ sum:"Surgery triggers inflammation, makes blood clot more easily, reduces movement and breathing depth, and creates wounds and joins that can fail.",
+ what:["Shallow breathing from pain: atelectasis and chest infection.","Surgery plus immobility raises VTE risk for weeks.","Bowel joins (anastomoses) can leak, usually around days 5–7.","Anaesthetic and opioids cause retention, constipation and ileus."],
+ signs:[["Tachycardia","Often the first sign of a leak, bleed or PE."],["Fever","Timing suggests the cause."]],
+ scene:["Unexplained tachycardia after bowel surgery is a leak until proven otherwise."],
+ risk:["Major, emergency or cancer surgery","Older age","Obesity, smoking"],
+ comp:["Sepsis","PE","Haemorrhage","AKI"] },
+["news2","wells-pe","wells-dvt"],
+[["'Just post-op pain'","Increasing pain after day 3 is not normal: think leak or collection."],["Tachycardia alone","Can be the only early sign of a bleed, leak or PE."],["On VTE injections","Prophylaxis reduces but doesn't remove the risk of PE."]]);
+
+/* 8. Fever after travel */
+NC4({ id:"traveller-fever", cat:"em", name:"Fever after travel (malaria and others)",
+ tags:"fever after travel returning traveller malaria travel abroad africa asia tropical fever dengue typhoid holiday fever back from abroad viral haemorrhagic fever vhf",
+ refs:[["UKHSA","Malaria: guidelines for UK practitioners"],["UKHSA","VHF risk assessment algorithm"],["BIA","Returned traveller algorithm"]],
+ flags:["<strong>Fever within 3 months</strong> (up to a year) of travel to a malaria area: malaria until proven otherwise. Same-day blood test needed.","Falciparum malaria can kill within 24–48 hours: confusion, seizures, jaundice, breathlessness, dark urine, low glucose.","<strong>Viral haemorrhagic fever risk</strong> (e.g. Ebola, Lassa) if in an outbreak area within 21 days, or contact with an ill person: PPE, isolate, call ahead before conveying (follow local VHF guidance).","Children and pregnant women deteriorate fastest."],
+ scene:["Ask where, when, how long, rural or urban, malaria tablets (and whether taken properly), bites, contacts, food and water, sex, healthcare abroad.","Full obs, glucose (hypoglycaemia in malaria), GCS, look for jaundice, rash, bleeding.","Malaria tablets don't fully protect: a fever still needs testing.","Pre-alert with travel history so the hospital can isolate if needed.","Sepsis care per JRCALC."],
+ hosp:["Malaria blood films or rapid tests: 3 negative tests 12–24 hours apart to exclude.","Severe falciparum: IV artesunate; uncomplicated: oral artemisinin combination.","Also consider dengue, typhoid, rickettsia, hepatitis, HIV, COVID."],
+ handover:["Countries and dates","Prophylaxis","Symptoms and obs, glucose","VHF risk"]
+}, "infect", {
+ advice:{ note:"Fever after travel to a malaria area needs a same-day malaria test.", e:["Confused, drowsy, breathless, yellow or very unwell after travel"], u:["Fever after travel to Africa, Asia or South America"], g:[], x:[], r:[] },
+ treat:["Artesunate (severe malaria) or artemisinin combination (uncomplicated); treat other causes."],
+ diff:[["Suspected sepsis","Other infections","sepsis"],["Flu and COVID-19","Viral","flu"],["Meningitis / non-blanching rash","Rash, neck stiffness","meningitis"],["Diarrhoea and vomiting (adult)","Traveller's diarrhoea","adult-dv"],["New jaundice (yellow skin or eyes)","Hepatitis","jaundice"]]
+},
+[["Artesunate","IV for severe malaria","Fastest acting"],["Artemether-lumefantrine","Oral for uncomplicated","Artemisinin combination"]],
+{ a:[["Malaria film or RDT","Diagnosis","3 tests to exclude"],["Glucose","Hypoglycaemia",""]], i:[["FBC","Low platelets common",""],["LFTs, U&E","Severity",""]], n:[] },
+nc4inv([["Bloods","Malaria tests, FBC, U&E, LFTs, cultures","Diagnosis"]], ["Admission if falciparum or severe"], ["Infectious diseases follow-up"]),
+{ id:"traveller-fever-p", sys:"Infection", name:"Malaria",
+ sum:"Malaria parasites, injected by mosquitoes, multiply in the liver and then red blood cells; P. falciparum makes infected cells stick in small vessels, starving organs.",
+ what:["Parasites mature in the liver over 1–4 weeks (longer for some types).","They burst red cells in cycles: fever, rigors, anaemia.","Falciparum-infected cells stick to vessel walls: brain (cerebral malaria), kidneys, lungs.","Parasites consume glucose: hypoglycaemia."],
+ signs:[["Fever, rigors, sweats","Red cell rupture."],["Jaundice, dark urine","Haemolysis."],["Confusion, seizures","Cerebral malaria."]],
+ scene:["Always ask 'have you been abroad?' in a febrile patient."],
+ risk:["Visiting friends and relatives abroad","No or poor prophylaxis","Pregnancy, children","Sub-Saharan Africa"],
+ comp:["Cerebral malaria","AKI","ARDS","Death"] },
+["news2","sepsis"],
+[["'Flu' after travel","Malaria often looks like flu or gastroenteritis at first."],["Took malaria tablets","Prophylaxis reduces but doesn't remove risk."],["Visiting family abroad","People born in malaria areas often skip tablets, thinking they're immune: immunity fades after leaving."]]);
+
+/* 9. Mastitis */
+NC4({ id:"mastitis", cat:"ill", name:"Mastitis and breast abscess",
+ tags:"mastitis breast infection breast abscess breastfeeding red breast hot breast lump breast painful breast blocked duct engorgement postnatal breast",
+ refs:[["NICE CKS","Mastitis and breast abscess"],["ABM","Protocol 36: mastitis spectrum, 2022"]],
+ flags:["Sepsis signs, or very unwell: convey (can be group A strep).","Hard, fluctuant lump that doesn't settle: breast abscess (needs ultrasound and drainage).","Red, hot breast in someone who isn't breastfeeding: may be inflammatory breast cancer or non-lactational abscess (smokers); refer.","Not improving 12–24 hours after starting antibiotics."],
+ scene:["Usually one breast: red, hot, painful wedge, with fever or flu-like feelings.","Obs and NEWS2. Look for a lump or nipple damage.","Advice: keep breastfeeding or expressing from both sides (safe for the baby), feed on demand, don't over-pump, cold packs, paracetamol and ibuprofen are safe while breastfeeding.","Symptoms over 24 hours, or worsening: GP, midwife or health visitor for antibiotics (flucloxacillin, or erythromycin/clarithromycin if allergic) for 10–14 days.","Postnatal and unwell: think maternal sepsis."],
+ hosp:["Ultrasound and aspiration or drainage for abscess.","IV antibiotics if severe; milk culture if not improving."],
+ handover:["Weeks postnatal, feeding","Obs","Lump?","Antibiotics so far"]
+}, "preg", {
+ advice:{ note:"Most mastitis can be managed at home with feeding advice and, if needed, antibiotics from the GP.", e:["Shivering, fast heart rate or very unwell"], u:["Red, hot, painful breast for more than 24 hours or getting worse"], g:["Mild redness, otherwise well: keep feeding, painkillers, review if not better"], x:[], r:[] },
+ treat:["Keep feeding, analgesia, antibiotics if needed; drain abscess."],
+ diff:[["Sepsis in pregnancy or after birth","Systemically unwell","maternal-sepsis"],["Boils and skin abscesses","Skin abscess","skin-abscess"],["Cellulitis","Skin infection","cellulitis"]]
+},
+[["Flucloxacillin","10–14 days","Covers staph"],["Drainage","Ultrasound-guided","Abscess"]],
+{ a:[["Ultrasound","Abscess",""]], i:[["Milk culture","If not improving",""]], n:[] },
+nc4inv([["Imaging","Ultrasound","Abscess"]], ["Usually community"], ["Breastfeeding support"]),
+{ id:"mastitis-p", sys:"Maternity", name:"Mastitis",
+ sum:"Inflammation of breast tissue, usually from milk build-up and swelling of the ducts; bacteria from cracked nipples can then infect it.",
+ what:["Milk stasis and duct inflammation cause a hot, red wedge.","Bacteria (usually Staph aureus) enter through nipple damage.","Pus can collect: abscess."],
+ signs:[["Red, hot wedge","Inflammation."],["Fever, aches","Systemic response."]],
+ scene:["Stopping feeding makes it worse."],
+ risk:["Cracked nipples","Missed feeds, poor latch","Over-pumping"],
+ comp:["Abscess","Sepsis","Stopping breastfeeding"] },
+[],
+[["Stopping feeds","Advise to keep feeding: stopping worsens milk stasis."],["Not breastfeeding","A red breast without breastfeeding needs a breast clinic, not just antibiotics."]]);
+
+/* ---------- v102 part 3: chronic flare-ups ---------- */
+
+/* 10. Known epilepsy */
+NC4({ id:"epilepsy", cat:"chr", name:"Known epilepsy: seizures and care plans",
+ tags:"epilepsy known epileptic seizure care plan buccal midazolam rescue medication cluster seizures breakthrough seizure missed tablets antiepileptic levetiracetam sodium valproate lamotrigine carbamazepine post ictal can stay at home",
+ refs:[["NICE NG217","Epilepsies in children, young people and adults, 2022"],["JRCALC","Convulsions in adults; convulsions in children"],["MHRA","Valproate safety measures"]],
+ flags:["<strong>Seizure lasting 5 minutes or more</strong>, or repeated seizures without recovery: status epilepticus. Treat per JRCALC (buccal midazolam or IV/IO/PR benzodiazepine) and convey.","First seizure, different from their usual pattern, injury, head injury, or not back to baseline: convey.","Pregnant: convey (eclampsia, and seizures risk the baby).","Seizure in water, or breathing problems after: convey.","On valproate and could be pregnant: important safety issue for specialist review."],
+ scene:["Ask for their <strong>care plan</strong> (seizure plan): usual seizure type and length, rescue medicine and dose, who to call.","Rescue medicine already given by family or carers? Note time and dose before giving more (JRCALC: maximum doses).","Glucose, temperature, obs, injuries (tongue, head, shoulders: posterior dislocation).","Trigger: missed tablets, illness, alcohol, sleep loss, new interacting drugs (e.g. some antibiotics), vomiting meds.","Back to their normal self, usual type of seizure, no injury, a responsible adult present: many can stay at home with clear advice (follow local non-conveyance and Pathfinder criteria).","Refer to the epilepsy nurse or GP if seizures are more frequent, or medicines need review."],
+ hosp:["Status: benzodiazepine, then levetiracetam, valproate or phenytoin; then anaesthesia and ITU.","Check drug levels if relevant (phenytoin, carbamazepine); bloods for triggers.","Medicine review by the epilepsy team."],
+ handover:["Usual seizures vs this one","Duration, number, rescue medicine (time, dose)","Recovery and GCS","Injuries, trigger"]
+}, "brain", {
+ advice:{ note:"Someone with known epilepsy who has a typical seizure and fully recovers can often stay at home.", e:["Seizure lasting 5 minutes, or one after another","Not waking up properly, injured, or breathing problems"], u:["More seizures than usual, or a change in pattern: epilepsy nurse or GP soon"], g:["Typical seizure, back to normal: rest, take usual medicines, don't bathe alone, don't drive (DVLA rules)"], x:[], r:[] },
+ treat:["Rescue benzodiazepines; adjust long-term antiseizure medicines; treat triggers."],
+ diff:[["Seizure","First seizure or general approach","seizure"],["Collapse / blackout","Syncope with jerks","collapse"],["Functional neurological disorder and dissociative seizures","Non-epileptic attacks","fnd"],["Hypoglycaemia","Low glucose","hypo"],["Alcohol dependence and withdrawal","Withdrawal seizures","alcohol"],["Head injury","After a fall or seizure","head-injury"]]
+},
+[["Benzodiazepine","Buccal midazolam, IV lorazepam","Stops prolonged seizures"],["Second-line","Levetiracetam, valproate or phenytoin","If seizures continue"],["Long-term medicines","Review dose and adherence","Prevents recurrence"]],
+{ a:[["Glucose","Hypoglycaemia",""],["Drug levels","Phenytoin, carbamazepine",""]], i:[["U&E, Ca, Mg","Triggers",""],["CT head","Head injury or new focal signs",""]], n:[] },
+nc4inv([["Bloods","Glucose, U&E, drug levels","Triggers"],["Imaging","CT if injury","Head injury"]], ["Most go home after recovery"], ["Epilepsy nurse; DVLA advice"]),
+{ id:"epilepsy-p", sys:"Neuro", name:"Epilepsy",
+ sum:"Groups of brain cells fire abnormally and in sync; where the burst starts and how far it spreads decides what the seizure looks like.",
+ what:["Focal seizures start in one area; awareness may be kept or lost.","Generalised seizures involve both sides from the start (tonic–clonic, absence, myoclonic).","Seizures normally stop by themselves within 2–3 minutes; after 5 minutes they are less likely to stop.","After the seizure the brain is exhausted: post-ictal confusion and drowsiness."],
+ signs:[["Tongue bite (side)","Tonic–clonic seizure."],["Incontinence","Common but not specific."],["Post-ictal confusion","Brain recovering."]],
+ scene:["Their care plan is your best guide."],
+ risk:["Missed medicines","Sleep loss","Alcohol","Illness, vomiting"],
+ comp:["Status epilepticus","Injury","SUDEP (sudden death in epilepsy)"] },
+[],
+[["Double-dosing rescue medicine","Check what family or carers have already given."],["Posterior shoulder dislocation","Easily missed after a seizure."],["Pregnancy","Convey; also think eclampsia if over 20 weeks or recently given birth."]]);
+
+/* 11. Migraine */
+NC4({ id:"migraine", cat:"ill", name:"Migraine",
+ tags:"migraine headache aura known migraine sumatriptan triptan photophobia nausea throbbing one sided headache visual disturbance zigzag lines hemiplegic migraine",
+ refs:[["NICE CG150","Headaches in over 12s"],["NICE CKS","Migraine"],["JRCALC","Headache"]],
+ flags:["<strong>Thunderclap</strong> (worst ever, peaks within a minute): SAH. Not migraine.","New headache over 50, with fever, neck stiffness, rash, confusion, seizure, weakness, jaw claudication or after head injury: see the Headache card.","Aura lasting more than an hour, motor weakness, or first-ever aura over 50: think stroke or TIA.","Different from their usual migraines, or pregnant or postnatal: needs medical assessment.","Using painkillers 10–15 or more days a month: medication-overuse headache."],
+ scene:["Known migraine, same as usual pattern, normal neuro exam and obs: can usually be managed at home.","Simple analgesia: paracetamol or ibuprofen/aspirin (high dose per guidance) plus an antiemetic; their own triptan if prescribed.","Dark quiet room, fluids, sleep.","JRCALC: give analgesia within your scope; avoid opioids for migraine (they worsen it and cause rebound).","Recurrent or frequent attacks: GP for preventive treatment."],
+ hosp:["IV fluids, antiemetics (metoclopramide or prochlorperazine), NSAID, sometimes triptan.","Imaging only if red flags."],
+ handover:["Usual pattern vs this attack","Neuro exam","Medicines taken (doses, times)","Red flags excluded"]
+}, "brain", {
+ advice:{ note:"A typical migraine attack can be managed at home.", e:["Sudden severe headache, weakness, confusion or a fit"], u:["Headache very different from usual"], g:["Usual migraine: rest, painkillers and antisickness, GP if frequent"], x:[], r:[] },
+ treat:["Analgesia plus antiemetic, triptans; prevention (propranolol, amitriptyline, topiramate, CGRP drugs) if frequent."],
+ diff:[["Headache","Red flags and other causes","headache"],["Subarachnoid haemorrhage (thunderclap headache)","Sudden worst ever","sah"],["Stroke / TIA","Weakness, speech problems","stroke"],["Cerebral venous sinus thrombosis (CVST)","Worsening headache, seizures","cvst"],["Giant cell arteritis","Over 50, jaw pain, scalp tenderness","gca"]]
+},
+[["Triptans","Sumatriptan etc.","Constrict dilated vessels and block pain signalling"],["Antiemetics","Metoclopramide, prochlorperazine","Help nausea and absorption"],["Prevention","Propranolol, amitriptyline, topiramate, CGRP drugs","Fewer attacks"]],
+{ a:[], i:[["CT/MRI","Only with red flags",""]], n:[] },
+nc4inv([["Clinical","History and neuro exam","Diagnosis"]], ["Home or brief ED stay"], ["GP for prevention"]),
+{ id:"migraine-p", sys:"Neuro", name:"Migraine",
+ sum:"A brain-wide sensitivity disorder: a wave of altered nerve activity (causing aura) and activation of the trigeminal pain system (causing headache, nausea and light sensitivity).",
+ what:["Cortical spreading depression (a slow wave across the cortex) causes aura.","Trigeminal nerves release inflammatory peptides (CGRP) around brain vessels: throbbing pain.","Brainstem and hypothalamus changes cause nausea, light and sound sensitivity."],
+ signs:[["Zigzag lines, blind spots","Aura."],["One-sided throbbing","Trigeminal activation."],["Photophobia","Central sensitisation."]],
+ scene:["Known pattern plus normal exam is reassuring; a change in pattern is not."],
+ risk:["Female","Family history","Hormonal changes","Sleep loss, stress, missed meals"],
+ comp:["Medication-overuse headache","Rare: migrainous stroke"] },
+[],
+[["Opioids","Codeine and morphine worsen migraine over time: avoid."],["New 'migraine' over 50","A first migraine after 50 is something else until proven otherwise."]]);
+
+/* 12. Chronic heart failure worsening */
+NC4({ id:"hf-chronic", cat:"chr", name:"Heart failure: worsening at home",
+ tags:"heart failure chronic heart failure worsening swollen ankles weight gain fluid overload breathless lying flat orthopnoea heart failure nurse diuretic furosemide bumetanide hf nurse oedema",
+ refs:[["NICE NG106","Chronic heart failure in adults, 2018"],["ESC","Heart failure guidelines, 2021/2023"],["JRCALC","Heart failure"]],
+ flags:["<strong>Breathless at rest, pink frothy sputum, SpO₂ low, crackles to mid-zones</strong>: acute pulmonary oedema. See Acute heart failure.","Chest pain, new arrhythmia (fast AF), syncope, or low BP: convey.","Weight gain of 2 kg or more in 3 days, or worsening breathlessness and swelling: decompensating.","Low BP, dizziness, poor urine output on diuretics: over-diuresis or AKI.","Fever or cough: infection is a common trigger."],
+ scene:["Ask for their <strong>heart failure plan</strong>, daily weights, recent dose changes, HF nurse contact.","Obs, NEWS2, 12-lead ECG (AF, ischaemia), lung bases, JVP, oedema, weight trend.","Triggers: missed tablets, salt or fluid excess, infection, AF, NSAIDs, new drugs.","Stable obs, gradual worsening, has HF nurse: referral to HF nurse, GP, virtual ward or urgent community response for diuretic adjustment can avoid admission (follow local pathways).","GTN or oxygen if acute per JRCALC; avoid IV fluids unless shocked.","End-stage: check advance care plan and treatment escalation plan."],
+ hosp:["IV diuretics; daily weights; U&E monitoring.","Treat triggers (AF rate control, antibiotics).","Continue prognostic drugs where possible (ACE inhibitor/ARNI, beta-blocker, MRA, SGLT2 inhibitor)."],
+ handover:["Weight change, swelling, orthopnoea","Obs, ECG","Medicines and recent changes","HF nurse plan, ceiling of care"]
+}, "heart", {
+ advice:{ note:"Gradual worsening with stable obs can often be managed by the heart failure team at home.", e:["Breathless at rest, chest pain or fainting"], u:["Weight up 2 kg in 3 days, more swollen or breathless lying flat: contact HF nurse or GP today"], g:[], x:[], r:[] },
+ treat:["Diuretics, treat triggers, optimise HF medicines; palliative care in end stage."],
+ diff:[["Acute heart failure","Pulmonary oedema","heart-failure"],["Palpitations / fast AF","Trigger","palpitations"],["Pneumonia (including aspiration)","Fever, focal crackles","pneumonia"],["COPD exacerbation","Wheeze, smoker","copd"],["Acute kidney injury","Low urine output","aki"],["Heart valve disease (aortic stenosis)","Murmur","valve"]]
+},
+[["Diuretics","Furosemide, bumetanide","Remove excess fluid"],["Prognostic drugs","ACEi/ARNI, beta-blocker, MRA, SGLT2i","Improve survival"]],
+{ a:[["BNP / NT-proBNP","Confirms HF strain",""],["U&E","Diuretics and kidneys",""]], i:[["Echo","Ejection fraction",""],["Chest X-ray","Oedema, effusions",""]], n:[] },
+nc4inv([["Bloods","U&E, NT-proBNP","Severity"],["Imaging","Chest X-ray, echo","Cause and severity"]], ["Home with HF team or admission"], ["HF nurse follow-up"]),
+{ id:"hf-chronic-p", sys:"Cardiovascular", name:"Chronic heart failure",
+ sum:"A weak or stiff heart can't pump enough for the body's needs, so the kidneys hold on to salt and water, which builds up in the legs, abdomen and lungs.",
+ what:["Reduced output triggers hormones (RAAS, adrenaline) that retain salt and water.","Short term this keeps BP up; long term it overloads and further damages the heart.","Fluid backs up into the lungs (left side) or legs and liver (right side).","Medicines block these hormones and remove excess fluid."],
+ signs:[["Ankle and sacral oedema","Fluid retention."],["Orthopnoea","Fluid shifts into the lungs lying flat."],["Raised JVP","High right-sided pressure."]],
+ scene:["Weight is the best early marker: ask about daily weights."],
+ risk:["Previous MI","Hypertension","AF","Valve disease","Diabetes"],
+ comp:["Pulmonary oedema","Arrhythmias","AKI","Death"] },
+["news2"],
+[["Sacral oedema","Bedbound patients collect fluid at the sacrum, not the ankles."],["NSAIDs","Ibuprofen worsens heart failure and kidney function."],["Dry and dizzy","Too much diuretic causes low BP and AKI, not just too little."]]);
+
+/* 13. Long-term condition flare-ups */
+NC4({ id:"ltc-flare", cat:"chr", name:"Flare-ups of long-term conditions: plans, rescue packs and referrals",
+ tags:"long term condition exacerbation flare up chronic condition worse rescue pack care plan anticipatory medicines just in case virtual ward urgent community response ucr 2 hour community nurse district nurse respiratory nurse heart failure nurse specialist nurse falls team admission avoidance pathfinder alternative pathway",
+ refs:[["NHS England","Urgent community response (2-hour) guidance"],["NHS England","Virtual wards operational framework"],["JRCALC","Non-conveyance and referral"]],
+ flags:["Life-threatening features or NEWS2 7 or more: treat and convey regardless of plans (unless an advance decision or ReSPECT/treatment escalation plan says otherwise).","New problem that isn't explained by the known condition: don't put everything down to the diagnosis.","Repeated calls or decline over weeks: think about the bigger picture (frailty, end of life, carer strain).","Lives alone and can't manage: safety-net plan or referral, not just advice."],
+ scene:["<strong>Find the plan</strong>: care plan, ReSPECT form, treatment escalation plan, specialist nurse letters, rescue pack instructions, 'just in case' medicines.","<strong>Rescue packs</strong>: COPD (steroids plus antibiotics), bronchiectasis (antibiotics). Ask if started, when, and if they've used one recently.","<strong>Who knows them</strong>: specialist nurses (respiratory, heart failure, Parkinson's, MS, epilepsy, diabetes, renal, stoma), district nurses, palliative care team, GP.","<strong>Alternatives to ED</strong> (local names vary): urgent community response (2-hour), virtual wards (hospital at home), same-day emergency care (SDEC), falls teams, mental health crisis teams, community IV antibiotics.","Use local Pathfinder or referral criteria; document safety-netting and who you referred to.","Think: is this a flare, a new problem, or end of life?"],
+ hosp:["Specialist input; optimise long-term treatment; plan to prevent re-admission."],
+ handover:["Condition and usual baseline","What's different today","Plans and rescue medicines used","Who's already involved"]
+}, "complex", {
+ advice:{ note:"Many flare-ups can be managed at home with the right team involved.", e:["Severe breathlessness, chest pain, collapse or new confusion"], u:["Worse than usual and rescue pack not helping: GP, specialist nurse or urgent community response"], g:["Mild flare, plan in place: follow the plan, safety-net"], x:[], r:[] },
+ treat:["Rescue medicines, specialist nurse or community team input, or admission when needed."],
+ diff:[["COPD exacerbation","Rescue pack","copd"],["Heart failure: worsening at home","Weight gain, swelling","hf-chronic"],["Known epilepsy: seizures and care plans","Seizure plan","epilepsy"],["Frailty","Older, multiple conditions","frailty"],["End of life care","Palliative","end-of-life"],["Fatigue, poor appetite and 'generally unwell' (older people)","Vague decline","older-decline"]]
+},
+[["Rescue packs","Steroids and antibiotics","Start treatment early at home"],["Community teams","UCR, virtual ward","Hospital-level care at home"]],
+{ a:[], i:[], n:[] },
+nc4inv([["Community","Specialist nurse review","Plan"]], ["Home where safe"], ["Specialist follow-up"]),
+{ id:"ltc-flare-p", sys:"Complex care", name:"Exacerbations of long-term conditions",
+ sum:"A flare-up is when a stable long-term condition worsens, usually from a trigger (infection, missed medicine, stress, another illness); most follow a pattern the patient and their team already know.",
+ what:["Long-term conditions have a baseline; a flare is a change from it.","Triggers: infection, missed or changed medicines, dehydration, weather, stress.","Early treatment (rescue packs) prevents many admissions.","Each flare can leave people a little worse than before."],
+ signs:[["Change from baseline","The key question."]],
+ scene:["Ask: 'What's normal for you, and what's different today?'"],
+ risk:["Multimorbidity","Frailty","Living alone","Polypharmacy"],
+ comp:["Admission","Loss of independence"] },
+["news2","cfs"],
+[["Diagnostic overshadowing","Blaming the known condition can hide a new problem (e.g. PE in COPD)."],["Rescue pack used repeatedly","Two or more packs in a few months: needs specialist review."],["ReSPECT form","Check what the patient wants before escalating."]]);
+
+/* ---------- v104: leg pain, nerve pain, sciatica, compartment syndrome, calf/Achilles, PAD ---------- */
+
+/* 1. Leg pain (symptom-led) */
+NC4({ id:"leg-pain", cat:"em", name:"Leg pain: working out the cause",
+ tags:"leg pain painful leg sore leg calf pain thigh pain shin pain pain in leg leg ache aching legs leg cramp cramps can't walk on leg leg hurts swollen leg cold leg",
+ refs:[["NICE NG158","VTE diseases: diagnosis and management"],["NICE CG147","Peripheral arterial disease"],["NICE NG59","Low back pain and sciatica"],["JRCALC","Pain management"]],
+ flags:["<strong>Cold, pale, pulseless, numb or weak</strong> leg: acute limb ischaemia. Time-critical (6 hours to save the limb).","<strong>Pain out of proportion</strong>, tense swelling, pain on gently moving the toes, after a fracture, crush or long lie: compartment syndrome.","<strong>Swollen calf</strong>, especially one-sided, with risk factors: DVT. Breathless or chest pain too: PE.","<strong>Red, hot, spreading</strong> with fever: cellulitis; out of proportion or dusky: necrotising fasciitis.","<strong>Back pain with leg symptoms</strong> plus saddle numbness, bladder or bowel change, or weakness in both legs: cauda equina.","<strong>Hot swollen joint</strong>: septic arthritis until proven otherwise.","Child with leg pain or a limp: see the Child with a limp card (and think safeguarding, SUFE, infection, leukaemia)."],
+ scene:["<strong>Work through the pattern:</strong>",
+  "<strong>Sudden, cold, pale</strong>: acute limb ischaemia. <strong>Gradual calf pain on walking, eases with rest</strong>: claudication (PAD). <strong>Pain at night relieved by hanging the leg out of bed</strong>: critical limb ischaemia.",
+  "<strong>Swollen, tender calf</strong>: DVT, or a ruptured Baker's cyst (behind the knee; can't tell without a scan). <strong>Sudden 'kick' at the back of the heel or calf in sport</strong>: Achilles rupture or calf tear.",
+  "<strong>Red, hot skin</strong>: cellulitis. <strong>Ulcer</strong>: leg ulcer or diabetic foot.",
+  "<strong>Shooting, burning or electric pain down the back of the leg below the knee</strong>: sciatica. <strong>Burning, tingling feet</strong>: peripheral neuropathy (nerve pain).",
+  "<strong>Joint pain</strong>: injury, osteoarthritis, gout, septic arthritis. <strong>Muscle aches in both legs</strong>: viral, statins, rhabdomyolysis (dark urine, long lie), polymyalgia (shoulders and hips, over 50).",
+  "<strong>Night cramps</strong>: common and harmless, but check for low potassium or magnesium, diuretics, dehydration.",
+  "Examine both legs: compare colour, temperature, swelling (measure calf circumference 10 cm below the tibial tuberosity), pulses (femoral, popliteal, dorsalis pedis, posterior tibial), capillary refill, sensation and power.",
+  "Analgesia per JRCALC. Don't massage a swollen calf."],
+ hosp:["Depends on cause: Wells score and D-dimer or ultrasound for DVT; CT angiogram for ischaemia; compartment pressure measurement or fasciotomy; X-ray for fractures; bloods (CK, inflammatory markers)."],
+ handover:["Onset (sudden or gradual), trigger","Both legs compared: colour, temperature, swelling, pulses","Sensation and power","Back symptoms, red flags"]
+}, "heart", {
+ advice:{ note:"Many causes of leg pain can be managed by the GP, but some need hospital the same day.", e:["Your leg goes cold, pale, blue or numb, or you can't move it","Breathless or chest pain with a swollen leg"], u:["One leg swollen, warm and painful","Red, hot, spreading skin or a high temperature","Pain getting worse, or you can't walk on it"], g:["Paracetamol or ibuprofen if suitable","Cramps: stretching the calf and staying hydrated can help"], x:[], r:["See your GP if pain comes on when walking and eases with rest"] },
+ treat:["Treat the cause: anticoagulation (DVT), revascularisation (ischaemia), fasciotomy (compartment syndrome), antibiotics (cellulitis)."],
+ diff:[["Acute limb ischaemia","Sudden, cold, pale, pulseless","limb-ischaemia"],["DVT (swollen, painful leg)","Swollen calf","dvt"],["Compartment syndrome","Pain out of proportion after injury","compartment"],["Cellulitis","Red, hot, spreading","cellulitis"],["Calf and Achilles injuries (including Baker's cyst)","Sudden pain in sport, behind knee","calf-achilles"],["Sciatica (leg pain from the back)","Shooting pain below the knee","sciatica"],["Peripheral arterial disease (claudication)","Pain on walking, eases with rest","pad"],["Nerve pain (neuropathic pain)","Burning, tingling, electric","nerve-pain"],["Cauda equina and spinal cord compression","Saddle numbness, bladder change","cauda"],["Hot swollen joint (gout and septic arthritis)","Hot joint","hot-joint"],["Suspected limb fracture","Injury, deformity","fracture"],["Rhabdomyolysis","Long lie, dark urine","rhabdo"]]
+},
+[["Treat the cause","See the linked cards","Leg pain is a symptom, not a diagnosis"]],
+{ a:[["D-dimer","DVT (if Wells unlikely)",""],["CK","Muscle damage",""]], i:[["CRP, WCC","Infection",""],["U&E, K⁺, Mg²⁺","Cramps, rhabdo",""]], n:[["D-dimer","Raised in many conditions","Only useful to rule out"]] },
+nc4inv([["Imaging","Ultrasound, X-ray, CT angiography","By pattern"],["Bloods","D-dimer, CK, CRP","By pattern"]], ["Depends on cause"], ["GP or specialist"]),
+{ id:"leg-pain-p", sys:"Musculoskeletal", name:"Leg pain",
+ sum:"Leg pain comes from blood vessels (blocked arteries or clotted veins), muscles and compartments, bones and joints, skin infection, or nerves (often from the back).",
+ what:["Arterial: muscles starved of oxygen hurt (claudication) or die (acute ischaemia).","Venous: clot raises pressure and inflames the calf (DVT).","Compartment: swelling in a closed muscle compartment squeezes off its own blood supply.","Nerve: compressed or damaged nerves send burning, shooting or electric pain along their path."],
+ signs:[["Cold, pale, pulseless","Arterial."],["Swollen, warm calf","Venous."],["Pain below the knee in a band","Nerve root (dermatome)."]],
+ scene:["Always compare both legs."],
+ risk:["Smoking, diabetes (arterial)","Immobility, surgery, cancer (venous)","Back problems (nerve)"],
+ comp:["Limb loss","PE","Permanent nerve damage"] },
+["wells-dvt"],
+[["Baker's cyst vs DVT","A ruptured Baker's cyst looks just like a DVT: it still needs a scan to rule out a clot."],["AF and a painful leg","Sudden leg pain in AF is an embolus until proven otherwise."],["'Sciatica' with bladder changes","Saddle numbness or urinary change is cauda equina: emergency MRI."]]);
+
+/* 2. Nerve pain */
+NC4({ id:"nerve-pain", cat:"ill", name:"Nerve pain (neuropathic pain)",
+ tags:"nerve pain neuropathic pain neuropathy burning pain shooting pain electric shock pain pins and needles tingling numbness diabetic neuropathy postherpetic neuralgia after shingles trigeminal neuralgia face pain carpal tunnel amitriptyline pregabalin gabapentin duloxetine capsaicin",
+ refs:[["NICE CG173","Neuropathic pain in adults: pharmacological management (updated 2020)"],["NICE CKS","Neuropathic pain; trigeminal neuralgia"],["JRCALC","Pain management"]],
+ flags:["<strong>New weakness</strong>, especially spreading up both legs: Guillain–Barré syndrome.","<strong>Back pain with saddle numbness, bladder or bowel change, or weakness in both legs</strong>: cauda equina or cord compression.","<strong>Sudden one-sided numbness or weakness</strong> of face, arm or leg: stroke.","Known cancer with new back or nerve pain: spinal metastases or cord compression.","Hot, red or swollen foot in diabetes: diabetic foot or Charcot, not just neuropathy.","Trigeminal-type face pain with numbness, weakness or under 40: needs specialist imaging (MS, tumour)."],
+ scene:["<strong>What it feels like</strong>: burning, shooting, stabbing, electric shocks, pins and needles, or pain from light touch (clothes, bedsheets).","<strong>Common types</strong>: sciatica (back to leg), diabetic neuropathy (feet, 'stocking' pattern), post-herpetic neuralgia (pain where shingles was), trigeminal neuralgia (seconds-long electric shocks in the face, triggered by touch, eating or wind), carpal tunnel (tingling thumb to ring finger, worse at night).","Examine: map the area, check power, reflexes and sensation; check feet for wounds in diabetes.","Prehospital analgesia per JRCALC; standard painkillers and opioids often work poorly for nerve pain. Entonox may help short term.","Check what they already take (amitriptyline, duloxetine, gabapentin, pregabalin) and doses: these cause drowsiness and falls, especially with opioids or alcohol.","Most can be managed by the GP; refer for a medicine review if poorly controlled."],
+ hosp:["NICE CG173: offer a choice of <strong>amitriptyline, duloxetine, gabapentin or pregabalin</strong>; if one doesn't work or isn't tolerated, try one of the others.","Localised pain (e.g. post-herpetic) and can't take oral drugs: capsaicin cream.","Tramadol only for short-term rescue.","Trigeminal neuralgia: <strong>carbamazepine</strong> first line.","Sciatica is different: NICE NG59 advises against gabapentinoids, other antiepileptics, oral steroids and benzodiazepines (see the Sciatica card).","Gabapentin and pregabalin are controlled drugs (Schedule 3): risk of dependence and breathing problems with opioids."],
+ handover:["Site, pattern, character","Power, reflexes, sensation","Red flags excluded","Current nerve pain medicines"]
+}, "brain", {
+ advice:{ note:"Most nerve pain is managed by the GP with specific medicines.", e:["Sudden weakness, numbness or drooping on one side of the body or face","Weakness spreading up both legs or arms"], u:["Numbness around your bottom or genitals, or problems peeing or pooing","New weakness, or pain much worse than usual"], g:["Nerve pain medicines take 1–2 weeks to start working, and the dose is built up slowly","Don't stop gabapentin or pregabalin suddenly","These medicines can make you drowsy: take care with alcohol and driving"], x:[], r:["See your GP if the pain isn't controlled or the side effects are troublesome"] },
+ treat:["Amitriptyline, duloxetine, gabapentin or pregabalin (NICE CG173); capsaicin cream; carbamazepine for trigeminal neuralgia; treat the cause (glucose control, decompression)."],
+ diff:[["Sciatica (leg pain from the back)","Back pain into the leg","sciatica"],["Shingles and chickenpox","Rash in a band","shingles"],["Guillain–Barré syndrome","Rising weakness","gbs"],["Cauda equina and spinal cord compression","Saddle numbness","cauda"],["Numbness, tingling and weakness","Other causes","numbness"],["Diabetic foot ulcer and infection","Wound or hot foot","diabetic-foot"],["Stroke / TIA","Sudden one-sided","stroke"]]
+},
+[["Amitriptyline","Low dose at night","Blocks pain signals in the spinal cord"],["Duloxetine","Daily","Boosts the brain's own pain-blocking pathways"],["Gabapentin, pregabalin","Built up slowly","Calm overactive nerves (controlled drugs)"],["Carbamazepine","Trigeminal neuralgia","Stabilises nerve firing"],["Capsaicin cream","Localised pain","Depletes pain chemicals in skin nerves"]],
+{ a:[["HbA1c, B12, folate, TFTs","Causes of neuropathy",""]], i:[["U&E, LFTs","Before some medicines",""],["MRI","Red flags or trigeminal under 40",""]], n:[] },
+nc4inv([["Bloods","HbA1c, B12, TFT","Cause"],["Imaging","MRI if red flags","Compression"]], ["Usually community"], ["GP, pain clinic"]),
+{ id:"nerve-pain-p", sys:"Neuro", name:"Neuropathic pain",
+ sum:"Pain caused by damage or disease of the nerves themselves, not by tissue injury: damaged nerves fire on their own and the spinal cord turns up their signals.",
+ what:["Damaged nerves fire spontaneously: burning or shooting pain without a trigger.","The spinal cord and brain become sensitised: light touch feels painful (allodynia).","Common causes: diabetes, shingles, nerve compression (sciatica, carpal tunnel), alcohol, B12 deficiency, chemotherapy, MS.","Ordinary painkillers act on tissue inflammation, so they help less."],
+ signs:[["Burning, electric, shooting","Ectopic nerve firing."],["Pain from light touch","Central sensitisation."],["Numbness in the same area","Nerve damage."]],
+ scene:["Ask what the pain feels like: the words point to the cause."],
+ risk:["Diabetes","Shingles over 50","Alcohol","Chemotherapy","Spinal problems"],
+ comp:["Sleep loss, depression","Falls from medicines","Foot ulcers (diabetes)"] },
+[],
+[["Opioids for nerve pain","They work poorly and add drowsiness on top of gabapentinoids."],["Gabapentinoids plus opioids","Together they can slow breathing: check doses in drowsy patients."],["Trigeminal neuralgia vs dental pain","Seconds-long electric shocks triggered by touch are nerve pain, not toothache."]]);
+
+/* 3. Sciatica */
+NC4({ id:"sciatica", cat:"ill", name:"Sciatica (leg pain from the back)",
+ tags:"sciatica sciatic nerve trapped nerve slipped disc disc prolapse radiculopathy pain down leg shooting pain leg back pain into leg pins and needles foot l5 s1 foot drop",
+ refs:[["NICE NG59","Low back pain and sciatica in over 16s (updated 2020)"],["NICE CKS","Sciatica (lumbar radiculopathy)"],["GIRFT","National suspected cauda equina pathway"]],
+ flags:["<strong>Cauda equina</strong>: numbness around the bottom or genitals, new bladder or bowel problems, sexual dysfunction, sciatica in both legs, or progressive weakness. Emergency MRI.","<strong>Foot drop</strong> or progressive weakness: urgent assessment.","Known cancer, weight loss, fever, IV drug use, immunosuppression, or under 20 / over 50 with new pain: think infection, cancer or fracture.","Severe pain after trauma, or osteoporosis: fracture."],
+ scene:["Leg pain usually worse than back pain, below the knee, often with pins and needles or numbness in the same strip of skin (dermatome).","Straight leg raise: reproduces leg pain at 30–70 degrees.","Check power (big toe up, ankle up and down), reflexes (knee, ankle), sensation including saddle area, and ask directly about bladder and bowel.","Analgesia per JRCALC; Entonox for moving.","Most get better within 4–6 weeks: keep active, avoid bed rest.","Can mobilise, pain controlled, no red flags: GP or physio (self-referral often available). Leave written cauda equina warning signs."],
+ hosp:["NICE NG59: NSAIDs for back pain (with gastric protection if needed); <strong>don't offer gabapentinoids, other antiepileptics, oral steroids or benzodiazepines</strong> for sciatica (no overall benefit, risk of harm). Don't offer opioids for chronic sciatica.","Weak opioids only short term for acute pain if NSAIDs unsuitable.","Physio and exercise programmes; spinal decompression (surgery) for persistent severe radiculopathy; epidural steroid injection in acute severe sciatica.","Emergency MRI for suspected cauda equina."],
+ handover:["Onset, trigger","Pain distribution","Power, reflexes, saddle sensation, bladder and bowel","Analgesia given"]
+}, "injury", {
+ advice:{ note:"Most sciatica gets better within 4–6 weeks with painkillers and keeping active.", e:[], u:["Numbness around your bottom or genitals","Problems peeing (can't go, or can't feel it) or controlling your bowels","Weakness in your legs or your foot slapping when you walk","Pain in both legs"], g:["Keep moving as much as you can; bed rest slows recovery","Painkillers regularly as advised","Heat packs can help"], x:["Most people feel much better within 4–6 weeks"], r:["See your GP or a physio if not improving after a few weeks"] },
+ treat:["NSAIDs, keeping active, physio; surgery or injection for severe persistent cases; emergency surgery for cauda equina."],
+ diff:[["Low back pain","No leg pain below the knee","back-pain"],["Cauda equina and spinal cord compression","Saddle numbness, bladder change","cauda"],["Nerve pain (neuropathic pain)","Other nerve causes","nerve-pain"],["Peripheral arterial disease (claudication)","Calf pain on walking","pad"],["DVT (swollen, painful leg)","Swollen calf","dvt"],["AAA","Older, back pain, shocked","aaa"]]
+},
+[["NSAIDs","First line","Reduce inflammation around the nerve root"],["Physio","Exercise programmes","Recovery"],["Surgery","Decompression","Persistent severe cases, cauda equina"]],
+{ a:[], i:[["MRI","Red flags, or before surgery",""]], n:[] },
+nc4inv([["Imaging","MRI only if red flags or surgery considered","Disc, compression"]], ["Usually community"], ["GP, physio, spinal clinic"]),
+{ id:"sciatica-p", sys:"Musculoskeletal", name:"Sciatica",
+ sum:"A bulging or ruptured disc, or narrowing in the spine, presses on and inflames a nerve root, sending pain along the sciatic nerve down the leg.",
+ what:["The soft centre of a disc pushes out and presses on a nerve root (usually L5 or S1).","Chemicals from the disc inflame the nerve.","Pain, numbness and tingling follow the nerve's skin strip (dermatome).","Most discs shrink back and symptoms settle over weeks."],
+ signs:[["Pain below the knee","Nerve root irritation."],["Positive straight leg raise","Stretching the irritated root."],["Weak big toe or ankle","L5 or S1 compression."]],
+ scene:["Always ask about bladder, bowels and saddle numbness."],
+ risk:["Age 30–50","Heavy lifting, twisting","Smoking, obesity"],
+ comp:["Cauda equina","Foot drop","Chronic pain"] },
+[],
+[["Pain both legs","Bilateral sciatica is a cauda equina red flag."],["Painless retention","Cauda equina can cause painless retention: ask, or scan the bladder."],["Gabapentin for sciatica","NICE advises against it for sciatica (it's for other nerve pain)."]]);
+
+/* 4. Compartment syndrome */
+NC4({ id:"compartment", cat:"em", name:"Compartment syndrome",
+ tags:"compartment syndrome tense swelling pain out of proportion tight cast plaster too tight crush injury tibial fracture forearm fracture long lie fasciotomy pain on passive stretch",
+ refs:[["BOAST","Diagnosis and management of compartment syndrome of the limbs, 2016"],["JRCALC","Limb trauma"]],
+ flags:["<strong>Pain out of proportion</strong> to the injury, not helped by strong analgesia.","<strong>Pain on passive stretch</strong>: gently moving the toes or fingers causes severe pain.","Tense, swollen, 'woody' compartment.","Numbness, tingling, weakness and pale or pulseless limb are <strong>late</strong> signs: don't wait for them.","After tibial or forearm fractures, crush injury, long lie, tight casts or dressings, burns, reperfusion, or extreme exercise."],
+ scene:["Remove or split anything tight: casts, bandages, splints, clothing.","Keep the limb at heart level: don't elevate (it lowers blood flow into the compartment).","Analgesia per JRCALC; note whether it helps.","Time-critical: pre-alert as suspected compartment syndrome; it needs surgery (fasciotomy) within hours.","Check for rhabdomyolysis (dark urine) and high potassium in crush or long lie."],
+ hosp:["Urgent orthopaedic review; compartment pressure measurement if unclear.","Fasciotomy: ideally within 1 hour of decision (BOAST).","Monitor CK, potassium and kidney function."],
+ handover:["Mechanism and time","Pain vs analgesia, pain on passive stretch","Swelling, sensation, pulses","Casts or dressings removed"]
+}, "injury", {
+ advice:{ note:"Suspected compartment syndrome needs emergency surgery.", e:["Pain getting much worse despite painkillers, especially in a plaster cast","Numbness, tingling, or can't move fingers or toes"], u:[], g:["With a plaster cast: if it feels too tight, toes or fingers swell, go pale, blue or numb, go back to hospital straight away"], x:[], r:[] },
+ treat:["Fasciotomy; manage rhabdomyolysis and potassium."],
+ diff:[["Suspected limb fracture","Fracture pain alone","fracture"],["DVT (swollen, painful leg)","Swollen calf, no injury","dvt"],["Acute limb ischaemia","Cold, pale, pulseless from the start","limb-ischaemia"],["Rhabdomyolysis","Muscle breakdown","rhabdo"],["Necrotising fasciitis","Infection, fever","nec-fasc"]]
+},
+[["Fasciotomy","Surgical release","Lowers pressure and restores blood flow"]],
+{ a:[["CK","Muscle damage",""],["Potassium","Hyperkalaemia",""]], i:[["U&E","AKI",""]], n:[] },
+nc4inv([["Clinical","Compartment pressure","Diagnosis if unclear"]], ["Theatre"], ["Wound closure, rehab"]),
+{ id:"compartment-p", sys:"Musculoskeletal", name:"Compartment syndrome",
+ sum:"Swelling inside a muscle compartment wrapped in tough fascia raises the pressure until it squeezes shut the small vessels feeding the muscle and nerves.",
+ what:["Fascia doesn't stretch, so swelling raises pressure.","When pressure exceeds capillary pressure, blood can't get in: muscle and nerves become ischaemic.","Ischaemic muscle swells more: a vicious cycle.","Arterial pulses usually stay present until very late."],
+ signs:[["Pain on passive stretch","Ischaemic muscle being stretched."],["Tense compartment","High pressure."],["Numbness","Nerve ischaemia (late)."]],
+ scene:["Present pulses don't rule it out."],
+ risk:["Tibial and forearm fractures","Crush, long lie","Tight casts","Anticoagulants (bleeding into muscle)"],
+ comp:["Muscle death, contractures","Rhabdomyolysis, AKI","Amputation"] },
+[],
+[["Pulse present","Pulses are usually normal until very late."],["Elevating the limb","Elevation lowers perfusion: keep at heart level."],["Escalating analgesia","Needing more and more analgesia after a fracture is a warning sign."]]);
+
+/* 5. Calf and Achilles injuries */
+NC4({ id:"calf-achilles", cat:"inj", name:"Calf and Achilles injuries (including Baker's cyst)",
+ tags:"achilles rupture achilles tendon calf strain calf tear pulled calf tennis leg heel kicked felt a pop baker's cyst behind knee ruptured baker's cyst simmonds thompson test",
+ refs:[["NICE CKS","Achilles tendinopathy and rupture"],["BOAST","Achilles tendon rupture, 2021"],["NICE NG158","VTE diseases"]],
+ flags:["<strong>Can't rule out DVT</strong>: calf strain and ruptured Baker's cyst look just like DVT. With risk factors, use Wells and refer for a scan.","<strong>Sudden 'kick' or 'shot' in the back of the heel</strong>, often in sport, then weak push-off: Achilles rupture. Needs ED or fracture clinic the same day.","Severe pain out of proportion, tense calf: compartment syndrome.","On fluoroquinolone antibiotics (e.g. ciprofloxacin) or steroids: higher risk of Achilles rupture."],
+ scene:["<strong>Achilles rupture</strong>: gap in the tendon, can't stand on tiptoe on that side, positive Simmonds (Thompson) test: squeeze the calf with them kneeling or lying face-down; no foot movement = rupture.","<strong>Calf strain ('tennis leg')</strong>: sudden pain in the mid-calf on pushing off; bruising may track to the ankle.","<strong>Ruptured Baker's cyst</strong>: known swelling behind the knee (often with arthritis), then sudden calf pain and swelling.","Analgesia per JRCALC; ice wrapped in a cloth.","Suspected Achilles rupture: keep the foot pointing down (relaxed, don't stretch), crutches if available, convey or ED/UTC the same day.","Calf strain with no DVT risk factors: rest, ice, compression, elevation, then gradual return."],
+ hosp:["Achilles: ultrasound if unsure; functional boot with heel wedges (non-operative) or surgery; VTE prophylaxis while immobilised.","DVT exclusion with Wells, D-dimer and ultrasound if needed."],
+ handover:["Mechanism (pop, kick)","Simmonds test, tiptoe","Calf swelling, DVT risks","Analgesia"]
+}, "injury", {
+ advice:{ note:"Calf strains usually settle at home; a suspected Achilles rupture needs same-day assessment.", e:["Breathless or chest pain with a swollen calf"], u:["You felt a 'pop' or 'kick' at the back of your heel and can't push off or stand on tiptoe","Calf becomes more swollen, red or warm, especially if you've been immobile, had surgery or take hormones"], g:["Rest, ice wrapped in a towel (20 minutes a few times a day), and raise the leg","Gentle movement as pain allows, then gradually return to sport"], x:["Calf strains usually settle in 2–6 weeks","Achilles ruptures take 6–12 months to fully recover"], r:[] },
+ treat:["Achilles: boot with heel wedges or surgery. Calf strain: RICE and rehab."],
+ diff:[["DVT (swollen, painful leg)","Can look identical","dvt"],["Compartment syndrome","Tense, pain out of proportion","compartment"],["Sprains and strains","Other soft-tissue injuries","sprain"],["Suspected limb fracture","Bony tenderness","fracture"],["Leg pain: working out the cause","Other patterns","leg-pain"]]
+},
+[["Functional boot","With heel wedges, weeks","Lets the tendon heal in a shortened position"],["Surgery","Selected cases","Repair"],["VTE prophylaxis","While immobilised","Reduces clot risk"]],
+{ a:[["Ultrasound","Achilles gap, Baker's cyst, DVT",""]], i:[["D-dimer","If DVT possible",""]], n:[] },
+nc4inv([["Imaging","Ultrasound","Tendon, cyst, clot"]], ["Fracture clinic or ED"], ["Physio rehab"]),
+{ id:"calf-achilles-p", sys:"Musculoskeletal", name:"Achilles rupture and calf injuries",
+ sum:"The Achilles tendon joins the calf muscles to the heel; sudden forceful loading can snap a weakened tendon or tear the calf muscle.",
+ what:["The tendon degenerates with age, steroids and fluoroquinolones.","A sudden push-off or landing ruptures it, usually 2–6 cm above the heel.","Without it, the calf can't point the foot down strongly.","A Baker's cyst is fluid from the knee joint; if it bursts, fluid tracks into the calf and inflames it."],
+ signs:[["Palpable gap","Torn tendon."],["Positive Simmonds test","No calf–foot connection."],["Can't tiptoe","Lost push-off."]],
+ scene:["People can still walk (and flex the foot a little) with a ruptured Achilles: do the Simmonds test."],
+ risk:["Weekend sport, age 30–50","Fluoroquinolones, steroids","Previous tendinopathy"],
+ comp:["Re-rupture","DVT while immobilised"] },
+["wells-dvt"],
+[["Can still walk","Many with a ruptured Achilles can walk and wiggle the foot: Simmonds test is the key."],["Baker's cyst","A ruptured Baker's cyst doesn't rule out a DVT alongside it."],["Ciprofloxacin","Recent fluoroquinolone use plus heel pain: tendon rupture risk."]]);
+
+/* 6. Peripheral arterial disease */
+NC4({ id:"pad", cat:"chr", name:"Peripheral arterial disease (claudication)",
+ tags:"peripheral arterial disease pad pvd peripheral vascular disease claudication intermittent claudication calf pain walking pain on walking cramp walking critical limb ischaemia rest pain hanging leg out of bed cold feet weak pulses",
+ refs:[["NICE CG147","Peripheral arterial disease (updated 2020)"],["NICE CKS","Peripheral arterial disease"],["ESVS","Chronic limb-threatening ischaemia guidelines, 2019"]],
+ flags:["<strong>Sudden</strong> pain, coldness, pallor, numbness or weakness: acute limb ischaemia. Emergency.","<strong>Critical (chronic limb-threatening) ischaemia</strong>: pain at rest (often at night, eased by hanging the leg out of bed), ulcers or gangrene. Urgent vascular referral.","Diabetic with a foot wound and poor pulses: high risk of amputation."],
+ scene:["Claudication: cramping pain in the calf (or thigh or buttock) after walking a predictable distance, relieved within minutes by resting.","Feet may be cool and pale, with weak or absent pulses, shiny hairless skin, slow capillary refill.","Buerger's test: leg goes pale when raised, then red-purple when hung down.","Stable claudication with no rest pain or wounds: GP referral (ABPI, risk factors, supervised exercise).","Rest pain, ulcers or gangrene: same-day or urgent vascular pathway."],
+ hosp:["ABPI: under 0.9 abnormal; under 0.5 severe.","All: stop smoking, statin, antiplatelet (clopidogrel), BP and diabetes control.","Supervised exercise programme for claudication (NICE CG147).","Imaging (duplex, CT/MR angiography) and angioplasty or bypass for severe or limb-threatening disease."],
+ handover:["Walking distance, rest pain","Pulses, colour, capillary refill","Wounds, gangrene","Diabetes, smoking"]
+}, "heart", {
+ advice:{ note:"Claudication is managed by the GP and vascular team; rest pain or wounds need urgent review.", e:["Leg suddenly cold, pale, numb or very painful"], u:["Pain in your leg or foot at rest, especially at night","A wound on your foot or leg that isn't healing, or skin turning black"], g:["Stopping smoking is the most important thing you can do","Walk regularly, through the pain if it's safe, then rest"], x:[], r:["See your GP about a referral and medicines to protect your arteries"] },
+ treat:["Smoking cessation, statin, clopidogrel, supervised exercise; angioplasty or bypass if severe."],
+ diff:[["Acute limb ischaemia","Sudden","limb-ischaemia"],["Sciatica (leg pain from the back)","Pain doesn't ease quickly on standing still","sciatica"],["Leg ulcers (venous and arterial)","Ulcer","leg-ulcer"],["Diabetic foot ulcer and infection","Diabetic foot wound","diabetic-foot"],["Leg pain: working out the cause","Other causes","leg-pain"]]
+},
+[["Statin and clopidogrel","Lifelong","Slow progression, prevent MI and stroke"],["Supervised exercise","Weeks","Grows collateral vessels, extends walking distance"],["Angioplasty or bypass","Severe disease","Restores blood flow"]],
+{ a:[["ABPI","Severity","Under 0.9 abnormal"]], i:[["Lipids, HbA1c","Risk factors",""]], n:[["ABPI over 1.3","Calcified arteries (diabetes, CKD)","Falsely high"]] },
+nc4inv([["Bedside","ABPI","Diagnosis"],["Imaging","Duplex, CT or MR angiography","Before intervention"]], ["Vascular clinic"], ["Lifelong risk factor control"]),
+{ id:"pad-p", sys:"Cardiovascular", name:"Peripheral arterial disease",
+ sum:"Atherosclerosis narrows the leg arteries, so muscles get enough blood at rest but not when working; when narrowing is severe, even resting tissue starves.",
+ what:["Fatty plaques narrow the arteries (the same disease as in the heart).","Walking raises the muscles' oxygen demand beyond supply: claudication.","Severe disease: rest pain, ulcers and gangrene (chronic limb-threatening ischaemia).","A plaque can suddenly clot: acute ischaemia."],
+ signs:[["Weak pulses","Narrowed arteries."],["Pale on raising, red when hanging","Buerger's sign."],["Hairless, shiny skin","Chronic ischaemia."]],
+ scene:["PAD patients usually have heart and brain artery disease too."],
+ risk:["Smoking","Diabetes","High cholesterol, hypertension","Age over 60"],
+ comp:["Critical limb ischaemia","Amputation","MI and stroke"] },
+[],
+[["Calf pain on walking","Easing within minutes of standing still is vascular; needing to sit or bend forward suggests spinal stenosis."],["Diabetic 'normal' ABPI","Stiff calcified arteries give falsely normal or high readings."]]);
+
+/* Skin tear additions and links */
+(function(){
+const C = id => CARDS.find(c => c.id === id);
+const add = (id, key, items) => { const c = C(id); if (c && c[key]) items.forEach(x => { if (!c[key].includes(x)) c[key].push(x); }); };
+const diff = (id, rows) => { if (!DIFF[id]) DIFF[id] = []; rows.forEach(r => { if (!DIFF[id].some(x => x[2] === r[2])) DIFF[id].push(r); }); };
+add("skin-tear", "flags", ["<strong>Unexplained</strong> or repeated skin tears or bruising, or a story that doesn't fit: think safeguarding (adult abuse or neglect) and follow your safeguarding process."]);
+add("skin-tear", "scene", ["<strong>Dressing by type</strong>: type 1, lay the flap back and cover with silicone mesh; types 2–3, silicone mesh or foam with a secondary dressing; heavy bleeding, an absorbent silicone foam. Avoid hydrocolloids and film dressings (they rip the skin when removed).","Document: site, size (length x width), type, flap colour, bleeding, cause, and the dressing used, so the district nurse can follow on.","On anticoagulants: tears bleed more and take longer; check the INR is in range if on warfarin."]);
+const c = C("skin-tear"); if (c) c.tags += " skin tears torn skin flap wound older skin fragile skin pretibial laceration shin injury";
+diff("dvt", [["Calf and Achilles injuries (including Baker's cyst)","Sudden pain in sport, behind the knee","calf-achilles"],["Leg pain: working out the cause","Other patterns","leg-pain"]]);
+diff("limb-ischaemia", [["Peripheral arterial disease (claudication)","Gradual, on walking","pad"],["Compartment syndrome","After injury, tense","compartment"]]);
+diff("back-pain", [["Sciatica (leg pain from the back)","Pain below the knee","sciatica"]]);
+diff("cauda", [["Sciatica (leg pain from the back)","No red flags","sciatica"]]);
+diff("fracture", [["Compartment syndrome","Pain out of proportion","compartment"]]);
+diff("shingles", [["Nerve pain (neuropathic pain)","Pain after shingles","nerve-pain"]]);
+diff("numbness", [["Nerve pain (neuropathic pain)","Burning, shooting pain","nerve-pain"],["Sciatica (leg pain from the back)","Leg from the back","sciatica"]]);
+diff("rhabdo", [["Compartment syndrome","Tense compartment","compartment"]]);
+diff("sprain", [["Calf and Achilles injuries (including Baker's cyst)","Calf or heel","calf-achilles"]]);
+diff("cellulitis", [["Leg pain: working out the cause","Other causes","leg-pain"]]);
+diff("wounds", [["Skin tears (older people)","Fragile skin","skin-tear"]]);
+const inj = GROUPS.find(g => g[0] === "injury"); if (inj && !inj[3].includes("skin-tear")) inj[3].push("skin-tear");
+})();
+
+/* ---------- v105: pain all over, fibromyalgia, PMR, opioid withdrawal ---------- */
+
+/* 1. Pain all over */
+NC4({ id:"pain-all-over", cat:"ill", name:"Pain all over (widespread aches)",
+ tags:"pain all over aching all over aches all over hurts everywhere body aches whole body pain widespread pain everything hurts muscle aches myalgia aching muscles sore all over achy all over",
+ refs:[["NICE NG253","Sepsis 16+ (muscle pain as a warning sign), 2025"],["NICE CKS","Polymyalgia rheumatica; fibromyalgia"],["NICE NG193","Chronic pain in over 16s, 2021"],["JRCALC","Pain management"]],
+ flags:["<strong>Severe muscle pain with feeling very unwell</strong>, shivering, mottled skin, confusion or fast breathing: sepsis (muscle pain is one of the UK Sepsis Trust warning signs).","<strong>Leg pain, cold hands and feet, pale or mottled skin</strong> early in a feverish illness, especially young people: think meningococcal sepsis. Check for a rash.","<strong>Dark (cola) urine</strong>, long lie, crush, seizures, extreme exercise, drugs (cocaine, amphetamines) or statins: rhabdomyolysis.","<strong>Weakness, dizziness, vomiting, low BP</strong> and on long-term steroids or with Addison's: adrenal crisis.","<strong>Older person found on the floor</strong> who 'hurts all over': examine head to toe for fractures and pressure damage; check CK.","<strong>Unexplained injuries</strong> or a story that doesn't fit: safeguarding.","Over 50 with new shoulder and hip stiffness <strong>plus headache, jaw pain or vision change</strong>: giant cell arteritis (same day)."],
+ scene:["<strong>New or long-standing?</strong> This is the key question.",
+  "<strong>New, with fever</strong>: flu, COVID or another virus (most common); sepsis; meningococcal disease; after travel think malaria, dengue; after fresh water or rats think leptospirosis; toxic shock (tampon, wound, rash).",
+  "<strong>New, no fever</strong>: rhabdomyolysis; withdrawal from opioids, alcohol or benzodiazepines; injuries after a fall or assault; new medicines (statins, fluoroquinolones, aromatase inhibitors); stopping steroids; sickle cell crisis; hypothermia.",
+  "<strong>Over 50, weeks of stiffness in shoulders and hips, worse in the morning</strong>: polymyalgia rheumatica.",
+  "<strong>Bone pain with weight loss, thirst or confusion</strong>: myeloma or bone metastases (check calcium).",
+  "<strong>Long-standing, everywhere, with fatigue and poor sleep</strong>: fibromyalgia or chronic widespread pain; inflammatory arthritis or lupus (joint swelling, rash); hypothyroidism; low vitamin D; low mood.",
+  "Full obs and NEWS2, temperature, glucose; skin check for rash or mottling; urine colour; joints for swelling; compare power both sides.",
+  "Analgesia per JRCALC for the cause; check current pain medicines and doses first.",
+  "Chronic pain flare with no red flags: support, their own pain plan, GP or pain team. Avoid starting new opioids."],
+ hosp:["Bloods: FBC, CRP, ESR, U&E, CK, calcium, LFTs, TFTs, glucose; cultures if febrile; urine for myoglobin (dipstick blood with no red cells).","Treat the cause: IV fluids for rhabdomyolysis, antibiotics for sepsis, steroids for PMR or adrenal crisis."],
+ handover:["New or long-standing","Fever, rash, urine colour","Obs, NEWS2, CK if known","Medicines (statins, steroids, opioids), recent travel"]
+}, "complex", {
+ advice:{ note:"Aches all over are usually from a viral illness, but some causes need hospital.", e:["Feeling very unwell with severe muscle pain, shivering, cold hands and feet, or blotchy skin","A rash that doesn't fade when you press a glass on it","Confused, breathless or fainting"], u:["Dark brown or cola-coloured urine","Pain and stiffness in shoulders and hips with headache, jaw pain or vision changes","Not getting better after a few days, or getting worse"], g:["Viral aches: rest, fluids, paracetamol or ibuprofen; they usually ease in 3–7 days"], x:[], r:["See your GP if aches last more than a few weeks, or come with stiffness, weight loss or tiredness"] },
+ treat:["Depends on cause."],
+ diff:[["Flu and COVID-19","Fever, cough, aches","flu"],["Suspected sepsis","Very unwell, shivering","sepsis"],["Meningitis / non-blanching rash","Rash, cold peripheries","meningitis"],["Rhabdomyolysis","Dark urine, long lie","rhabdo"],["Polymyalgia rheumatica","Over 50, shoulder and hip stiffness","pmr"],["Fibromyalgia and chronic widespread pain","Long-standing, fatigue","fibromyalgia"],["Opioid withdrawal and dependence","Run out of opioids","opioid-withdrawal"],["Adrenal insufficiency","Steroids, low BP","adrenal"],["Sickle cell crisis","Known sickle cell","sickle-cell"],["High calcium (hypercalcaemia)","Bone pain, thirst, confusion","hypercalcaemia"],["Inflammatory arthritis, lupus and immunosuppressive drugs","Swollen joints, rash","ra"],["Fever after travel (malaria and others)","Recent travel","traveller-fever"]]
+},
+[["Treat the cause","See linked cards","Widespread pain is a symptom"]],
+{ a:[["CK","Muscle breakdown","Over 5× normal = rhabdo"],["CRP, ESR","Inflammation","High in PMR, infection"]], i:[["Calcium","Myeloma, metastases",""],["TFTs, vitamin D","Hypothyroidism, osteomalacia",""],["U&E","AKI",""]], n:[["ESR","Rises with age and anaemia","Interpret with symptoms"]] },
+nc4inv([["Bloods","FBC, CRP, ESR, CK, U&E, Ca, TFT","Cause"]], ["Depends on cause"], ["GP"]),
+{ id:"pain-all-over-p", sys:"Musculoskeletal", name:"Widespread pain",
+ sum:"Pain all over usually comes from the whole body's immune response (viruses, sepsis), muscle damage, withdrawal, inflammation of muscles or joints, or a nervous system that has become oversensitive.",
+ what:["Infections release cytokines that cause aches, fever and tiredness.","Muscle breakdown (rhabdo) releases myoglobin and potassium.","Opioid withdrawal: the body's pain system rebounds without the drug.","Fibromyalgia: the brain and spinal cord turn up pain signals (central sensitisation)."],
+ signs:[["Fever","Infection."],["Dark urine","Myoglobin."],["Morning stiffness over 45 minutes","Inflammation (PMR, arthritis)."]],
+ scene:["New or long-standing? Fever? Urine colour? Those three answers narrow it down fast."],
+ risk:["Older age","Long lie","Steroids, statins, opioids","Recent travel"],
+ comp:["Sepsis","AKI from rhabdo","Missed GCA (blindness)"] },
+["news2","sepsis"],
+[["'Just flu'","Severe muscle pain is a sepsis warning sign: check NEWS2, skin and urine."],["Older person 'hurts all over' after a fall","Examine everywhere: hips, ribs, wrists, neck; check CK for a long lie."],["Stopped steroids","Aches, weakness and low BP after stopping steroids: adrenal insufficiency."]]);
+
+/* 2. Fibromyalgia and chronic widespread pain */
+NC4({ id:"fibromyalgia", cat:"chr", name:"Fibromyalgia and chronic widespread pain",
+ tags:"fibromyalgia fibro chronic widespread pain chronic pain pain everywhere long term pain fatigue brain fog pain flare chronic pain flare pain clinic hypermobility",
+ refs:[["NICE NG193","Chronic pain (primary and secondary) in over 16s, 2021"],["EULAR","Fibromyalgia recommendations, 2016"],["NICE CKS","Fibromyalgia"]],
+ flags:["<strong>Don't put a new problem down to fibromyalgia</strong>: fever, weight loss, new joint swelling, rash, weakness, or abnormal obs need assessing in their own right.","Thoughts of suicide or self-harm: chronic pain carries a higher risk. Ask directly.","Drowsy or slow breathing on several sedating medicines (opioids, gabapentinoids, amitriptyline, benzodiazepines).","Over 50 with new symptoms: think PMR, GCA, myeloma, hypothyroidism first."],
+ scene:["Usually long-standing pain in many areas with fatigue, poor sleep, 'brain fog', and sometimes IBS, headaches or low mood.","Ask what's different today: a flare of usual pain, or something new?","Check obs, temperature, and examine any new area properly.","Look at their medicines list and what they've taken today (doses and times).","Flare with no red flags: acknowledge the pain, use their own flare plan, heat, gentle movement, pacing, usual medicines. Most can stay at home.","Avoid starting new opioids: NICE NG193 advises against opioids, NSAIDs, paracetamol, gabapentinoids, benzodiazepines and others for chronic primary pain because of a lack of benefit and risk of harm.","Refer to GP or pain team if flares are frequent; signpost to support (e.g. Pain Toolkit, local pain services)."],
+ hosp:["NICE NG193 for chronic primary pain: supervised exercise, psychological therapies (CBT, ACT), acupuncture; consider antidepressants (amitriptyline, duloxetine, an SSRI).","Medicine review to reduce harmful polypharmacy; taper opioids gradually if appropriate."],
+ handover:["Usual pain vs today","Red flags excluded","Medicines taken today","Support at home, mood"]
+}, "complex", {
+ advice:{ note:"A flare of usual pain can usually be managed at home.", e:["New severe pain that feels different from your usual pain, with fever, collapse or breathing problems"], u:["New symptoms such as a fever, weight loss, a swollen joint or weakness","You feel you can't keep yourself safe"], g:["Pace yourself: break tasks into smaller parts with rests","Heat packs, a warm bath and gentle stretching can help a flare","Keep moving gently; stopping completely makes pain worse over time","Keep to your usual medicines and doses"], x:["Flares usually settle over days to a couple of weeks"], r:["Ask your GP about pain services, exercise programmes or talking therapies if flares are frequent"] },
+ treat:["Exercise, psychological therapies, antidepressants (amitriptyline, duloxetine); medicine review."],
+ diff:[["Pain all over (widespread aches)","New causes","pain-all-over"],["Polymyalgia rheumatica","Over 50, stiffness","pmr"],["Inflammatory arthritis, lupus and immunosuppressive drugs","Swollen joints, rash","ra"],["Underactive or overactive thyroid","Tired, cold, weight gain","thyroid"],["Anxiety and panic attacks","Mood and anxiety","anxiety"],["Self-harm / mental health crisis","Suicidal thoughts","self-harm"]]
+},
+[["Exercise","Supervised, graded","Best evidence for fibromyalgia"],["Psychological therapy","CBT, ACT","Reduces impact of pain"],["Antidepressants","Amitriptyline, duloxetine","Lower pain signalling, improve sleep"]],
+{ a:[], i:[["FBC, CRP, ESR, TFT, CK, calcium, vitamin D","Exclude other causes",""]], n:[] },
+nc4inv([["Bloods","Exclude other causes","Diagnosis"]], ["Community care"], ["GP, pain clinic"]),
+{ id:"fibromyalgia-p", sys:"Musculoskeletal", name:"Fibromyalgia",
+ sum:"The nervous system becomes oversensitive (central sensitisation), so normal signals from muscles and joints are processed as pain, with fatigue and poor sleep feeding the cycle.",
+ what:["Pain processing in the spinal cord and brain is amplified.","There's no ongoing tissue damage or inflammation.","Poor sleep, stress and inactivity make sensitisation worse.","Treatments aim to calm the nervous system and improve function."],
+ signs:[["Widespread tenderness","Central sensitisation."],["Normal bloods","No inflammation."]],
+ scene:["Take the pain seriously and look for anything new."],
+ risk:["Female","Stress, trauma","Other chronic pain conditions","Depression"],
+ comp:["Disability","Depression","Medicine harms"] },
+["news2"],
+[["Diagnostic overshadowing","A septic or fractured patient with fibromyalgia still has sepsis or a fracture."],["Sedative stacking","Opioids plus gabapentinoids plus amitriptyline can cause dangerous drowsiness."],["Mood","Ask about suicidal thoughts: chronic pain is a risk factor."]]);
+
+/* 3. Polymyalgia rheumatica */
+NC4({ id:"pmr", cat:"ill", name:"Polymyalgia rheumatica",
+ tags:"polymyalgia rheumatica pmr shoulder pain both shoulders hip stiffness morning stiffness can't get out of bed stiff over 50 aches shoulders hips raised esr prednisolone",
+ refs:[["BSR","Guideline for the management of polymyalgia rheumatica, 2024"],["NICE CKS","Polymyalgia rheumatica"]],
+ flags:["<strong>Headache, scalp tenderness, jaw pain on chewing, or visual disturbance</strong>: giant cell arteritis. Same-day; vision loss can be permanent.","Weight loss, night sweats, bone pain: think myeloma or other cancers.","True weakness (not just stiffness or pain): myositis or neurological cause.","Fever or a single hot joint: infection."],
+ scene:["Usually over 50 (mostly over 70): aching and stiffness in both shoulders, neck and hips, worse in the morning (over 45 minutes), struggling to get out of bed, dress or comb hair.","Power is normal once they get going (pain limits movement).","Ask about GCA symptoms every time.","Without GCA symptoms: GP for bloods (ESR, CRP) and steroids. Not usually an emergency.","Already on steroids for PMR and unwell: think infection, high glucose, and adrenal insufficiency if doses missed or stopped."],
+ hosp:["Prednisolone 15 mg daily usually gives dramatic improvement within days (if not, reconsider the diagnosis); reduced slowly over 1–2 years.","Bone protection (calcium, vitamin D, bisphosphonate) and steroid card."],
+ handover:["Onset, morning stiffness","GCA symptoms","Steroid dose and duration","Other red flags"]
+}, "complex", {
+ advice:{ note:"PMR is treated by the GP with steroids.", e:["Sudden loss of vision or double vision"], u:["New headache, tender scalp or jaw pain when chewing","Stiffness and pain in shoulders and hips, worse in the morning"], g:["Don't stop steroids suddenly; carry your steroid card","If you're ill and vomiting and can't take steroids, get help the same day"], x:["Steroids usually help within a few days"], r:["Regular GP reviews while the dose is reduced"] },
+ treat:["Prednisolone with slow taper; bone protection."],
+ diff:[["Giant cell arteritis","Headache, jaw claudication, vision","gca"],["Fibromyalgia and chronic widespread pain","Long-standing, younger","fibromyalgia"],["Inflammatory arthritis, lupus and immunosuppressive drugs","Swollen joints","ra"],["Underactive or overactive thyroid","Hypothyroidism","thyroid"],["Cancer: unwell or on treatment","Weight loss, bone pain","cancer"],["Pain all over (widespread aches)","Other causes","pain-all-over"]]
+},
+[["Prednisolone","15 mg, reduced over 1–2 years","Switches off inflammation"],["Bone protection","Calcium, vitamin D, bisphosphonate","Prevents steroid osteoporosis"]],
+{ a:[["ESR, CRP","Usually raised",""]], i:[["CK","Normal in PMR (raised in myositis)",""],["Protein electrophoresis","Myeloma",""]], n:[["ESR","Rises with age","Normal ESR doesn't fully rule out PMR"]] },
+nc4inv([["Bloods","ESR, CRP, CK, TFT, protein electrophoresis","Diagnosis and exclusions"]], ["Community care"], ["GP or rheumatology"]),
+{ id:"pmr-p", sys:"Musculoskeletal", name:"Polymyalgia rheumatica",
+ sum:"An inflammatory condition of older people affecting the tissues around the shoulder and hip joints, closely linked to giant cell arteritis.",
+ what:["Inflammation of the bursae and tendon sheaths around shoulders and hips.","Inflammatory markers (ESR, CRP) usually raised.","Around 1 in 5 also develop GCA.","Responds quickly to low-dose steroids."],
+ signs:[["Morning stiffness","Inflammation settling overnight then easing with movement."],["Can't lift arms above shoulders","Shoulder girdle involvement."]],
+ scene:["Always ask about headache, jaw pain and vision."],
+ risk:["Over 50 (peak 70–80)","Female","Northern European ancestry"],
+ comp:["GCA","Steroid side effects"] },
+[],
+[["Missing GCA","Ask every PMR patient about headache, jaw pain and vision."],["Dramatic response to steroids","If 15 mg prednisolone doesn't clearly help within a week, it may not be PMR."]]);
+
+/* 4. Opioid withdrawal */
+NC4({ id:"opioid-withdrawal", cat:"chr", name:"Opioid withdrawal and dependence",
+ tags:"opioid withdrawal heroin withdrawal methadone buprenorphine subutex rattling clucking cold turkey run out of pain killers run out of tramadol codeine dependence aches all over yawning sweating goosebumps dilated pupils oxycodone morphine dependence",
+ refs:[["UK Clinical Guidelines on Drug Misuse and Dependence (Orange Book)","DHSC, 2017"],["NICE CG52","Drug misuse in over 16s: opioid detoxification"],["JRCALC","Overdose and poisoning; naloxone"]],
+ flags:["<strong>Withdrawal itself is rarely life-threatening</strong> in adults, but vomiting and diarrhoea can cause dehydration and low potassium.","<strong>Overdose risk is highest after withdrawal</strong> (lost tolerance after detox, prison release or hospital stay): advise on reduced doses and naloxone.","<strong>Newborns</strong> of opioid-using mothers can withdraw seriously: specialist care.","Withdrawal after naloxone: don't give more than needed; titrate to breathing, not full consciousness (JRCALC).","Mixed withdrawal with alcohol or benzodiazepines: seizures and DTs possible.","Chest pain, fever or heart murmur in someone who injects: endocarditis. Injection site abscesses, limb ischaemia, DVT."],
+ scene:["Symptoms start 6–12 hours after heroin or short-acting opioids (later with methadone), peak at 1–3 days, settle over 5–7 days.","Signs: aches all over, yawning, runny nose and eyes, sweating, goosebumps, dilated pupils, cramps, diarrhoea, vomiting, restlessness, fast pulse.","Ask: which opioid, prescribed or not, dose, last dose, other drugs and alcohol, injecting, key worker or drug service.","Prescribed opioids (codeine, tramadol, oxycodone) running out: same-day GP or pharmacist; don't stop suddenly.","Drug service clients: their key worker or service can often arrange same-day review or a prescription restart.","Treat dehydration; antiemetics per JRCALC. Opioids aren't given to treat withdrawal pre-hospital.","Offer naloxone (take-home kit) and harm reduction advice; check safeguarding (children at home)."],
+ hosp:["Symptomatic: fluids, antiemetics, loperamide, lofexidine.","Opioid substitution (methadone or buprenorphine) through drug services or hospital addiction teams.","Avoid precipitating withdrawal: buprenorphine given too soon after other opioids causes sudden withdrawal."],
+ handover:["Opioid, dose, last dose","Other substances","Hydration, obs","Drug service or key worker"]
+}, "mh", {
+ advice:{ note:"Opioid withdrawal is very unpleasant but rarely dangerous for adults; drug services and GPs can help.", e:["Someone is very drowsy, breathing slowly or can't be woken: call 999 and use naloxone if you have it","Chest pain, fits or collapse"], u:["Can't keep fluids down for more than a day","You've run out of prescribed painkillers: contact your GP or pharmacist today"], g:["Drink plenty of fluids","Withdrawal usually peaks at 1–3 days and settles within a week","If you use again, your tolerance is lower: use less, don't use alone, and keep naloxone with you"], x:[], r:["Contact your drug service or key worker, or ask your GP for a referral"] },
+ treat:["Symptom relief; opioid substitution (methadone, buprenorphine) via drug services."],
+ diff:[["Overdose and poisoning","Drowsy, slow breathing","overdose"],["Alcohol dependence and withdrawal","Tremor, alcohol","alcohol"],["Diarrhoea and vomiting (adult)","Gastroenteritis","adult-dv"],["Flu and COVID-19","Fever, cough","flu"],["Pain all over (widespread aches)","Other causes","pain-all-over"],["Anxiety and panic attacks","Restless, anxious","anxiety"]]
+},
+[["Lofexidine","Tablets","Reduces withdrawal symptoms"],["Methadone or buprenorphine","Through drug services","Substitution therapy"],["Naloxone kit","Take-home","Prevents overdose death"]],
+{ a:[], i:[["U&E","Dehydration, low potassium",""],["Urine drug screen","Confirms substances",""]], n:[] },
+nc4inv([["Bloods","U&E if vomiting","Dehydration"]], ["Usually community"], ["Drug services"]),
+{ id:"opioid-withdrawal-p", sys:"Mental health and substances", name:"Opioid withdrawal",
+ sum:"Regular opioids switch down the body's own pain and arousal systems; when opioids stop, those systems rebound into overdrive, causing aches, sweating, diarrhoea and agitation.",
+ what:["Opioids suppress noradrenaline release from the locus coeruleus; the brain compensates by making more.","When opioids stop, noradrenaline surges: sweating, fast pulse, goosebumps, dilated pupils.","Gut opioid receptors rebound: cramps and diarrhoea.","Tolerance falls within days, so a usual dose can then cause overdose."],
+ signs:[["Yawning, runny nose","Early withdrawal."],["Goosebumps","Noradrenaline surge (hence 'cold turkey')."],["Dilated pupils","Opposite of opioid effect."]],
+ scene:["Lost tolerance after detox or prison is the big overdose risk."],
+ risk:["Heroin, methadone, prescribed opioids","Recent detox, prison or hospital discharge"],
+ comp:["Dehydration","Relapse and overdose","Neonatal withdrawal"] },
+["ciwa"],
+[["Lost tolerance","After detox, prison or hospital, the old dose can kill: give naloxone and advice."],["Prescribed opioids run out","Chronic pain patients can withdraw too: arrange a same-day prescription review."],["Naloxone to full consciousness","Over-reversal causes sudden severe withdrawal and people leaving before naloxone wears off."]]);
+
+/* links */
+(function(){
+const diff = (id, rows) => { if (!DIFF[id]) DIFF[id] = []; rows.forEach(r => { if (!DIFF[id].some(x => x[2] === r[2])) DIFF[id].push(r); }); };
+diff("flu", [["Pain all over (widespread aches)","Other causes of aches","pain-all-over"]]);
+diff("gca", [["Polymyalgia rheumatica","Shoulder and hip stiffness","pmr"]]);
+diff("overdose", [["Opioid withdrawal and dependence","After naloxone, or run out","opioid-withdrawal"]]);
+diff("alcohol", [["Opioid withdrawal and dependence","Opioids","opioid-withdrawal"]]);
+diff("rhabdo", [["Pain all over (widespread aches)","Other causes","pain-all-over"]]);
+diff("ra", [["Polymyalgia rheumatica","Over 50, shoulders and hips","pmr"],["Fibromyalgia and chronic widespread pain","No swelling, long-standing","fibromyalgia"]]);
+diff("older-decline", [["Polymyalgia rheumatica","Stiff, aching","pmr"],["Pain all over (widespread aches)","Aches","pain-all-over"]]);
+diff("leg-pain", [["Pain all over (widespread aches)","Both legs and elsewhere","pain-all-over"]]);
+diff("nerve-pain", [["Fibromyalgia and chronic widespread pain","Widespread","fibromyalgia"]]);
+})();
+
+/* v102 cross-links */
+(function(){
+const C = id => CARDS.find(c => c.id === id);
+const add = (id, key, items) => { const c = C(id); if (c && c[key]) items.forEach(x => { if (!c[key].includes(x)) c[key].push(x); }); };
+const diff = (id, rows) => { if (!DIFF[id]) DIFF[id] = []; rows.forEach(r => { if (!DIFF[id].some(x => x[2] === r[2])) DIFF[id].push(r); }); };
+diff("cough", [["Pneumonia (including aspiration)","Focal crackles, fever, CRB65","pneumonia"]]);
+add("cough", "flags", ["Suspected pneumonia (focal signs, high temperature, breathless, unwell): see the Pneumonia card and use CRB65."]);
+diff("copd", [["Pneumonia (including aspiration)","Fever, focal crackles","pneumonia"],["Flare-ups of long-term conditions: plans, rescue packs and referrals","Rescue packs and community teams","ltc-flare"]]);
+diff("wounds", [["Wound care: closure, dressings and healing","Glue, strips, stitches, healing times","wound-care"],["Skin tears (older people)","Fragile skin flaps","skin-tear"],["Infected wound and surgical wound problems","Infection after the injury","wound-infection"]]);
+add("wounds", "scene", ["Closing it yourself or advising on healing and stitch removal: see the Wound care card."]);
+diff("cellulitis", [["Infected wound and surgical wound problems","Starts from a wound","wound-infection"],["Leg ulcers (venous and arterial)","Ulcer present","leg-ulcer"],["Diabetic foot ulcer and infection","Diabetic foot","diabetic-foot"]]);
+diff("pressure-ulcers", [["Leg ulcers (venous and arterial)","Lower leg, not over bone","leg-ulcer"],["Skin tears (older people)","Trauma flap","skin-tear"]]);
+diff("diabetes", [["Diabetic foot ulcer and infection","Foot wound or hot foot","diabetic-foot"]]);
+diff("seizure", [["Known epilepsy: seizures and care plans","Known epilepsy, care plan","epilepsy"]]);
+diff("headache", [["Migraine","Known pattern, aura","migraine"]]);
+diff("heart-failure", [["Heart failure: worsening at home","Gradual, stable obs","hf-chronic"]]);
+diff("postnatal", [["Mastitis and breast abscess","Red, hot breast","mastitis"]]);
+diff("sepsis", [["Pneumonia (including aspiration)","Chest source","pneumonia"],["Fever after travel (malaria and others)","Recent travel","traveller-fever"]]);
+diff("flu", [["Fever after travel (malaria and others)","Recent travel","traveller-fever"],["Pneumonia (including aspiration)","Focal chest signs","pneumonia"]]);
+diff("frailty", [["Flare-ups of long-term conditions: plans, rescue packs and referrals","Care plans, community teams","ltc-flare"]]);
+diff("older-decline", [["Pneumonia (including aspiration)","Silent chest infection","pneumonia"],["Flare-ups of long-term conditions: plans, rescue packs and referrals","Community options","ltc-flare"]]);
+diff("delirium", [["Pneumonia (including aspiration)","Chest source","pneumonia"]]);
+diff("dvt", [["Unwell after surgery (post-op problems)","Recent surgery","post-op"]]);
+diff("pe", [["Unwell after surgery (post-op problems)","Recent surgery","post-op"]]);
+diff("limb-ischaemia", [["Diabetic foot ulcer and infection","Diabetic, ulcer","diabetic-foot"]]);
+})();
+
+/* v103: patient-facing worsening care advice for the v102 cards */
+(function(){
+if (typeof ADVICE === "undefined") return;
+const S = (t, x) => `<strong>${t}:</strong> ${x}`;
+ADVICE["wound-care"] = {
+ note:"Give the parts that match how the wound was closed: glue, strips, stitches or staples, or a graze left open.",
+ x:["It's normal for a wound to be a little sore, swollen and pink at the edges for the first 2–3 days.",
+  S("Glue","it peels off by itself in 5–10 days."),
+  S("Strips (Steri-Strips)","they usually fall off in 7–10 days. If they're still on after 10 days, soak them in warm water and peel them off gently."),
+  S("Stitches or staples","a nurse takes them out. Usually: face 3–5 days; scalp, chest, arms and tummy 7–10 days; back, legs, hands, feet and over joints 10–14 days. Dissolvable stitches go by themselves in 1–3 weeks."),
+  S("Graze","it weeps a little at first, then scabs over. Most heal in 1–2 weeks, and shallow grazes rarely scar."),
+  "Scars are red at first and fade over many months."],
+ e:["Bleeding that won't stop after pressing firmly on it for 10 minutes","Bleeding that is heavy or spurting"],
+ u:["Signs of infection: redness spreading out from the wound, more pain or swelling after the first 2 days, pus, a bad smell, or a high temperature","Red streaks spreading up the arm or leg","The wound opens up, or the edges come apart","New numbness or tingling, or trouble moving fingers or toes","It still feels like something is stuck in the wound",S("Graze","dirt or grit you can't wash out (it can leave a permanent mark)"),"The wound was dirty (soil, manure, rusty metal) and you're not sure your tetanus jabs are up to date"],
+ g:["Keep it clean and dry for the first 48 hours. After that you can shower and gently pat it dry.","Don't soak it in a bath, go swimming or use a hot tub until it has healed.",
+  S("Glue","don't pick, scratch or rub it, and don't put creams, ointments or sticky plasters on top of it. Showers are fine, but don't soak it until the glue has fallen off."),
+  S("Strips","keep them dry and don't pull them off. If the ends lift, trim them with clean scissors."),
+  S("Stitches or staples","keep the dressing on for the first 1–2 days and change it if it gets wet or dirty."),
+  S("Graze","rinse it with clean tap water to get the dirt out, then cover with a non-stick dressing. Change it daily or if it gets wet. A thin layer of petroleum jelly under the dressing helps it heal with less scarring. Don't pick the scab."),
+  "Paracetamol or ibuprofen can help with pain (follow the packet).","Raise the injured arm or leg when you can to reduce swelling.","Protect the scar from the sun with high-factor sun cream for a year to help it fade."],
+ r:[S("Stitches or staples","book an appointment with the practice nurse for the day they need to come out."),"If you were told you need a tetanus booster, contact your GP practice."]
+};
+ADVICE["skin-tear"] = {
+ note:"Most skin tears heal at home with the right dressing and a nurse check.",
+ x:["Small skin tears take 1–3 weeks to heal; bigger ones, or ones where the skin flap has come away, can take 3–6 weeks."],
+ e:["Bleeding that won't stop after pressing firmly on it for 10 minutes"],
+ u:["Redness spreading out from the wound, pus, a bad smell, more pain, or a high temperature","The skin flap turns dark or black, or comes away","The dressing is soaked through, or comes off and the wound is uncovered"],
+ g:["Leave the dressing in place: the nurse will change it. Don't peel it off to look.","If it does come off, peel it in the direction of the arrow drawn on it, slowly.","Moisturise your skin twice a day to help it get stronger.","Wear long sleeves or trousers, and pad sharp furniture edges and wheelchair arms."],
+ r:["A district nurse or practice nurse will check the wound in 2–3 days."]
+};
+ADVICE["wound-infection"] = {
+ note:"Most mild wound infections can be treated at home with antibiotics from the GP.",
+ x:["Redness should stop spreading within 2 days of starting antibiotics, and look clearly better within 3–5 days."],
+ e:["Shivering, feeling very unwell, fast breathing or confusion","A wound on your tummy opens up (cover it with a clean damp cloth and lie flat)"],
+ u:["Redness still spreading after 2 days of antibiotics","More pain, swelling or pus","The wound starts to open","High temperature"],
+ g:["Take the full course of antibiotics, even if it looks better","Draw around the edge of the redness with a pen so you can see if it spreads","Keep the wound clean and dry and change the dressing as you were shown"],
+ r:["If you had an operation in the last month, call the ward or surgical team on your discharge letter"]
+};
+ADVICE["leg-ulcer"] = {
+ note:"Leg ulcers are looked after by district nurses or leg ulcer clinics.",
+ x:["Leg ulcers heal slowly: most take 3–4 months with compression, some longer."],
+ e:["Your foot or leg goes cold, pale or blue, or the pain is severe"],
+ u:["Redness spreading up the leg, more pain, or a high temperature","Bandages feel too tight, or your toes go numb, tingly or change colour"],
+ g:["Keep your leg up when sitting, ideally above hip level","Keep compression bandages on unless they're causing pain or numbness","Walk regularly: it helps the blood flow"],
+ r:["Call your district nurse if the bandages slip, leak through or come off"]
+};
+ADVICE["diabetic-foot"] = {
+ note:"Any new wound or hot swollen foot in diabetes needs the foot team within 1 working day.",
+ x:[],
+ e:["Fever or shivering with a foot wound","The skin turns black, or redness spreads quickly"],
+ u:["Any new ulcer, wound, blister or cut on the foot","A foot that is hot, red or swollen, even without a wound"],
+ g:["Keep weight off the foot as much as you can","Check both feet every day, including between the toes","Don't walk barefoot"],
+ r:["The diabetic foot team or podiatry should see you within 1 working day"]
+};
+ADVICE["post-op"] = {
+ note:"Problems in the first weeks after surgery are usually best seen by the team that operated.",
+ x:["Pain should get a little better each day after the first few days."],
+ e:["Breathless, chest pain or coughing blood","Heavy bleeding from the wound or from your bottom","Collapse or fainting"],
+ u:["High temperature or shivering","Tummy pain getting worse, being sick, or a swollen tummy","A swollen, painful calf","Not passing urine for 8 hours or more","Wound red, leaking or opening"],
+ g:["Keep up the blood-thinning injections or tablets if you were given them","Keep moving and walking as much as you're able","Take painkillers regularly as advised"],
+ r:["Call the ward or surgical team on your discharge letter for advice"]
+};
+ADVICE["mastitis"] = {
+ note:"Most mastitis gets better at home.",
+ x:["You should feel better within 1–2 days; the redness goes within about a week."],
+ e:["Shivering, fast heartbeat, or feeling very unwell"],
+ u:["Red, hot, painful breast lasting more than a day or getting worse","A hard lump that doesn't go down after feeding","Not better 2 days after starting antibiotics"],
+ g:["Keep breastfeeding or expressing from both breasts: it's safe for your baby and helps clear it","Feed when your baby wants; don't over-pump","Cold packs and paracetamol or ibuprofen help (both safe while breastfeeding)"],
+ r:["Your midwife, health visitor or GP can help with feeding and antibiotics"]
+};
+ADVICE["epilepsy"] = {
+ note:"If the seizure was your usual type and you're back to normal, you can often stay at home.",
+ x:["It's normal to feel tired, achy or confused for a few hours, sometimes a day or two."],
+ e:["A seizure lasts 5 minutes or more","Another seizure before waking up properly","Breathing problems or a serious injury"],
+ u:["More seizures than usual, or they feel different","You've missed doses, or have been sick and can't keep your tablets down"],
+ g:["Rest, and take your usual medicines at the usual times","Don't bath alone; have showers until you feel back to normal","Don't drive: DVLA rules apply after a seizure"],
+ r:["Let your epilepsy nurse or GP know you had a seizure"]
+};
+ADVICE["migraine"] = {
+ note:"A typical migraine can be treated at home.",
+ x:["A migraine usually lasts 4 hours to 3 days; treatment works best taken early."],
+ e:["A sudden, severe headache that peaks within a minute","Weakness, slurred speech, confusion or a fit"],
+ u:["The headache feels different from your usual migraines","It doesn't settle with your usual treatment"],
+ g:["Rest in a dark, quiet room and keep drinking fluids","Painkillers and anti-sickness medicine, or your triptan, as soon as it starts","Avoid codeine: it makes migraines worse over time"],
+ r:["See your GP if you get migraines often: preventive treatment can help"]
+};
+ADVICE["hf-chronic"] = {
+ note:"Gradual worsening can often be managed at home with your heart failure team.",
+ x:[],
+ e:["Breathless at rest, or you can't lie flat","Chest pain or fainting","Coughing up pink, frothy spit"],
+ u:["Weight up 2 kg (4 lb) or more in 3 days","More swollen ankles, legs or tummy","More breathless than usual doing normal things"],
+ g:["Weigh yourself every morning and write it down","Take your water tablets as prescribed","Avoid ibuprofen and other anti-inflammatories"],
+ r:["Call your heart failure nurse or GP today if your weight goes up"]
+};
+ADVICE["ltc-flare"] = {
+ note:"Many flare-ups can be managed at home with your usual team.",
+ x:[],
+ e:["Severe breathlessness, chest pain, collapse, or new confusion"],
+ u:["Worse than usual and your rescue medicines or plan aren't helping","You're struggling to cope at home"],
+ g:["Follow your care plan, and start your rescue pack if you have one and were told to","Keep your plan and medicines list somewhere easy to find"],
+ r:["Tell your specialist nurse or GP when you start a rescue pack"]
+};
+ADVICE["pneumonia"] = {
+ note:"Mild pneumonia can often be treated at home with antibiotics.",
+ x:["Fever settles in about a week; cough and mucus take about 6 weeks; tiredness can last a few months."],
+ e:["Struggling to breathe, lips turning blue, or very drowsy or confused"],
+ u:["Not getting better after 2–3 days of antibiotics","More breathless, or chest pain when breathing","Can't keep fluids or tablets down"],
+ g:["Take the full course of antibiotics","Rest, and drink plenty of fluids","Paracetamol for fever and aches"],
+ r:["See your GP if your cough isn't better after 6 weeks"]
+};
+ADVICE["traveller-fever"] = {
+ note:"A fever after travel to a malaria area needs a blood test today.",
+ x:[],
+ e:["Confusion, drowsiness, a fit, breathlessness or yellow skin"],
+ u:["Any fever, shivers or flu-like illness within a year of visiting a malaria area"],
+ g:["Tell every doctor or nurse where you have travelled"],
+ r:[]
+};
+})();
+
+/* v103: wound care advice picker (only show and copy the lines for the closure used) */
+
+const WC_KINDS = [["all","All"],["glue","Glue"],["strips","Strips"],["stitches","Stitches or staples"],["graze","Graze"]];
+const WC_RE = { glue:/^<strong>Glue:/, strips:/^<strong>Strips/, stitches:/^<strong>Stitches or staples:/, graze:/^<strong>Graze:/ };
+let WC_KIND = "all";
+let WC_ADV = null;
+function wcFiltered(kind){
+  if (!WC_ADV) WC_ADV = JSON.parse(JSON.stringify(ADVICE["wound-care"] || {}));
+  const o = JSON.parse(JSON.stringify(WC_ADV)); if (kind === "all") return o;
+  ["x","e","u","g","r"].forEach(k => { if (o[k]) o[k] = o[k].filter(l => !Object.keys(WC_RE).some(t => WC_RE[t].test(l)) || WC_RE[kind].test(l)); });
+  o.note = "Advice for a wound closed with " + ({glue:"glue",strips:"strips",stitches:"stitches or staples",graze:"no closure (graze left open)"})[kind] + ".";
+  return o;
+}
+renderCard = (function(prev){ return function(c){
+  const r = prev.apply(this, arguments);
+  if (!c || c.id !== "wound-care") return r;
+  const sec = detail.querySelector("#s-adv"); if (!sec || sec.querySelector(".wc-pick")) return r;
+  WC_KIND = "all"; ADVICE["wound-care"] = wcFiltered("all");
+  const pick = document.createElement("div"); pick.className = "wc-pick"; pick.setAttribute("role", "group"); pick.setAttribute("aria-label", "How was the wound closed?");
+  pick.innerHTML = `<p class="wc-q">How was it closed?</p><div class="wc-opts">${WC_KINDS.map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${k === WC_KIND}">${l}</button>`).join("")}</div>`;
+  const note = sec.querySelector(".adv-note"); (note || sec.querySelector("h3")).after(pick);
+  const apply = () => {
+    ADVICE["wound-care"] = wcFiltered(WC_KIND);
+    const tmp = document.createElement("div"); tmp.innerHTML = adviceBlock(c);
+    const live = pick.parentElement;
+    live.querySelectorAll(":scope > .adv").forEach(x => x.remove());
+    const copy = live.querySelector(":scope > .adv-copy");
+    tmp.querySelectorAll("#s-adv > .adv").forEach(x => copy ? copy.before(x) : live.appendChild(x));
+    const n = live.querySelector(":scope > .adv-note"), nn = tmp.querySelector(".adv-note"); if (n && nn) n.innerHTML = nn.innerHTML;
+    pick.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.k === WC_KIND)));
+    const ta = live.querySelector("#adv-text"); if (ta) ta.hidden = true;
+  };
+  pick.addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return; WC_KIND = b.dataset.k; apply(); });
+  if (WC_KIND !== "all") apply();
+  return r;
+}; })(renderCard);
+document.head.insertAdjacentHTML("beforeend", `<style>
+.wc-pick{margin:4px 0 12px}.wc-q{margin:0 0 8px;font-weight:600;font-size:.92rem}
+.wc-opts{display:flex;flex-wrap:wrap;gap:8px}
+.wc-opts button{min-height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 .88rem var(--sans);transition:background .2s,color .2s,border-color .2s}
+.wc-opts button[aria-pressed="true"]{background:var(--accent,#0A84FF);border-color:var(--accent,#0A84FF);color:#fff}
+</style>`);
+
 /* ---------- Fuller hospital treatment for the thinnest cards ---------- */
 (function(){
 const MORE = {
@@ -16990,6 +17840,56 @@ document.head.insertAdjacentHTML("beforeend", `<style>
 .sh b{display:block;color:#fff;font-weight:700}.sh div span{display:block;color:#C7C7CC;line-height:1.4;margin-top:2px}
 </style>`);
 
+/* v102 late hooks: recovery times, safe at home, medicine timings, cross-links */
+(function(){
+const RC = {
+ "pneumonia":[[["Fever settles","About 1 week"],["Chest pain and mucus much better","About 4 weeks"],["Cough and breathlessness much better","About 6 weeks"],["Back to normal energy","Up to 6 months"]],"Breathless at rest, confused, lips blue, or not improving after 2–3 days of antibiotics","NICE gives these timescales so people know a slow recovery is normal."],
+ "wound-infection":[[["Redness stops spreading","48 hours of antibiotics"],["Clear improvement","3–5 days"],["Wound healed","Depends on size: weeks"]],"Spreading redness, fever, wound opening","Mark the edge of the redness."],
+ "skin-tear":[[["Type 1 (flap covers wound)","About 1–3 weeks"],["Type 2–3 (partial or no flap)","3–6 weeks or longer"]],"Redness spreading, pus, increasing pain","Leave dressings on 3–7 days; peel the way the arrow shows."],
+ "leg-ulcer":[[["Venous ulcer with compression","Most heal in 3–4 months"],["Large or old ulcers","6–12 months or longer"]],"Spreading redness, fever, foot cold or pale","Compression stockings after healing reduce recurrence."],
+ "diabetic-foot":[[["Small neuropathic ulcer, offloaded","6–12 weeks"],["Infected or ischaemic ulcer","Months; some never heal"]],"Fever, spreading redness, black skin","Healing depends on offloading, blood supply and glucose."],
+ "wound-care":[[["Graze heals","1–2 weeks"],["Glue falls off","5–10 days"],["Strips fall off","7–10 days"],["Stitches out: face","3–5 days"],["Stitches out: scalp","7–10 days"],["Stitches out: chest, arms, abdomen","7–10 days"],["Stitches out: back, legs","10–14 days"],["Stitches out: over joints, hands and feet","10–14 days"],["Wound strong","About 80% strength by 3 months"]],"Redness spreading, pus, fever, wound opening","Keep dry for 48 hours, then shower normally; avoid soaking."],
+ "post-op":[[["Pain improving","Each day after the first few"],["Most normal activities","2–6 weeks depending on surgery"],["VTE risk raised","Up to 3 months"]],"Breathless, chest pain, calf swelling, fever, worsening pain","Check the discharge letter for specific advice."],
+ "mastitis":[[["Feels better","24–48 hours"],["Redness gone","About 1 week"]],"Shivering, very unwell, lump that doesn't go","Keep feeding from both sides."],
+ "migraine":[[["Attack with treatment","Hours"],["Untreated attack","4–72 hours"]],"Sudden severe headache, weakness, confusion","Take treatment early in the attack."],
+ "epilepsy":[[["Post-ictal recovery","Minutes to hours"],["Feeling fully normal","Up to 1–2 days"]],"Another seizure, not waking properly, injury","Don't drive: DVLA rules apply."],
+ "traveller-fever":[[["Fever after malaria treatment starts","Usually settles in 2–3 days"],["Feeling normal","1–2 weeks"]],"Confusion, drowsiness, breathlessness","Malaria can appear months after travel."]
+};
+if (typeof RECOVERY !== "undefined") Object.keys(RC).forEach(k => { if (!RECOVERY[k]) RECOVERY[k] = RC[k]; });
+const SH = {
+ "pneumonia":[["CRB65 score 0 and NEWS2 under 5","Low risk of death (under 1%)."],["SpO₂ at target on air","No oxygen needed."],["Can take oral antibiotics and fluids","Can treat at home."],["Has support, and can access a GP or virtual ward review in 48 hours","Picks up failure to improve."]],
+ "wound-infection":[["Systemically well, NEWS2 under 5","No sepsis."],["Local redness only, not spreading fast","Oral antibiotics are enough."],["No wound breakdown","Doesn't need surgical review."],["GP or district nurse review arranged","Checks response to treatment."]],
+ "skin-tear":[["Bleeding controlled","Safe to leave."],["Type 1 or small type 2, no exposed tissue","Community dressings are enough."],["Fall cause assessed and safe","Avoids missing why they fell."],["District nurse or GP review in 2–3 days","Dressing check."]],
+ "epilepsy":[["Known epilepsy, usual type and length of seizure","Not a new or different problem."],["Fully back to baseline, no injury","No head injury or other harm."],["Not pregnant, no status, no repeated seizures","High-risk groups convey."],["Responsible adult staying with them; care plan followed","Can act if it happens again."]],
+ "migraine":[["Known migraine, same as usual","Not a new headache."],["Normal neuro exam and obs","No red flags."],["Symptoms improving with treatment","Can be managed at home."]],
+ "hf-chronic":[["NEWS2 under 5, SpO₂ at target","Not acute pulmonary oedema."],["No chest pain, new arrhythmia or syncope","No acute cardiac cause."],["HF nurse, GP or virtual ward review arranged today or tomorrow","Diuretic adjustment."],["Can do daily weights and knows when to call","Early warning."]],
+ "mastitis":[["Systemically well","No sepsis."],["No abscess","Doesn't need drainage."],["Can continue feeding and get GP or midwife review","Antibiotics if needed."]]
+};
+if (typeof SAFEHOME !== "undefined") Object.keys(SH).forEach(k => { if (!SAFEHOME[k]) SAFEHOME[k] = SH[k]; });
+const MM = { "pneumonia":["amoxicillin","clarithromycin","coamox","paracetamol"], "wound-infection":["flucloxacillin","clarithromycin","paracetamol"], "skin-tear":["paracetamol"], "leg-ulcer":["flucloxacillin","paracetamol"], "diabetic-foot":["flucloxacillin","coamox"], "wound-care":["paracetamol","ibuprofen"], "post-op":["paracetamol","enoxaparin","doac"], "traveller-fever":["paracetamol"], "mastitis":["flucloxacillin","clarithromycin","paracetamol","ibuprofen"], "epilepsy":["midazolam-buccal","lorazepam","valproate"], "migraine":["sumatriptan","paracetamol","ibuprofen","metoclopramide","prochlorperazine"], "hf-chronic":["furosemide","gtn"], "ltc-flare":["prednisolone","amoxicillin","salbutamol"] };
+if (typeof MEDT_MAP !== "undefined" && typeof MEDT !== "undefined") { const ok = new Set(MEDT.map(m => m[0])); Object.keys(MM).forEach(k => { if (!MEDT_MAP[k]) MEDT_MAP[k] = MM[k].filter(x => ok.has(x)); }); }
+})();
+
+/* v104 hooks */
+(function(){
+const RC = {
+ "sciatica":[[["Pain clearly easing","2–4 weeks"],["Most people much better","4–6 weeks"],["Numbness or tingling settles","Weeks to months"]],"Saddle numbness, bladder or bowel change, weakness","Keep moving: bed rest slows recovery."],
+ "calf-achilles":[[["Calf strain","2–6 weeks"],["Achilles rupture: in a boot","8–10 weeks"],["Achilles: back to sport","6–12 months"]],"Calf more swollen, red, warm; breathless","Take VTE injections if given while in a boot."],
+ "nerve-pain":[[["Medicines start helping","1–2 weeks once at a working dose"],["Fair trial of a medicine","About 4 weeks at the target dose"],["Post-herpetic neuralgia","Often settles over months"]],"New weakness, saddle numbness, bladder or bowel change","Doses are built up slowly; don't stop suddenly."],
+ "pad":[[["Walking distance improves with exercise","About 3 months of supervised exercise"]],"Rest pain, wounds, sudden cold leg","Stopping smoking is the biggest single help."]
+};
+if (typeof RECOVERY !== "undefined") Object.keys(RC).forEach(k => { if (!RECOVERY[k]) RECOVERY[k] = RC[k]; });
+const SH = {
+ "sciatica":[["No saddle numbness, bladder or bowel change","No cauda equina features."],["Power normal or stable, no foot drop","No progressive nerve compression."],["Pain controlled, can mobilise","Can manage at home."],["Written cauda equina warning signs given","Knows when to call back."]],
+ "calf-achilles":[["DVT unlikely (Wells) or scan arranged","Doesn't miss a clot."],["Simmonds test normal, can tiptoe","No Achilles rupture."],["Pain controlled, can mobilise","Safe at home."]],
+ "nerve-pain":[["No new weakness or red flags","Not GBS, cord or cauda equina compression."],["Pain manageable with a plan","GP review for medicines."]],
+ "leg-pain":[["Both legs warm, pink, with pulses and normal sensation and power","Not ischaemia or compartment syndrome."],["No swollen calf, or DVT excluded or scan arranged","Not DVT."],["No spreading redness or fever","Not cellulitis or sepsis."],["No back red flags","Not cauda equina."]]
+};
+if (typeof SAFEHOME !== "undefined") Object.keys(SH).forEach(k => { if (!SAFEHOME[k]) SAFEHOME[k] = SH[k]; });
+const MM = { "nerve-pain":["amitriptyline","duloxetine","gabapentin","pregabalin","carbamazepine","paracetamol"], "sciatica":["ibuprofen","naproxen","paracetamol"], "calf-achilles":["paracetamol","ibuprofen","enoxaparin"], "pad":["clopidogrel","statin","atorvastatin"], "compartment":["morphine"], "leg-pain":["paracetamol","ibuprofen"] };
+if (typeof MEDT_MAP !== "undefined" && typeof MEDT !== "undefined") { const ok = new Set(MEDT.map(m => m[0])); Object.keys(MM).forEach(k => { if (!MEDT_MAP[k]) MEDT_MAP[k] = MM[k].filter(x => ok.has(x)); }); }
+})();
+
 /* ---------- Copy-and-paste normal examination findings, by body system ---------- */
 // id: [title, brief, full]; "__" marks a value to fill in
 const NORMALS = {
@@ -17213,8 +18113,33 @@ const JOB_CONCEPTS = [
  ,["Blood gas", /blood gas\w*|\babg\b|\bvbg\b|\bph (of |is )?[67]\.\d|\blactate\b|acidosis|acidotic|alkalosis|bicarb\w*|base excess|\bpco2\b|\bco2 retain\w*|retains? co2|type (2|ii) resp\w*/, [["blood-gas",9]], [], []]
  ,["Low urine output", /not passing (much |any )?urine|passing (very )?little urine|not (peeing|weeing)|no urine|reduced urine|less urine|anuri\w*|oliguri\w*|no wet nappies|fewer wet nappies|dry nappies/, [["aki",6],["retention",3]], [["retention","Palpable bladder? Blocked catheter?"]], []]
  ,["Very unwell child signs", /mottl\w*|floppy|lethargic|grunting|non.?blanch\w*|not responding|hard to wake|ashen/, [["sepsis",2]], [], []]
+ ,["Pneumonia", /pneumon\w*|crackles|crb.?65|curb.?65|aspirat\w*|(green|yellow|rusty) (sputum|phlegm|mucus)|productive cough|chest infection/, [["pneumonia",6],["cough",2]], [["pneumonia","Use CRB65 and NEWS2"]], []]
+ ,["Infected wound", /infected (wound|cut|stitches|incision|scar)|wound (is )?(infect\w*|oozing|red|leaking|breaking down|opened|open|split|smells?)|pus (from|in) (the |his |her |my )?(wound|cut|scar)|surgical site|dehisc\w*|wound (has )?(come|gone) apart|oozing wound/, [["wound-infection",10]], [], []]
+ ,["Skin tear", /skin tears?|skin flap|torn skin|flap of skin|tore (her|his|their|my) skin/, [["skin-tear",10],["wounds",2]], [], []]
+ ,["Leg ulcer", /leg ulcers?|venous ulcers?|arterial ulcers?|leaking legs|weeping legs|compression (bandage|stocking)\w*|ulcer on (the |her |his |my )?(leg|shin|ankle|calf)/, [["leg-ulcer",10]], [], []]
+ ,["Diabetic foot", /diabetic foot|foot ulcer|charcot|ulcer on (the |her |his |my )?(foot|toe|heel)|black toe|toe (is )?(black|infected)/, [["diabetic-foot",10]], [["diabetic-foot","Diabetic foot problem: foot team within 1 working day, same day if infected"]], []]
+ ,["Foot", /\bfoot\b|\bfeet\b|\btoes?\b|\bheel\b/, [], [], []]
+ ,["Wound closure", /\bgraze[sd]?\b|abrasion\w*|road rash|\bglue\b|steri.?strips?|stitch\w*|sutur\w*|staples?|wound (care|closure|healing|check)|how long .{0,20}heal|lacerat\w*|\bgash\b/, [["wound-care",6],["wounds",3]], [], []]
+ ,["After surgery", /post.?op\w*|after (an |the |his |her |my |their )?(operation|surgery|\bop\b)|(days?|weeks?) (after|since|post) (surgery|operation|op|discharge)|surgery (last|\d+ (days?|weeks?) ago|yesterday)|recently (had|discharged).{0,25}(surgery|operation)|(hip|knee) replacement|laparoscop\w*|appendicectomy|cholecystectomy|hysterectomy|bowel (surgery|resection)/, [["post-op",7]], [["pe","After surgery and breathless or tachycardic: PE"]], []]
+ ,["Travel", /(back|returned|came back|just back|home) from (abroad|holiday|africa|asia|india|pakistan|nigeria|ghana|kenya|thailand|south america|brazil)|recent(ly)? travel\w*|travelled to|holiday (in|to) |abroad|malaria|tropical|dengue|typhoid/, [["traveller-fever",3]], [], []]
+ ,["Breast", /mastitis|breast (is )?(red|hot|painful|pain|lump|abscess|infection|swollen|sore)|(red|hot|painful|sore|swollen|lumpy) breast|blocked (milk )?duct|engorge\w*/, [["mastitis",9]], [], []]
+ ,["Known epilepsy", /epilep\w*|known (seizures|fits)|usual seizures?|seizure (plan|care plan)|buccal midazolam|rescue med\w*|keppra|levetiracetam|lamotrigine|valproate|epilim|carbamazepine|tegretol/, [["epilepsy",8],["seizure",2]], [], []]
+ ,["Migraine", /migraine\w*|\baura\b|zig.?zag|triptan|sumatriptan/, [["migraine",9],["headache",2]], [], []]
+ ,["Heart failure (chronic)", /heart failure|\bccf\b|\bchf\b|swollen (ankles|legs|feet)|ankle swelling|(gained|weight) (weight|gain)|fluid (overload|retention)|furosemide|bumetanide|diuretics?|water tablets?|hf nurse/, [["hf-chronic",4]], [], []]
+ ,["Flare-up", /rescue pack|care plan|flare.?up|exacerbat\w*|specialist nurse|virtual ward|community (team|nurse|matron)|district nurse|respect form|treatment escalation|long.?term condition/, [["ltc-flare",4]], [], []]
+ ,["Leg pain", /leg (pain|ache|hurts|is painful|is sore)|pain in (the |my |his |her |their )?(leg|calf|thigh|shin)|(calf|thigh|shin) pain|painful (leg|calf|thigh)|sore (leg|calf)|aching legs|leg cramps?|cramp in (the |my |his |her )?(leg|calf)/, [["leg-pain",6]], [["limb-ischaemia","Cold, pale or numb leg: acute limb ischaemia"],["dvt","Swollen calf: DVT"]], []]
+ ,["Nerve pain", /nerve pain|neuropath\w*|neuralgia|burning (pain|feet|sensation)|shooting pain|electric (shock|shocks)( pain)?|stabbing pain in (the )?face|trigeminal|post.?herpetic|carpal tunnel/, [["nerve-pain",8]], [], []]
+ ,["Sciatica", /sciatic\w*|trapped nerve|slipped disc|disc (prolapse|bulge)|pain (down|into|radiating to) (the |my |his |her )?(leg|buttock|foot)|radiculopath\w*|foot drop/, [["sciatica",9],["back-pain",2]], [["cauda","Ask about saddle numbness and bladder or bowel change"]], []]
+ ,["Compartment", /compartment|tight (cast|plaster)|cast (is )?too tight|plaster (is )?too tight|pain out of proportion|pain on (passive )?stretch/, [["compartment",9]], [["compartment","Pain out of proportion or tense swelling after injury"]], []]
+ ,["Calf or Achilles", /achilles|felt a pop|kicked in the (back of the )?(heel|leg|calf)|calf (strain|tear)|pulled calf|tennis leg|baker'?s cyst|behind (the |my |his |her )?knee/, [["calf-achilles",9]], [["dvt","Calf injuries can look like DVT"]], []]
+ ,["Claudication", /claudicat\w*|pain (when|on|after) walking|calf pain walking|legs? hurts? when (i |he |she |they )?walk|rest pain|hang\w* (my |his |her |their )?legs? out of bed|\bpvd\b|peripheral (vascular|arterial)/, [["pad",9]], [], []]
+ ,["Pain all over", /(pain|pains|aching|aches|achy|hurts?|hurting|sore) (all over|everywhere)|all over (pain|aches)|everything hurts|whole body (pain|aches?|hurts)|body (aches|pain)|widespread (pain|aches)|muscle (aches|pains)|aching muscles|myalgia/, [["pain-all-over",8]], [["sepsis","Severe muscle pain with feeling very unwell is a sepsis warning sign"]], []]
+ ,["Opioid use", /\bheroin\b|methadone|subutex|buprenorphine/, [["opioid-withdrawal",1]], [], []]
+ ,["Fibromyalgia", /fibro\w*|chronic (widespread )?pain|pain clinic|long.?term pain|chronic pain flare|pain flare/, [["fibromyalgia",8]], [], []]
+ ,["Shoulder and hip stiffness", /polymyalg\w*|\bpmr\b|stiff (shoulders|hips|neck and shoulders)|(shoulders|hips) (are )?stiff|morning stiffness|can'?t (lift|raise) (my |his |her |their )?arms|both shoulders/, [["pmr",7]], [["gca","Ask about headache, jaw pain and vision"]], []]
+ ,["Opioid withdrawal", /withdraw\w* from (heroin|opioids?|methadone|codeine|tramadol)|(heroin|opioid|opiate|methadone) withdrawal|rattling|clucking|cold turkey|run out of (his |her |my |their )?(methadone|subutex|buprenorphine|tramadol|codeine|oxycodone|morphine|painkillers|pain killers)|ran out of (his |her |my |their )?(methadone|tramadol|codeine|oxycodone|morphine|painkillers)|missed (his |her |my |their )?(methadone|script)/, [["opioid-withdrawal",8]], [["overdose","Lost tolerance after a break: high overdose risk"]], []]
 ];
-const JOB_STOP = new Set("a an the and or with of in on at to for from his her their is was has have had been not no yes year years old yo y o male female man woman pt patient c o co complaining complains query ? x 999 111 call job cat category history hx known pmh likely possible since today yesterday hours hour mins minutes days day ago pain acute severe worse sudden onset query unwell possible suspected very bad".split(" "));
+const JOB_STOP = new Set("over all everywhere everything whole a an the and or with of in on at to for from his her their is was has have had been not no yes year years old yo y o male female man woman pt patient c o co complaining complains query ? x 999 111 call job cat category history hx known pmh likely possible since today yesterday hours hour mins minutes days day ago pain acute severe worse sudden onset query unwell possible suspected very bad".split(" "));
 function jobParse(text){
   const raw = String(text || ""); const t = " " + raw.toLowerCase().replace(/[’']/g, "'") + " ";
   const J = { text: raw, age: null, ageUnit: "y", sex: null, preg: false, concepts: [] };
@@ -17364,6 +18289,42 @@ function jobMatch(text){
   if (diarr && (L.has("Antibiotics") || /care home|nursing home|hospital stay|recently (in|discharged)/.test(tl))) add("c-diff", L.has("Antibiotics") ? 8 : 3, "Diarrhoea after antibiotics or in a care setting");
   if (age !== null && age < 16 && /bloody (diarrh\w*|poo|stool\w*)|blood in (the )?(stool|poo|diarrh\w*)/.test(tl)) { add("hus", L.has("Low urine output") || /pale|bruis|petechi|puffy|swollen/.test(tl) ? 10 : 4, "Child with bloody diarrhoea"); dm["hus"] = "Bloody diarrhoea in a child: check urine output, pallor, bruising (HUS)"; }
   if (age !== null && age < 16 && L.has("Low urine output") && diarr) add("hus", 4, "Child with diarrhoea and little urine");
+  // v102 combinations
+  { const fv = L.has("Fever or infection"), br = L.has("Breathlessness");
+    if ((fv || br) && /cough|sputum|phlegm|chest/.test(tl)) add("pneumonia", (age !== null && age >= 65) || L.has("Confusion") ? 6 : 3, "Cough with fever or breathlessness");
+    if (L.has("Pneumonia") && (fv || br || L.has("Confusion"))) add("pneumonia", 4, "Chest infection with fever, breathlessness or confusion");
+    if ((L.has("Diabetic") || L.has("High blood sugar")) && L.has("Foot") && /ulcer|wound|infect|red|swollen|black|hot|sore|blister|cut/.test(tl)) { add("diabetic-foot", 10, "Diabetic with a foot problem"); dm["diabetic-foot"] = "Diabetic foot problem: foot team within 1 working day, same day if infected"; }
+    if (L.has("After surgery") && (fv || L.has("Abdominal pain") || L.has("Vomiting and diarrhoea") || br || L.has("Generally unwell") || /wound|bleed|swollen|calf|urine/.test(tl))) add("post-op", 5, "Problem after surgery");
+    if (L.has("After surgery") && /wound|incision|scar|stitches|staples|clips/.test(tl)) add("wound-infection", 6, "Wound problem after surgery");
+    if (L.has("After surgery") && (br || /chest pain|calf|tachycard|fast heart/.test(tl))) { add("pe", 6, "Breathless or chest pain after surgery"); dm["pe"] = "After surgery: high risk of PE for weeks"; }
+    if (L.has("Travel") && (fv || /shiver|rigor|sweat|aches|flu/.test(tl))) { add("traveller-fever", 9, "Fever after travel"); dm["traveller-fever"] = "Fever after travel to a malaria area: same-day malaria test"; }
+    if (L.has("Known epilepsy") && /seiz|fit|convuls|jerk/.test(tl)) add("epilepsy", 4, "Seizure in known epilepsy");
+    if (L.has("Heart failure (chronic)") && /swollen|weight|gradual|worse over|few days|days|weeks|ankles|legs|lying flat|pillows/.test(tl) && !/froth|pink sputum|can'?t (breathe|speak)/.test(tl)) add("hf-chronic", 6, "Heart failure getting worse gradually");
+    if (/copd|asthma|bronchiectasis|heart failure|parkinson|\bms\b|epilep|dementia|diabet|ckd|kidney disease/.test(tl) && /worse|flare|exacerbat|rescue|not coping|struggling/.test(tl)) add("ltc-flare", 3, "Long-term condition worse than usual");
+  }
+  // v104 combinations
+  if (L.has("Leg pain") && /cold|pale|white|blue|numb|pulseless|no pulse|can'?t move/.test(tl)) { add("limb-ischaemia", 9, "Leg pain with a cold, pale or numb leg"); dm["limb-ischaemia"] = "Cold, pale, pulseless or numb: time-critical"; }
+  if (L.has("Leg pain") && /swollen|swelling|calf/.test(tl) && !/achilles|pop|kick/.test(tl)) add("dvt", 6, "Painful swollen leg");
+  if (L.has("Leg pain") && /red|hot|spreading|fever/.test(tl)) add("cellulitis", 5, "Red, hot painful leg");
+  if (L.has("Leg pain") && /back|buttock|down (the |my |his |her )?leg|shooting/.test(tl)) add("sciatica", 6, "Leg pain from the back");
+  if (L.has("Leg pain") && /walk/.test(tl) && /eases|rest|stops|better/.test(tl)) add("pad", 7, "Leg pain on walking, eased by rest");
+  if ((L.has("Leg pain") || /fracture|broken|crush|cast|plaster|long lie/.test(tl)) && /out of proportion|tense|tight|worse despite|morphine|getting worse/.test(tl) && /fracture|broken|crush|cast|plaster|long lie|injur/.test(tl)) add("compartment", 8, "Escalating pain after injury");
+  if (L.has("Nerve pain") && /back|leg|buttock/.test(tl)) add("sciatica", 4, "Nerve pain in the leg");
+  if (L.has("Skin tear")) add("skin-tear", 2, "Skin tear");
+  if (/swollen calf|calf (is )?swollen|calf swelling|swelling (in|of) (the |my |his |her )?calf|one leg swollen|swollen leg/.test(tl)) { add("dvt", 7, "Swollen calf or leg"); dm["dvt"] = "Swollen calf: use Wells, think DVT"; }
+  // v105 combinations
+  if (L.has("Pain all over")) {
+    if (L.has("Fever or infection") || /shiver|rigor|temperature|fever|flu/.test(tl)) { add("flu", 5, "Aches with fever"); add("sepsis", 4, "Severe aches with fever"); }
+    if (/mottl|cold (hands|feet)|rash|purple|non.?blanch/.test(tl)) { add("meningitis", 8, "Aches with cold peripheries or rash"); add("sepsis", 6, "Aches with cold peripheries or rash"); }
+    if (/dark (urine|wee|pee)|cola|brown urine|long lie|on the floor|found on floor|crush|statin|cocaine|amphetamine|marathon|gym/.test(tl)) { add("rhabdo", 9, "Aches with dark urine, long lie or drugs"); dm["rhabdo"] = "Check urine colour and CK"; }
+    if (age !== null && age >= 50 && /stiff|shoulder|hip|morning/.test(tl)) add("pmr", 7, "Over 50 with stiffness");
+    if (/steroid|prednisolone|addison|hydrocortisone/.test(tl)) add("adrenal", 6, "Aches on steroids");
+    if (/sickle/.test(tl)) add("sickle-cell", 8, "Known sickle cell");
+    if (/fall|fell|found on|floor/.test(tl)) add("fall", 5, "Aches after a fall");
+    if (/(long|months|years|always|usual|chronic|again)/.test(tl)) add("fibromyalgia", 5, "Long-standing widespread pain");
+    if (L.has("Opioid withdrawal") || /heroin|methadone|withdraw/.test(tl)) add("opioid-withdrawal", 6, "Aches and opioid use");
+    if (L.has("Travel")) add("traveller-fever", 5, "Aches after travel");
+  }
   // children's cards only for children
   const PAEDS = ["febrile-child", "gastroenteritis", "bronchiolitis", "croup", "febrile-convulsion", "intussusception", "rash-child", "pulled-elbow", "crying-baby", "sepsis-child", "hus"];
   if (age !== null && age >= 16) PAEDS.forEach(id => { delete S[id]; delete dm[id]; });
@@ -18300,8 +19261,165 @@ html[data-theme="light"] .fam-abc{--fc:#2F6FAE;--ft:rgba(58,127,193,.13)}html[da
   document.head.appendChild(st);
 })();
 
+/* ---------- v101: one continuous card with jump bar, smooth sections and page transitions ---------- */
+const CF_REDUCED = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const CF_EASE = "cubic-bezier(.22,.8,.24,1)";
+
+function cfAnimOpen(btn, body, open){
+  if (!body) return;
+  btn.setAttribute("aria-expanded", String(open));
+  if (!body.animate || CF_REDUCED()) { body.hidden = !open; return; }
+  if (body._cfAnim) { body._cfAnim.cancel(); body._cfAnim = null; }
+  if (open) {
+    body.hidden = false;
+    const h = body.scrollHeight;
+    body.style.overflow = "hidden";
+    body._cfAnim = body.animate([{ height: "0px", opacity: 0 }, { height: h + "px", opacity: 1 }], { duration: Math.min(380, 180 + h / 6), easing: CF_EASE });
+    body._cfAnim.onfinish = () => { body.style.overflow = ""; body._cfAnim = null; };
+  } else {
+    const h = body.scrollHeight;
+    body.style.overflow = "hidden";
+    body._cfAnim = body.animate([{ height: h + "px", opacity: 1 }, { height: "0px", opacity: 0 }], { duration: Math.min(300, 160 + h / 8), easing: CF_EASE });
+    body._cfAnim.onfinish = () => { body.hidden = true; body.style.overflow = ""; body._cfAnim = null; };
+  }
+}
+
+const CF_SHORT = [[/^don.t get caught/i,"Catch-outs"],[/^useful tools/i,"Tools"],[/^medicines?: when/i,"Medicine timing"],[/^what else could it be/i,"Differentials"],[/^safe to stay at home/i,"Safe at home"],[/^worsening care/i,"Worsening advice"],[/^normal findings/i,"Normal findings"],[/^handover/i,"Handover"],[/^at hospital they/i,"What hospital does"],[/^hospital bloods/i,"Bloods"],[/^further investigations/i,"Investigations"],[/^hospital treatment and why/i,"Treatment and why"],[/^treatment hospital may give/i,"Hospital drugs"],[/^recovery|^how long it takes/i,"Recovery"],[/^safety.net/i,"Safety-net"],[/^what (ed|gp|hospital)/i,"What happens next"],[/^treatment (gp|they)/i,"Their treatment"],[/^assess and advise/i,"Assess and advise"],[/^gas interpreter/i,"Gas interpreter"]];
+function cfFlow(){
+  const seg = detail.querySelector(":scope > .ios-seg"); if (!seg) return;
+  const panes = [...detail.querySelectorAll(":scope > .ios-pane")];
+  const groups = [["On scene", "scene"], ["In hospital", "hosp"]];
+  seg.remove();
+  panes.forEach((p, i) => {
+    p.hidden = false; p.classList.add("cf-pane", "cf-" + (groups[i] ? groups[i][1] : "x"));
+    const head = p.querySelector(":scope > .pane-head"); if (head) head.remove();
+    const lab = document.createElement("h2"); lab.className = "cf-label cf-" + (groups[i] ? groups[i][1] : "x");
+    lab.innerHTML = `<span class="cf-dot"></span>${groups[i] ? groups[i][0] : ""}`;
+    p.before(lab);
+  });
+  /* drop sections with nothing useful in them */
+  detail.querySelectorAll(".cf-pane > section.block").forEach(sec => {
+    const b = sec.querySelector(":scope > .acc-b"); if (!b) return;
+    const c = b.cloneNode(true); c.querySelectorAll("a").forEach(x => { if (/what each blood test/i.test(x.textContent)) x.remove(); });
+    if (c.textContent.replace(/\s+/g, " ").trim().length < 20) sec.remove();
+  });
+  /* re-wire accordions with animation (cloning drops the old instant handlers) */
+  detail.querySelectorAll(".cf-pane .acc-h").forEach(old => {
+    const btn = old.cloneNode(true); old.replaceWith(btn);
+    const body = btn.nextElementSibling && btn.nextElementSibling.classList.contains("acc-b") ? btn.nextElementSibling : btn.parentElement.querySelector(".acc-b");
+    btn.addEventListener("click", () => cfAnimOpen(btn, body, btn.getAttribute("aria-expanded") !== "true"));
+  });
+  /* jump bar */
+  const items = [];
+  const flags = detail.querySelector("#s-flags");
+  if (flags) items.push({ el: flags, t: "Red flags", g: "flag" });
+  panes.forEach((p, i) => p.querySelectorAll(":scope > section.block").forEach(s => {
+    const t = s.querySelector(".acc-t"); if (!t) return;
+    const tc = t.cloneNode(true); tc.querySelectorAll("small,span,em,i,.sub,br").forEach(x => x.remove());
+    let name = (tc.textContent || t.textContent).trim().replace(/\s+/g, " ");
+    for (const [re, sh] of CF_SHORT) if (re.test(name)) { name = sh; break; }
+    if (name.length > 26) name = name.slice(0, 24).replace(/\s\S*$/, "") + "…";
+    items.push({ el: s, t: name, g: groups[i] ? groups[i][1] : "x" });
+  }));
+  if (items.length < 3) return;
+  const bar = document.createElement("nav"); bar.className = "cf-jump"; bar.setAttribute("aria-label", "Jump to section");
+  bar.innerHTML = `<div class="cf-track">${items.map((it, i) => `<button type="button" class="cf-chip cf-${it.g}" data-i="${i}">${iosEsc(it.t)}</button>`).join("")}</div>`;
+  (flags || panes[0]).after(bar);
+  const chips = [...bar.querySelectorAll(".cf-chip")];
+  const track = bar.querySelector(".cf-track");
+  let lockUntil = 0;
+  const setActive = i => {
+    chips.forEach((c, j) => c.classList.toggle("on", j === i));
+    const c = chips[i]; if (!c) return;
+    const l = c.offsetLeft - 16, r = c.offsetLeft + c.offsetWidth + 16;
+    if (l < track.scrollLeft || r > track.scrollLeft + track.clientWidth) track.scrollTo({ left: Math.max(0, c.offsetLeft - track.clientWidth / 2 + c.offsetWidth / 2), behavior: CF_REDUCED() ? "auto" : "smooth" });
+  };
+  bar.addEventListener("click", e => {
+    const b = e.target.closest(".cf-chip"); if (!b) return;
+    const it = items[+b.dataset.i];
+    const h = it.el.querySelector(":scope > .acc-h");
+    if (h && h.getAttribute("aria-expanded") !== "true") { const body = it.el.querySelector(":scope > .acc-b"); h.setAttribute("aria-expanded", "true"); if (body) body.hidden = false; }
+    const y = it.el.getBoundingClientRect().top + scrollY - bar.offsetHeight - (parseFloat(getComputedStyle(bar).top) || 0) - 10;
+    lockUntil = Date.now() + 900; setActive(+b.dataset.i);
+    scrollTo({ top: Math.max(0, y), behavior: CF_REDUCED() ? "auto" : "smooth" });
+  });
+  const spy = () => {
+    if (!bar.isConnected) { removeEventListener("scroll", spy); return; }
+    bar.classList.toggle("stuck", bar.getBoundingClientRect().top <= 1);
+    if (Date.now() < lockUntil) return;
+    const line = bar.getBoundingClientRect().bottom + 24;
+    let cur = 0; items.forEach((it, i) => { if (it.el.getBoundingClientRect().top <= line) cur = i; });
+    if (!chips[cur].classList.contains("on")) setActive(cur);
+    
+  };
+  addEventListener("scroll", spy, { passive: true });
+  setActive(0);
+}
+renderCard = (function(prev){ return function(c){
+  const r = prev.apply(this, arguments);
+  if (!(typeof LEARN_RENDER !== "undefined" && LEARN_RENDER)) { try { cfFlow(); } catch (e) { console.error(e); } }
+  return r;
+}; })(renderCard);
+
+/* page transitions */
+let CF_LAST = null;
+function cfDepth(id){
+  id = id || "";
+  if (!id || /^(learn-tab|tools-tab|study)$/.test(id)) return 0;
+  if (/^sys-/.test(id)) return 1;
+  return 2;
+}
+show = (function(prev){ return function(id){
+  const r = prev.apply(this, arguments);
+  try {
+    const from = CF_LAST; CF_LAST = id || "";
+    if (from === null || from === CF_LAST) return r;
+    const el = detail && !detail.hidden ? detail : document.getElementById("home");
+    if (!el || !el.animate) return r;
+    const a = cfDepth(from), b = cfDepth(CF_LAST);
+    let kf;
+    if (CF_REDUCED()) kf = [{ opacity: 0 }, { opacity: 1 }];
+    else if (a === 0 && b === 0) kf = [{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }];
+    else if (b < a) kf = [{ opacity: 0, transform: "translateX(-28px)" }, { opacity: 1, transform: "none" }];
+    else kf = [{ opacity: 0, transform: "translateX(32px)" }, { opacity: 1, transform: "none" }];
+    el.animate(kf, { duration: CF_REDUCED() ? 140 : 300, easing: CF_EASE });
+  } catch (e) {}
+  return r;
+}; })(show);
+
+(function(){
+  const st = document.createElement("style"); st.id = "cardflow-css";
+  st.textContent = `
+.cf-scene{--pc:#30D158}.cf-hosp{--pc:#0A84FF}.cf-flag{--pc:#FF453A}
+html[data-theme="light"] .cf-scene{--pc:#248A3D}html[data-theme="light"] .cf-hosp{--pc:#007AFF}html[data-theme="light"] .cf-flag{--pc:#D70015}
+.cf-label{display:flex;align-items:center;gap:8px;margin:26px 4px 8px;font:700 .8rem var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cf-label .cf-dot{width:8px;height:8px;border-radius:4px;background:var(--pc)}
+.ios-pane.cf-pane{margin-top:0}
+.cf-jump{position:sticky;top:0;z-index:20;margin:14px -16px 0;padding:calc(env(safe-area-inset-top,0px) + 8px) 16px 8px;background:var(--bg);background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);transition:box-shadow .25s}
+.cf-jump.stuck{box-shadow:0 .5px 0 var(--line)}
+.cf-track{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:1px}
+.cf-track::-webkit-scrollbar{display:none}
+.cf-chip{flex:none;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:17px;border:0;background:var(--raise);color:var(--ink);font:600 .88rem var(--sans);white-space:nowrap;cursor:pointer;transition:background .2s,color .2s,transform .12s}
+.cf-chip::before{content:"";width:7px;height:7px;border-radius:4px;background:var(--pc);flex:none;transition:background .2s}
+.cf-chip.on{background:var(--pc);color:#fff}
+.cf-chip.on::before{background:rgba(255,255,255,.85)}
+html:not([data-theme="light"]) .cf-chip.cf-scene.on{color:#04210D}
+.cf-chip:active{transform:scale(.96)}
+.acc-h{transition:color .2s,background .2s}
+.acc-h svg{transition:transform .3s ${CF_EASE}!important}
+html,body{overflow-x:clip}
+@media (min-width:768px){.cf-jump{margin:14px 0 0;padding-left:0;padding-right:0}}
+@media (min-width:1000px){
+ #detail.ios-card > .cf-jump,#detail.ios-card > .cf-label{grid-column:2}
+ #detail.ios-card > .cf-jump{margin-top:18px}
+}
+@media (prefers-reduced-motion: reduce){.cf-chip,.cf-jump{transition:none}}
+`;
+  document.head.appendChild(st);
+})();
+
 /* LIGHT-THEME-GENERATED from the dark styles: do not edit by hand */
-const LIGHT_CSS = "html[data-theme=\"light\"]{--bg:#F2F2F7;--raise:#FFFFFF;--line:#E5E5EA;--flag-tint:#FFF1F0}html[data-theme=\"light\"] li strong{color:#000000}html[data-theme=\"light\"] .n{color:#000000}html[data-theme=\"light\"] .tkc{background:#FFFFFF}html[data-theme=\"light\"] .tkc-title{color:#007AFF}html[data-theme=\"light\"] .tkc-h{color:#6C6C70}html[data-theme=\"light\"] .tkc-row{border-bottom:1px solid #F2F2F7}html[data-theme=\"light\"] .tkc-box{border:2px solid #C7C7CC}html[data-theme=\"light\"] .tkc-row input:checked + .tkc-box{border-color:#248A3D}html[data-theme=\"light\"] .tkc-row input:checked + .tkc-box::after{border:solid #F2F2F7}html[data-theme=\"light\"] .tkc-txt{color:#000000}html[data-theme=\"light\"] .tkc-pts{color:#6C6C70}html[data-theme=\"light\"] .tkc-grp{border-bottom:1px solid #F2F2F7}html[data-theme=\"light\"] .tkc-grp legend{color:#000000}html[data-theme=\"light\"] .tkc-opt span{background:#F2F2F7;color:#1C1C1E}html[data-theme=\"light\"] .tkc-opt span i{color:#6C6C70}html[data-theme=\"light\"] .tkc-opt input:checked + span i{color:#0B4A8A}html[data-theme=\"light\"] .tkc-none{background:#F2F2F7;color:#6C6C70}html[data-theme=\"light\"] .tkc-ok{background:#E7F6EC;color:#1E7B34}html[data-theme=\"light\"] .tkc-amber{background:#FFF4E0;color:#8A5300}html[data-theme=\"light\"] .tkc-red{background:#FFEBEA;color:#D70015}html[data-theme=\"light\"] .tkc-reset{color:#007AFF}html[data-theme=\"light\"] .tk-ref>summary{color:#6C6C70}html[data-theme=\"light\"] .tk-calc-badge{color:#248A3D;border:1px solid #248A3D}html[data-theme=\"light\"] .tk-prev{color:#6C6C70}html[data-theme=\"light\"] .tk{background:#F2F2F7}html[data-theme=\"light\"] .tk summary::after{border-right:2px solid #6C6C70;border-bottom:2px solid #6C6C70}html[data-theme=\"light\"] .tk-kind{background:#E5E5EA;color:#000000}html[data-theme=\"light\"] .tk-mnemonic{background:#F3E8FA;color:#6B2D8C}html[data-theme=\"light\"] .tk-score{background:#E5F0FF;color:#0B4A8A}html[data-theme=\"light\"] .tk-rule{background:#FFF0E0;color:#8A4B00}html[data-theme=\"light\"] .tk-screen{background:#E7F6EC;color:#1E6B3A}html[data-theme=\"light\"] .tk-tool{background:#E2F6F8;color:#0B5C66}html[data-theme=\"light\"] .tk-exam{background:#FFF7D6;color:#6B5200}html[data-theme=\"light\"] .tk-t b{color:#000000}html[data-theme=\"light\"] .tk-t small{color:#6C6C70}html[data-theme=\"light\"] .tk-body{border-top:1px solid #E5E5EA}html[data-theme=\"light\"] .tk-row{border-bottom:1px solid #E5E5EA}html[data-theme=\"light\"] .tk-row b{color:var(--pc,#248A3D)}html[data-theme=\"light\"] .tk-row span{color:#1C1C1E}html[data-theme=\"light\"] .tk-note{background:#FFFFFF;color:#3A3A3C}html[data-theme=\"light\"] .tk-open{color:#007AFF}html[data-theme=\"light\"] .tk-foot a{color:#007AFF}html[data-theme=\"light\"] .tk-intro{color:#6C6C70}html[data-theme=\"light\"] .tk-filter{background:#FFFFFF;color:#000000}html[data-theme=\"light\"] .tk-on{color:#6C6C70}html[data-theme=\"light\"] .tk-on a{color:#6C6C70}html[data-theme=\"light\"] .cx{background:#F2F2F7;border-left:3px solid #B25000}html[data-theme=\"light\"] .cx-ic{background:#FFF4E0;color:#8A5300}html[data-theme=\"light\"] .cx-t b{color:#000000}html[data-theme=\"light\"] .cx-t span{color:#3A3A3C}html[data-theme=\"light\"] .rc{background:#F2F2F7}html[data-theme=\"light\"] .rc-r{border-bottom:1px solid #E5E5EA}html[data-theme=\"light\"] .rc-r span{color:#1C1C1E}html[data-theme=\"light\"] .rc-r b{color:#0071A4}html[data-theme=\"light\"] .rc-chk{background:#FFF4E0;color:#6B4400}html[data-theme=\"light\"] .rc-chk b{color:#8A5300}html[data-theme=\"light\"] .mt{background:#F2F2F7}html[data-theme=\"light\"] .mt-n{color:#000000}html[data-theme=\"light\"] .mt-n a{color:#000000}html[data-theme=\"light\"] .mt-c{background:#FFFFFF}html[data-theme=\"light\"] .mt-c span{color:#6C6C70}html[data-theme=\"light\"] .mt-c b{color:#0071A4}html[data-theme=\"light\"] .mt-note{color:#6C6C70}html[data-theme=\"light\"] .mt-foot{color:#6C6C70}html[data-theme=\"light\"] .mt-foot a{color:#007AFF}html[data-theme=\"light\"] .hb-mean{color:#6C6C70}html[data-theme=\"light\"] .sh-g{color:#6C6C70}html[data-theme=\"light\"] .sh{background:#F2F2F7}html[data-theme=\"light\"] .sh-tick{background:#E7F6EC;color:#248A3D}html[data-theme=\"light\"] .sh b{color:#000000}html[data-theme=\"light\"] .sh div span{color:#3A3A3C}html[data-theme=\"light\"] .nm{background:#F2F2F7}html[data-theme=\"light\"] .nm-h b{color:#000000}html[data-theme=\"light\"] .nm-txt{color:#3A3A3C}html[data-theme=\"light\"] .nm-gap{border-bottom:2px solid #B25000}html[data-theme=\"light\"] .nm-copy[data-v=\"full\"]{background:#E5E5EA}html[data-theme=\"light\"] .job-in{background:#F2F2F7;color:#000000}html[data-theme=\"light\"] .job-clear{background:#E5E5EA;color:#000000}html[data-theme=\"light\"] .about-blurb{background:#FFFFFF;border:1px solid #F2F2F7}html[data-theme=\"light\"] .about-blurb .ab-h{color:#248A3D}html[data-theme=\"light\"] .about-blurb p{color:#1C1C1E}html[data-theme=\"light\"] .about-blurb ul{color:#3A3A3C}html[data-theme=\"light\"] .ab-more{color:#8944AB}html[data-theme=\"light\"] .lg-card{color:#248A3D}html[data-theme=\"light\"] .ddx-about{color:#6C6C70}html[data-theme=\"light\"] .mt-does{color:#3A3A3C}html[data-theme=\"light\"]{--bg:#F2F2F7;--raise:#FFFFFF;--raise2:#F2F2F7;--line:#E5E5EA;--flag-tint:#FFF1F0}html[data-theme=\"light\"], html[data-theme=\"light\"] body{background:#F2F2F7}html[data-theme=\"light\"] .fs-btn{color:#000000}html[data-theme=\"light\"] .tabs button{color:#000000}html[data-theme=\"light\"] .ios-row{color:#000000}html[data-theme=\"light\"] .ios-row .ios-ic{color:#000000}html[data-theme=\"light\"] .ios-feat a{color:#000000}html[data-theme=\"light\"] .ios-tabbar a{color:#6C6C70}html[data-theme=\"light\"] .ref{color:#3A3A3C}html[data-theme=\"light\"] .ios-seg button{color:#000000}html[data-theme=\"light\"] .ios-seg button[aria-selected=\"true\"]{background:#C7C7CC}html[data-theme=\"light\"] .acc-h{color:#000000}html[data-theme=\"light\"] .pane-head small{color:#3A3A3C}html[data-theme=\"light\"][data-theme=\"light\"]{--ink:#F2F2F7}html[data-theme=\"light\"][data-theme=\"light\"] .ios-tabbar{border-top:1px solid #3A3A3C}html[data-theme=\"light\"][data-theme=\"light\"] .ios-tabbar a{color:#6C6C70}html[data-theme=\"light\"][data-theme=\"light\"] .nm-copy{color:#000000}html[data-theme=\"light\"][data-theme=\"light\"] .ios-ic{color:#000000}html[data-theme=\"light\"][data-theme=\"dark\"] .th-seg button{color:#000000 !important}html[data-theme=\"light\"] .th-seg{background:var(--raise2,#F2F2F7)}html[data-theme=\"light\"][data-theme=\"dark\"] .th-seg button[aria-pressed=\"true\"]{background:#C7C7CC}";
+const LIGHT_CSS = "html[data-theme=\"light\"]{--bg:#F2F2F7;--raise:#FFFFFF;--line:#E5E5EA;--flag-tint:#FFF1F0}html[data-theme=\"light\"] li strong{color:#000000}html[data-theme=\"light\"] .n{color:#000000}html[data-theme=\"light\"] .wc-opts button[aria-pressed=\"true\"]{border-color:var(--accent,#007AFF)}html[data-theme=\"light\"] .tkc{background:#FFFFFF}html[data-theme=\"light\"] .tkc-title{color:#007AFF}html[data-theme=\"light\"] .tkc-h{color:#6C6C70}html[data-theme=\"light\"] .tkc-row{border-bottom:1px solid #F2F2F7}html[data-theme=\"light\"] .tkc-box{border:2px solid #C7C7CC}html[data-theme=\"light\"] .tkc-row input:checked + .tkc-box{border-color:#248A3D}html[data-theme=\"light\"] .tkc-row input:checked + .tkc-box::after{border:solid #F2F2F7}html[data-theme=\"light\"] .tkc-txt{color:#000000}html[data-theme=\"light\"] .tkc-pts{color:#6C6C70}html[data-theme=\"light\"] .tkc-grp{border-bottom:1px solid #F2F2F7}html[data-theme=\"light\"] .tkc-grp legend{color:#000000}html[data-theme=\"light\"] .tkc-opt span{background:#F2F2F7;color:#1C1C1E}html[data-theme=\"light\"] .tkc-opt span i{color:#6C6C70}html[data-theme=\"light\"] .tkc-opt input:checked + span i{color:#0B4A8A}html[data-theme=\"light\"] .tkc-none{background:#F2F2F7;color:#6C6C70}html[data-theme=\"light\"] .tkc-ok{background:#E7F6EC;color:#1E7B34}html[data-theme=\"light\"] .tkc-amber{background:#FFF4E0;color:#8A5300}html[data-theme=\"light\"] .tkc-red{background:#FFEBEA;color:#D70015}html[data-theme=\"light\"] .tkc-reset{color:#007AFF}html[data-theme=\"light\"] .tk-ref>summary{color:#6C6C70}html[data-theme=\"light\"] .tk-calc-badge{color:#248A3D;border:1px solid #248A3D}html[data-theme=\"light\"] .tk-prev{color:#6C6C70}html[data-theme=\"light\"] .tk{background:#F2F2F7}html[data-theme=\"light\"] .tk summary::after{border-right:2px solid #6C6C70;border-bottom:2px solid #6C6C70}html[data-theme=\"light\"] .tk-kind{background:#E5E5EA;color:#000000}html[data-theme=\"light\"] .tk-mnemonic{background:#F3E8FA;color:#6B2D8C}html[data-theme=\"light\"] .tk-score{background:#E5F0FF;color:#0B4A8A}html[data-theme=\"light\"] .tk-rule{background:#FFF0E0;color:#8A4B00}html[data-theme=\"light\"] .tk-screen{background:#E7F6EC;color:#1E6B3A}html[data-theme=\"light\"] .tk-tool{background:#E2F6F8;color:#0B5C66}html[data-theme=\"light\"] .tk-exam{background:#FFF7D6;color:#6B5200}html[data-theme=\"light\"] .tk-t b{color:#000000}html[data-theme=\"light\"] .tk-t small{color:#6C6C70}html[data-theme=\"light\"] .tk-body{border-top:1px solid #E5E5EA}html[data-theme=\"light\"] .tk-row{border-bottom:1px solid #E5E5EA}html[data-theme=\"light\"] .tk-row b{color:var(--pc,#248A3D)}html[data-theme=\"light\"] .tk-row span{color:#1C1C1E}html[data-theme=\"light\"] .tk-note{background:#FFFFFF;color:#3A3A3C}html[data-theme=\"light\"] .tk-open{color:#007AFF}html[data-theme=\"light\"] .tk-foot a{color:#007AFF}html[data-theme=\"light\"] .tk-intro{color:#6C6C70}html[data-theme=\"light\"] .tk-filter{background:#FFFFFF;color:#000000}html[data-theme=\"light\"] .tk-on{color:#6C6C70}html[data-theme=\"light\"] .tk-on a{color:#6C6C70}html[data-theme=\"light\"] .cx{background:#F2F2F7;border-left:3px solid #B25000}html[data-theme=\"light\"] .cx-ic{background:#FFF4E0;color:#8A5300}html[data-theme=\"light\"] .cx-t b{color:#000000}html[data-theme=\"light\"] .cx-t span{color:#3A3A3C}html[data-theme=\"light\"] .rc{background:#F2F2F7}html[data-theme=\"light\"] .rc-r{border-bottom:1px solid #E5E5EA}html[data-theme=\"light\"] .rc-r span{color:#1C1C1E}html[data-theme=\"light\"] .rc-r b{color:#0071A4}html[data-theme=\"light\"] .rc-chk{background:#FFF4E0;color:#6B4400}html[data-theme=\"light\"] .rc-chk b{color:#8A5300}html[data-theme=\"light\"] .mt{background:#F2F2F7}html[data-theme=\"light\"] .mt-n{color:#000000}html[data-theme=\"light\"] .mt-n a{color:#000000}html[data-theme=\"light\"] .mt-c{background:#FFFFFF}html[data-theme=\"light\"] .mt-c span{color:#6C6C70}html[data-theme=\"light\"] .mt-c b{color:#0071A4}html[data-theme=\"light\"] .mt-note{color:#6C6C70}html[data-theme=\"light\"] .mt-foot{color:#6C6C70}html[data-theme=\"light\"] .mt-foot a{color:#007AFF}html[data-theme=\"light\"] .hb-mean{color:#6C6C70}html[data-theme=\"light\"] .sh-g{color:#6C6C70}html[data-theme=\"light\"] .sh{background:#F2F2F7}html[data-theme=\"light\"] .sh-tick{background:#E7F6EC;color:#248A3D}html[data-theme=\"light\"] .sh b{color:#000000}html[data-theme=\"light\"] .sh div span{color:#3A3A3C}html[data-theme=\"light\"] .nm{background:#F2F2F7}html[data-theme=\"light\"] .nm-h b{color:#000000}html[data-theme=\"light\"] .nm-txt{color:#3A3A3C}html[data-theme=\"light\"] .nm-gap{border-bottom:2px solid #B25000}html[data-theme=\"light\"] .nm-copy[data-v=\"full\"]{background:#E5E5EA}html[data-theme=\"light\"] .job-in{background:#F2F2F7;color:#000000}html[data-theme=\"light\"] .job-clear{background:#E5E5EA;color:#000000}html[data-theme=\"light\"] .about-blurb{background:#FFFFFF;border:1px solid #F2F2F7}html[data-theme=\"light\"] .about-blurb .ab-h{color:#248A3D}html[data-theme=\"light\"] .about-blurb p{color:#1C1C1E}html[data-theme=\"light\"] .about-blurb ul{color:#3A3A3C}html[data-theme=\"light\"] .ab-more{color:#8944AB}html[data-theme=\"light\"] .lg-card{color:#248A3D}html[data-theme=\"light\"] .ddx-about{color:#6C6C70}html[data-theme=\"light\"] .mt-does{color:#3A3A3C}html[data-theme=\"light\"]{--bg:#F2F2F7;--raise:#FFFFFF;--raise2:#F2F2F7;--line:#E5E5EA;--flag-tint:#FFF1F0}html[data-theme=\"light\"], html[data-theme=\"light\"] body{background:#F2F2F7}html[data-theme=\"light\"] .fs-btn{color:#000000}html[data-theme=\"light\"] .tabs button{color:#000000}html[data-theme=\"light\"] .ios-row{color:#000000}html[data-theme=\"light\"] .ios-row .ios-ic{color:#000000}html[data-theme=\"light\"] .ios-feat a{color:#000000}html[data-theme=\"light\"] .ios-tabbar a{color:#6C6C70}html[data-theme=\"light\"] .ref{color:#3A3A3C}html[data-theme=\"light\"] .ios-seg button{color:#000000}html[data-theme=\"light\"] .ios-seg button[aria-selected=\"true\"]{background:#C7C7CC}html[data-theme=\"light\"] .acc-h{color:#000000}html[data-theme=\"light\"] .pane-head small{color:#3A3A3C}html[data-theme=\"light\"][data-theme=\"light\"]{--ink:#F2F2F7}html[data-theme=\"light\"][data-theme=\"light\"] .ios-tabbar{border-top:1px solid #3A3A3C}html[data-theme=\"light\"][data-theme=\"light\"] .ios-tabbar a{color:#6C6C70}html[data-theme=\"light\"][data-theme=\"light\"] .nm-copy{color:#000000}html[data-theme=\"light\"][data-theme=\"light\"] .ios-ic{color:#000000}html[data-theme=\"light\"][data-theme=\"dark\"] .th-seg button{color:#000000 !important}html[data-theme=\"light\"] .th-seg{background:var(--raise2,#F2F2F7)}html[data-theme=\"light\"][data-theme=\"dark\"] .th-seg button[aria-pressed=\"true\"]{background:#C7C7CC}";
 
 /* ---------- Health-style light and dark themes, switching by time of day ---------- */
 const THEME_DAY_START = 7, THEME_DAY_END = 19; // light from 07:00 to 18:59
